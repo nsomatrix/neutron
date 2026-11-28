@@ -26,10 +26,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import logoImg from "@/assets/ntn.png";
 
-const EXPRESS_JAR_SHA256 = "3c30d374c68a90a50fe8b4d3215e8166a1f400df3320fff5d58fc230a8f20b30";
+const EXPRESS_JAR_SHA256 = "e9a39f550a18a09dd6d83a94570e2808ff88999e2bff73924343eca7723d598d";
 const EXPRESS_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-1.5.0.jar";
 
-const CORE_JAR_SHA256 = "2a8d3e66accb08e6804c0b8f85d24fc6d99846a6f6a3c8939757ee8fc23cc3f0";
+const CORE_JAR_SHA256 = "0f9aee290cd3df1c3a0b451f53fc9b55899997e2c70f06235f4555e1b6e91d6c";
 const CORE_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-core-1.5.0.jar";
 
 interface DownloadButtonProps {
@@ -338,7 +338,7 @@ export default function DownloadPageClient() {
                 <div className="grid grid-cols-3 gap-4 border-y border-border py-4 text-center lg:text-left">
                   <div>
                     <div className="text-xs text-muted-foreground">File Size</div>
-                    <div className="text-sm font-semibold mt-1">759 KB</div>
+                    <div className="text-sm font-semibold mt-1">758 KB</div>
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">Requirement</div>
@@ -400,11 +400,10 @@ export default function DownloadPageClient() {
               <Button
                 variant="outline"
                 size="icon"
-                className={`h-8 w-8 border transition-all duration-200 shrink-0 ${
-                  copiedText === "express-checksum"
+                className={`h-8 w-8 border transition-all duration-200 shrink-0 ${copiedText === "express-checksum"
                     ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                     : "border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground"
-                }`}
+                  }`}
                 onClick={() => handleCopy(EXPRESS_JAR_SHA256, "express-checksum")}
                 title="Copy SHA-256 Checksum"
               >
@@ -418,7 +417,7 @@ export default function DownloadPageClient() {
           </div>
         </motion.div>
 
-        {/* Core Edition Download Card */}
+        {/* Cloud Edition Download Card */}
         <motion.div variants={itemVariants}>
           <div className="relative rounded-2xl border border-border bg-card/65 backdrop-blur-md overflow-hidden shadow-2xl">
             {/* Header background accents */}
@@ -429,17 +428,17 @@ export default function DownloadPageClient() {
             <div className="p-8 sm:p-10 flex flex-col lg:flex-row gap-10 items-center justify-between">
               <div className="space-y-6 text-center lg:text-left max-w-xl">
                 <div className="space-y-2">
-                  <span className="text-xs font-bold tracking-widest text-cyan-accent uppercase">Core Release File</span>
-                  <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Neutron Core</h2>
+                  <span className="text-xs font-bold tracking-widest text-cyan-accent uppercase">Cloud Release File</span>
+                  <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Cloud Edition</h2>
                   <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                    Ultra-compact distribution with a ProGuard-shrunk, LZMA2/XZ-compressed payload and minimal disk footprint. Includes the full emulator and standard Swing GUI without bundled third-party FlatLaf theme dependencies, plus headless (`--headless`) execution support.
+                    Built for VPS environments and memory-constrained systems, delivering rapid startup, responsive performance, and a minimal disk trace. Includes the complete emulator core alongside headless (`--headless`) execution support.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 border-y border-border py-4 text-center lg:text-left">
                   <div>
                     <div className="text-xs text-muted-foreground">File Size</div>
-                    <div className="text-sm font-semibold mt-1">507 KB</div>
+                    <div className="text-sm font-semibold mt-1">506 KB</div>
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">Requirement</div>
@@ -454,10 +453,10 @@ export default function DownloadPageClient() {
                 <div className="flex flex-wrap justify-center lg:justify-start items-center gap-3">
                   <span className="text-xs text-muted-foreground font-medium">Optimized for:</span>
                   <Badge variant="secondary" className="text-xs bg-muted/60 text-foreground flex items-center gap-1">
-                    <Monitor className="h-3 w-3" /> Compact Desktop
+                    <Monitor className="h-3 w-3" /> Memory-Constrained
                   </Badge>
                   <Badge variant="secondary" className="text-xs bg-muted/60 text-foreground flex items-center gap-1">
-                    <Server className="h-3 w-3" /> Low Footprint
+                    <Server className="h-3 w-3" /> VPS &amp; Cloud
                   </Badge>
                   <Badge variant="secondary" className="text-xs bg-muted/60 text-foreground flex items-center gap-1">
                     <Terminal className="h-3 w-3" /> Headless CLI
@@ -501,11 +500,10 @@ export default function DownloadPageClient() {
               <Button
                 variant="outline"
                 size="icon"
-                className={`h-8 w-8 border transition-all duration-200 shrink-0 ${
-                  copiedText === "core-checksum"
+                className={`h-8 w-8 border transition-all duration-200 shrink-0 ${copiedText === "core-checksum"
                     ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                     : "border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground"
-                }`}
+                  }`}
                 onClick={() => handleCopy(CORE_JAR_SHA256, "core-checksum")}
                 title="Copy SHA-256 Checksum"
               >
@@ -538,11 +536,10 @@ export default function DownloadPageClient() {
                   <button
                     key={plat.id}
                     onClick={() => setActiveTab(plat.id)}
-                    className={`relative flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium transition-all duration-300 rounded-lg outline-none ${
-                      isActive
+                    className={`relative flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium transition-all duration-300 rounded-lg outline-none ${isActive
                         ? "text-foreground shadow-sm bg-card border border-border/80"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted/10"
-                    }`}
+                      }`}
                   >
                     <Icon className={`h-4 w-4 ${isActive ? "text-primary" : ""}`} />
                     <span>{plat.name}</span>
@@ -591,11 +588,10 @@ export default function DownloadPageClient() {
                           </code>
                           <button
                             type="button"
-                            className={`absolute right-2.5 top-2.5 h-7 w-7 rounded-md border flex items-center justify-center transition-all duration-200 shadow-2xs ${
-                              copiedText === cmdId
+                            className={`absolute right-2.5 top-2.5 h-7 w-7 rounded-md border flex items-center justify-center transition-all duration-200 shadow-2xs ${copiedText === cmdId
                                 ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                                 : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
-                            }`}
+                              }`}
                             onClick={() => handleCopy(cmd.code, cmdId)}
                             title="Copy code snippet"
                           >
@@ -639,7 +635,7 @@ export default function DownloadPageClient() {
                 <span className="font-semibold text-right">Java Swing / Java2D (software 3D)</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pb-1">
-                <span className="text-muted-foreground">Memory footprint</span>
+                <span className="text-muted-foreground">Memory trace</span>
                 <span className="font-semibold text-right">&lt; 50 MB standard active heap</span>
               </div>
             </div>
@@ -673,11 +669,10 @@ export default function DownloadPageClient() {
                   <code className="text-purple-700 dark:text-purple-300 font-semibold dark:font-medium">winget install Microsoft.OpenJDK.17</code>
                   <button
                     type="button"
-                    className={`h-6 w-6 rounded-md border flex items-center justify-center transition-all duration-200 shrink-0 ${
-                      copiedText === "install-win"
+                    className={`h-6 w-6 rounded-md border flex items-center justify-center transition-all duration-200 shrink-0 ${copiedText === "install-win"
                         ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                         : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
-                    }`}
+                      }`}
                     onClick={() => handleCopy("winget install Microsoft.OpenJDK.17", "install-win")}
                     title="Copy command"
                   >
@@ -700,11 +695,10 @@ export default function DownloadPageClient() {
                   <code className="text-purple-700 dark:text-purple-300 font-semibold dark:font-medium">brew install openjdk@17</code>
                   <button
                     type="button"
-                    className={`h-6 w-6 rounded-md border flex items-center justify-center transition-all duration-200 shrink-0 ${
-                      copiedText === "install-mac"
+                    className={`h-6 w-6 rounded-md border flex items-center justify-center transition-all duration-200 shrink-0 ${copiedText === "install-mac"
                         ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                         : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
-                    }`}
+                      }`}
                     onClick={() => handleCopy("brew install openjdk@17", "install-mac")}
                     title="Copy command"
                   >
@@ -727,11 +721,10 @@ export default function DownloadPageClient() {
                   <code className="text-purple-700 dark:text-purple-300 font-semibold dark:font-medium">sudo apt install default-jre</code>
                   <button
                     type="button"
-                    className={`h-6 w-6 rounded-md border flex items-center justify-center transition-all duration-200 shrink-0 ${
-                      copiedText === "install-linux"
+                    className={`h-6 w-6 rounded-md border flex items-center justify-center transition-all duration-200 shrink-0 ${copiedText === "install-linux"
                         ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                         : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
-                    }`}
+                      }`}
                     onClick={() => handleCopy("sudo apt install default-jre", "install-linux")}
                     title="Copy command"
                   >

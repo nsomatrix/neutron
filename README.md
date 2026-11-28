@@ -72,8 +72,8 @@ Neutron is published as two self-contained executable JARs with identical J2ME A
 
 | Edition | File | Size | SHA-256 Checksum | Notes |
 |---------|------|------|------------------|-------|
-| **Neutron Express** | `neutron-1.5.0.jar` | ~759 KB | `3c30d374c68a90a50fe8b4d3215e8166a1f400df3320fff5d58fc230a8f20b30` | Full desktop edition with FlatLaf themes, Library Explorer, and graphical menus. |
-| **Neutron Core** | `neutron-core-1.5.0.jar` | ~507 KB | `2a8d3e66accb08e6804c0b8f85d24fc6d99846a6f6a3c8939757ee8fc23cc3f0` | Compact edition without third-party look-and-feel dependencies, tuned for minimal disk and RAM usage. |
+| **Express Edition** | `neutron-1.5.0.jar` | ~758 KB | `e9a39f550a18a09dd6d83a94570e2808ff88999e2bff73924343eca7723d598d` | Full desktop edition with FlatLaf themes, Library Explorer, and graphical menus. |
+| **Cloud Edition** | `neutron-core-1.5.0.jar` | ~506 KB | `0f9aee290cd3df1c3a0b451f53fc9b55899997e2c70f06235f4555e1b6e91d6c` | Streamlined edition built for VPS environments and memory-constrained systems, delivering rapid startup and responsive performance. |
 
 ---
 
@@ -88,10 +88,10 @@ Neutron is published as two self-contained executable JARs with identical J2ME A
 Download from the [Download Page](https://neutron-emu.vercel.app/download) or [GitHub Releases](https://github.com/nsomatrix/neutron/releases):
 
 ```bash
-# Neutron Express (Full Desktop GUI)
+# Express Edition (Full Desktop GUI)
 curl -LO https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-1.5.0.jar
 
-# Neutron Core (Compact Edition)
+# Cloud Edition (VPS & Memory-Constrained)
 curl -LO https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-core-1.5.0.jar
 ```
 
@@ -107,7 +107,7 @@ java -jar neutron-1.5.0.jar path/to/game.jar
 # Launch with a custom screen size (width x height)
 java -jar neutron-1.5.0.jar --resizableDevice 240 320 path/to/game.jar
 
-# Run Neutron Core
+# Run Cloud Edition
 java -jar neutron-core-1.5.0.jar path/to/game.jar
 ```
 

@@ -14,8 +14,8 @@ Neutron is distributed in two release packages to fit different development and 
 
 | Package | Artifact | Typical Size | SHA-256 Checksum | Description |
 |---------|----------|--------------|------------------|-------------|
-| **Neutron Express (Full GUI)** | `neutron-1.5.0.jar` | ~759 KB | `3c30d374c68a90a50fe8b4d3215e8166a1f400df3320fff5d58fc230a8f20b30` | Complete desktop edition with FlatLaf modern UI themes, menus, diagnostics, library explorer, and graphical controls. |
-| **Neutron Core (Optimized)** | `neutron-core-1.5.0.jar` | ~507 KB | `2a8d3e66accb08e6804c0b8f85d24fc6d99846a6f6a3c8939757ee8fc23cc3f0` | Minimal distribution with an embedded LZMA2/XZ payload loader, fast startup, and ultra-compact disk footprint. |
+| **Express Edition (Full GUI)** | `neutron-1.5.0.jar` | ~758 KB | `e9a39f550a18a09dd6d83a94570e2808ff88999e2bff73924343eca7723d598d` | Complete desktop edition with FlatLaf modern UI themes, menus, diagnostics, library explorer, and graphical controls. |
+| **Cloud Edition (Optimized)** | `neutron-core-1.5.0.jar` | ~506 KB | `0f9aee290cd3df1c3a0b451f53fc9b55899997e2c70f06235f4555e1b6e91d6c` | Streamlined edition built for VPS environments and memory-constrained systems, delivering rapid startup, responsive performance, and a minimal disk trace. |
 
 Both editions include identical J2ME subsystem support: MIDP 2.0, CLDC 1.1, MMAPI audio (WAV, AU, MIDI, tone synthesis, and SPI-backed AMR/MP3), MascotCapsule Micro3D v3, JSR-184 (M3G), Nokia UI DirectGraphics, JSR-75 (FileConnection), Siemens API, and OEM helpers (Sony Ericsson, Motorola, Samsung), alongside compatibility stubs for JSR-82, JSR-120, JSR-226, and JSR-234.
 
@@ -43,10 +43,10 @@ java -version
 Because Neutron is packaged as executable JAR files, you can run it on Windows, macOS, or Linux using Java:
 
 ```bash
-# Launch Neutron Express (Desktop GUI)
+# Launch Express Edition (Desktop GUI)
 java -jar neutron-1.5.0.jar
 
-# Launch Neutron Core (Minimal Footprint)
+# Launch Cloud Edition (VPS & Memory-Constrained)
 java -jar neutron-core-1.5.0.jar
 ```
 

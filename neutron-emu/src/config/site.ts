@@ -77,9 +77,9 @@ export const siteConfig = {
       icon: "Code",
     },
     {
-      title: "Ultra-Lightweight Core",
+      title: "Streamlined Cloud Edition",
       description:
-        "Neutron Core binary is only ~507 KB with fast startup and low RAM usage, packaged with LZMA2/XZ compression.",
+        "Weighing in at ~506 KB, Cloud Edition is made for VPS environments and memory-constrained devices with rapid startup and responsive performance.",
       icon: "Feather",
     },
     {
