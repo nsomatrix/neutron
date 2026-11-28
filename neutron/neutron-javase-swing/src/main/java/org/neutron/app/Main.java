@@ -1568,28 +1568,10 @@ public class Main extends JFrame {
 				SwingUtilities.invokeLater(new Runnable() {
 					public void run() {
 						org.neutron.app.ui.swing.SwingSleepUI.resetSleepState();
-						DeviceDisplayImpl deviceDisplay = (DeviceDisplayImpl) DeviceFactory.getDevice().getDeviceDisplay();
+						Device device = DeviceFactory.getDevice();
+						DeviceDisplayImpl deviceDisplay = (device != null) ? (DeviceDisplayImpl) device.getDeviceDisplay() : null;
 						if (gameRunning) {
 							org.neutron.app.ui.swing.SwingLoadingUI.onGameStarted();
-							if (deviceDisplay != null && deviceDisplay.isResizable()) {
-								Dimension targetRes = common.getTargetResolution();
-								if (targetRes != null) {
-									int targetW = targetRes.width;
-									int targetH = targetRes.height;
-									if (deviceDisplay.getFullWidth() != targetW || deviceDisplay.getFullHeight() != targetH) {
-										boolean isMaximized = (getExtendedState() & (JFrame.MAXIMIZED_BOTH | JFrame.ICONIFIED)) != 0;
-										boolean isFullscreen = Config.isFullscreen();
-										if (!isMaximized && !isFullscreen) {
-											devicePanel.setPreferredSize(new Dimension(targetW, targetH));
-											setDeviceSize(deviceDisplay, targetW, targetH);
-											pack();
-											devicePanel.setPreferredSize(null);
-										} else {
-											setDeviceSize(deviceDisplay, targetW, targetH);
-										}
-									}
-								}
-							}
 						} else {
 							org.neutron.app.ui.swing.SwingLoadingUI.dismiss();
 							if (devicePanel != null && devicePanel.getDisplayComponent() != null) {
@@ -1606,8 +1588,10 @@ public class Main extends JFrame {
 						if (deviceDisplay != null) {
 							deviceDisplay.repaint(0, 0, deviceDisplay.getFullWidth(), deviceDisplay.getFullHeight());
 						}
-						devicePanel.revalidate();
-						devicePanel.repaint();
+						if (devicePanel != null) {
+							devicePanel.revalidate();
+							devicePanel.repaint();
+						}
 					}
 				});
 			}
