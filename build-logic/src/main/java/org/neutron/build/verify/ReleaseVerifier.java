@@ -151,12 +151,8 @@ public final class ReleaseVerifier {
 
         try {
             String[] lafClasses = {
-                "com.formdev.flatlaf.FlatDarkLaf",
-                "com.formdev.flatlaf.FlatLightLaf",
-                "com.formdev.flatlaf.FlatIntelliJLaf",
-                "com.formdev.flatlaf.FlatDarculaLaf",
-                "com.formdev.flatlaf.themes.FlatMacDarkLaf",
-                "com.formdev.flatlaf.themes.FlatMacLightLaf"
+                "com.formdev.flatlaf.themes.FlatMacLightLaf",
+                "com.formdev.flatlaf.themes.FlatMacDarkLaf"
             };
             for (String lafName : lafClasses) {
                 Class<?> lafClass = Class.forName(lafName);

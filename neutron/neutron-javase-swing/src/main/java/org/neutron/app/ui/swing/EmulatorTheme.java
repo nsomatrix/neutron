@@ -9,13 +9,12 @@
 package org.neutron.app.ui.swing;
 
 public enum EmulatorTheme {
-	DARK("Dark", "com.formdev.flatlaf.FlatDarkLaf", "FlatLaf Dark"),
-	LIGHT("Light", "com.formdev.flatlaf.FlatLightLaf", "FlatLaf Light"),
-	INTELLIJ("IntelliJ", "com.formdev.flatlaf.FlatIntelliJLaf", "FlatLaf IntelliJ"),
-	DRACULA("Dracula", "com.formdev.flatlaf.FlatDarculaLaf", "FlatLaf Dracula", "FlatLaf Darcula"),
-	MAC_DARK("MacDark", "com.formdev.flatlaf.themes.FlatMacDarkLaf", "FlatLaf macOS Dark", "Mac Dark"),
-	MAC_LIGHT("MacLight", "com.formdev.flatlaf.themes.FlatMacLightLaf", "FlatLaf macOS Light", "Mac Light"),
-	SYSTEM("System", null, "System Look and Feel");
+	LIGHT("Light", "com.formdev.flatlaf.themes.FlatMacLightLaf",
+			"MacLight", "Mac Light", "FlatLaf macOS Light", "FlatLaf Light", "IntelliJ", "FlatLaf IntelliJ"),
+	DARK("Dark", "com.formdev.flatlaf.themes.FlatMacDarkLaf",
+			"MacDark", "Mac Dark", "FlatLaf macOS Dark", "FlatLaf Dark", "Dracula", "FlatLaf Dracula", "FlatLaf Darcula"),
+	SYSTEM("System", null,
+			"System Look and Feel");
 
 	private final String displayName;
 	private final String lafClassName;
@@ -37,7 +36,7 @@ public enum EmulatorTheme {
 
 	public static EmulatorTheme fromString(String name) {
 		if (name == null || name.trim().isEmpty()) {
-			return MAC_LIGHT;
+			return LIGHT;
 		}
 		name = name.trim();
 		for (EmulatorTheme theme : values()) {
@@ -50,6 +49,6 @@ public enum EmulatorTheme {
 				}
 			}
 		}
-		return MAC_LIGHT;
+		return LIGHT;
 	}
 }

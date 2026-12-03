@@ -153,22 +153,6 @@
     public static boolean isLafDark();
     public static void updateUI();
 }
--keep class com.formdev.flatlaf.FlatDarkLaf {
-    public static boolean setup();
-    <init>();
-}
--keep class com.formdev.flatlaf.FlatLightLaf {
-    public static boolean setup();
-    <init>();
-}
--keep class com.formdev.flatlaf.FlatIntelliJLaf {
-    public static boolean setup();
-    <init>();
-}
--keep class com.formdev.flatlaf.FlatDarculaLaf {
-    public static boolean setup();
-    <init>();
-}
 -keep class com.formdev.flatlaf.themes.FlatMacDarkLaf {
     public static boolean setup();
     <init>();

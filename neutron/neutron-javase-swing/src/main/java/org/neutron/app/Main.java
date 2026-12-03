@@ -2151,25 +2151,20 @@ public class Main extends JFrame {
 
 	public static void applyTheme(String theme, SwingDeviceComponent devicePanel) {
 		try {
-			if (isFlatLafAvailable()) {
-				System.setProperty("flatlaf.useWindowDecorations", "true");
-				System.setProperty("flatlaf.useSystemFileChooser", "false");
-				UIManager.put("TitlePane.menuBarEmbedded", Boolean.FALSE);
-				EmulatorTheme emulatorTheme = EmulatorTheme.fromString(theme);
-				String lafClassName = emulatorTheme.getLafClassName();
-
-				if (lafClassName != null) {
-					Class<?> lafClass = Class.forName(lafClassName);
-					java.lang.reflect.Method setupMethod = lafClass.getMethod("setup");
-					setupMethod.invoke(null);
-				} else {
-					UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-				}
+			EmulatorTheme emulatorTheme = EmulatorTheme.fromString(theme);
+			String lafClassName = emulatorTheme.getLafClassName();
+			if (lafClassName != null && isFlatLafAvailable()) {
+				Class<?> lafClass = Class.forName(lafClassName);
+				java.lang.reflect.Method setupMethod = lafClass.getMethod("setup");
+				setupMethod.invoke(null);
 				Class<?> flatLafClass = Class.forName("com.formdev.flatlaf.FlatLaf");
 				java.lang.reflect.Method updateUIMethod = flatLafClass.getMethod("updateUI");
 				updateUIMethod.invoke(null);
 			} else {
 				UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+				for (java.awt.Window window : java.awt.Window.getWindows()) {
+					SwingUtilities.updateComponentTreeUI(window);
+				}
 			}
 
 			if (devicePanel != null) {

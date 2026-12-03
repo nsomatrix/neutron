@@ -551,6 +551,10 @@ public class MainMenuBarTest {
         JMenu configMenu = findMenu("Config");
         JMenu themeMenu = findSubMenu(configMenu, "Theme");
         assertNotNull("Theme submenu should exist when FlatLaf is available", themeMenu);
+        assertEquals("Theme submenu should have exactly 3 items (Light, Dark, System)", 3, themeMenu.getItemCount());
+        assertEquals(EmulatorTheme.LIGHT, EmulatorTheme.fromString("MacLight"));
+        assertEquals(EmulatorTheme.DARK, EmulatorTheme.fromString("FlatLaf macOS Dark"));
+        assertEquals(EmulatorTheme.SYSTEM, EmulatorTheme.fromString("System Look and Feel"));
 
         String origTheme = Config.getTheme();
         try {

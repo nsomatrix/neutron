@@ -506,20 +506,14 @@ public class Config {
 		Config.emulatorID = emulatorID;
 	}
 
+	private static final String DEFAULT_THEME = "Light";
+
 	public static String getTheme() {
 		XMLElement optionsXml = configXml.getChild("options");
 		if (optionsXml == null) {
-			return "MacLight";
+			return DEFAULT_THEME;
 		}
-		String theme = optionsXml.getChildString("theme", "MacLight");
-		if ("FlatLaf Dark".equalsIgnoreCase(theme)) return "Dark";
-		if ("FlatLaf Light".equalsIgnoreCase(theme)) return "Light";
-		if ("FlatLaf IntelliJ".equalsIgnoreCase(theme)) return "IntelliJ";
-		if ("FlatLaf Dracula".equalsIgnoreCase(theme) || "FlatLaf Darcula".equalsIgnoreCase(theme)) return "Dracula";
-		if ("FlatLaf macOS Dark".equalsIgnoreCase(theme) || "Mac Dark".equalsIgnoreCase(theme)) return "MacDark";
-		if ("FlatLaf macOS Light".equalsIgnoreCase(theme) || "Mac Light".equalsIgnoreCase(theme)) return "MacLight";
-		if ("System Look and Feel".equalsIgnoreCase(theme)) return "System";
-		return theme;
+		return optionsXml.getChildString("theme", DEFAULT_THEME);
 	}
 
 	public static void setTheme(String theme) {
@@ -1081,7 +1075,7 @@ public class Config {
 			configFile = new File(getConfigPath(), "config.xml");
 		}
 		if (!configFile.exists()) {
-			return "FlatLaf macOS Light";
+			return DEFAULT_THEME;
 		}
 		try {
 			java.io.InputStream is = new java.io.BufferedInputStream(new java.io.FileInputStream(configFile));
@@ -1096,11 +1090,7 @@ public class Config {
 				xmlRoot.parseString(xml);
 				XMLElement optionsXml = xmlRoot.getChild("options");
 				if (optionsXml != null) {
-					String theme = optionsXml.getChildString("theme", "FlatLaf macOS Light");
-					if ("FlatLaf Darcula".equals(theme)) {
-						return "FlatLaf Dracula";
-					}
-					return theme;
+					return optionsXml.getChildString("theme", DEFAULT_THEME);
 				}
 			} finally {
 				is.close();
@@ -1108,7 +1098,7 @@ public class Config {
 		} catch (Exception ex) {
 			// ignore, fallback to default
 		}
-		return "FlatLaf macOS Light";
+		return DEFAULT_THEME;
 	}
 
 	public static java.util.List getConnectedDirectories() {
