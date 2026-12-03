@@ -2137,12 +2137,7 @@ public class Main extends JFrame {
 	}
 
 	public static boolean isFlatLafAvailable() {
-		try {
-			Class.forName("com.formdev.flatlaf.FlatLaf");
-			return true;
-		} catch (ClassNotFoundException e) {
-			return false;
-		}
+		return EmulatorTheme.isFlatLafAvailable();
 	}
 
 	public static void applyTheme(String theme) {
@@ -2153,14 +2148,7 @@ public class Main extends JFrame {
 		try {
 			EmulatorTheme emulatorTheme = EmulatorTheme.fromString(theme);
 			String lafClassName = emulatorTheme.getLafClassName();
-			if (lafClassName != null && isFlatLafAvailable()) {
-				Class<?> lafClass = Class.forName(lafClassName);
-				java.lang.reflect.Method setupMethod = lafClass.getMethod("setup");
-				setupMethod.invoke(null);
-				Class<?> flatLafClass = Class.forName("com.formdev.flatlaf.FlatLaf");
-				java.lang.reflect.Method updateUIMethod = flatLafClass.getMethod("updateUI");
-				updateUIMethod.invoke(null);
-			} else {
+			if (!EmulatorTheme.applyFlatLaf(lafClassName)) {
 				UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 				for (java.awt.Window window : java.awt.Window.getWindows()) {
 					SwingUtilities.updateComponentTreeUI(window);

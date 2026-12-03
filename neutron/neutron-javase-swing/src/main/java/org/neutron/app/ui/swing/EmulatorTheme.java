@@ -8,6 +8,10 @@
 
 package org.neutron.app.ui.swing;
 
+import java.awt.Color;
+import java.lang.reflect.Method;
+import javax.swing.UIManager;
+
 public enum EmulatorTheme {
 	LIGHT("Light", "com.formdev.flatlaf.themes.FlatMacLightLaf",
 			"MacLight", "Mac Light", "FlatLaf macOS Light", "FlatLaf Light", "IntelliJ", "FlatLaf IntelliJ"),
@@ -50,5 +54,70 @@ public enum EmulatorTheme {
 			}
 		}
 		return LIGHT;
+	}
+
+	private static final String FLATLAF_CLASS_NAME = "com.formdev.flatlaf.FlatLaf";
+	private static volatile boolean flatLafChecked = false;
+	private static Class<?> flatLafClass;
+	private static Method flatLafIsDarkMethod;
+	private static Method flatLafUpdateUIMethod;
+
+	private static void ensureFlatLafLoaded() {
+		if (flatLafChecked) {
+			return;
+		}
+		synchronized (EmulatorTheme.class) {
+			if (flatLafChecked) {
+				return;
+			}
+			try {
+				Class<?> cls = Class.forName(FLATLAF_CLASS_NAME);
+				flatLafIsDarkMethod = cls.getMethod("isLafDark");
+				flatLafUpdateUIMethod = cls.getMethod("updateUI");
+				flatLafClass = cls;
+			} catch (Throwable t) {
+				flatLafClass = null;
+				flatLafIsDarkMethod = null;
+				flatLafUpdateUIMethod = null;
+			} finally {
+				flatLafChecked = true;
+			}
+		}
+	}
+
+	public static boolean isFlatLafAvailable() {
+		ensureFlatLafLoaded();
+		return flatLafClass != null;
+	}
+
+	public static boolean applyFlatLaf(String lafClassName) {
+		if (lafClassName == null || !isFlatLafAvailable()) {
+			return false;
+		}
+		try {
+			Class<?> lafClass = Class.forName(lafClassName);
+			Method setupMethod = lafClass.getMethod("setup");
+			setupMethod.invoke(null);
+			flatLafUpdateUIMethod.invoke(null);
+			return true;
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
+	public static boolean isDark() {
+		if (isFlatLafAvailable() && flatLafIsDarkMethod != null) {
+			try {
+				return ((Boolean) flatLafIsDarkMethod.invoke(null)).booleanValue();
+			} catch (Exception ignored) {
+				// Fall back to UIManager luminance check below
+			}
+		}
+		Color bg = UIManager.getColor("Panel.background");
+		if (bg != null) {
+			double luminance = (0.299 * bg.getRed() + 0.587 * bg.getGreen() + 0.114 * bg.getBlue()) / 255.0;
+			return luminance < 0.5;
+		}
+		return false;
 	}
 }

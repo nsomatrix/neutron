@@ -354,27 +354,12 @@ public class SwingStatusBar extends JPanel {
 	}
 
 	private void updateBadgeColors(BadgeLabel label) {
-		if (isDarkTheme()) {
+		if (EmulatorTheme.isDark()) {
 			label.setBackground(new Color(255, 255, 255, 18));
 			label.setForeground(new Color(200, 200, 200));
 		} else {
 			label.setBackground(new Color(0, 0, 0, 15));
 			label.setForeground(new Color(70, 70, 70));
-		}
-	}
-
-	private static boolean isDarkTheme() {
-		try {
-			Class<?> flatLafClass = Class.forName("com.formdev.flatlaf.FlatLaf");
-			java.lang.reflect.Method isDarkMethod = flatLafClass.getMethod("isLafDark");
-			return (Boolean) isDarkMethod.invoke(null);
-		} catch (Exception e) {
-			Color bg = UIManager.getColor("Panel.background");
-			if (bg != null) {
-				double luminance = (0.299 * bg.getRed() + 0.587 * bg.getGreen() + 0.114 * bg.getBlue()) / 255.0;
-				return luminance < 0.5;
-			}
-			return false;
 		}
 	}
 
@@ -399,7 +384,7 @@ public class SwingStatusBar extends JPanel {
 		// Sleek top separator line separating emulator panel from status bar
 		Color borderColor = UIManager.getColor("Component.borderColor");
 		if (borderColor == null) {
-			borderColor = isDarkTheme() ? new Color(255, 255, 255, 20) : new Color(0, 0, 0, 30);
+			borderColor = EmulatorTheme.isDark() ? new Color(255, 255, 255, 20) : new Color(0, 0, 0, 30);
 		}
 		g2.setColor(borderColor);
 		g2.drawLine(0, 0, getWidth(), 0);
@@ -463,11 +448,11 @@ public class SwingStatusBar extends JPanel {
 			// Modern monochrome palette: refined charcoal/black in light mode, elegant silver gray in dark mode
 			Color spinnerColor = UIManager.getColor("Label.foreground");
 			if (spinnerColor == null) {
-				spinnerColor = isDarkTheme() ? new Color(185, 185, 185) : new Color(45, 45, 45);
+				spinnerColor = EmulatorTheme.isDark() ? new Color(185, 185, 185) : new Color(45, 45, 45);
 			}
 
 			// 1. Subtle circular track ring
-			Color trackColor = isDarkTheme() ? new Color(255, 255, 255, 30) : new Color(0, 0, 0, 25);
+			Color trackColor = EmulatorTheme.isDark() ? new Color(255, 255, 255, 30) : new Color(0, 0, 0, 25);
 			g2.setColor(trackColor);
 			g2.setStroke(TRACK_STROKE);
 			g2.draw(new java.awt.geom.Ellipse2D.Double(x, y, size, size));
@@ -529,7 +514,7 @@ public class SwingStatusBar extends JPanel {
 			double x = (getWidth() - dotSize) / 2.0;
 			double y = (getHeight() - dotSize) / 2.0;
 
-			boolean dark = isDarkTheme();
+			boolean dark = EmulatorTheme.isDark();
 			boolean isRunning = isCurrentlyRunning();
 
 			if (isRunning) {

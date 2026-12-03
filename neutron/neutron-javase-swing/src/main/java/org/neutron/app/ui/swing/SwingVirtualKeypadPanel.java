@@ -226,18 +226,7 @@ public class SwingVirtualKeypadPanel extends JPanel {
 	}
 
 	static boolean isDarkTheme() {
-		try {
-			Class flatLafClass = Class.forName("com.formdev.flatlaf.FlatLaf");
-			java.lang.reflect.Method isDarkMethod = flatLafClass.getMethod("isLafDark");
-			return (Boolean) isDarkMethod.invoke(null);
-		} catch (Exception e) {
-			Color bg = UIManager.getColor("Panel.background");
-			if (bg != null) {
-				double luminance = (0.299 * bg.getRed() + 0.587 * bg.getGreen() + 0.114 * bg.getBlue()) / 255.0;
-				return luminance < 0.5;
-			}
-			return false;
-		}
+		return EmulatorTheme.isDark();
 	}
 
 	static Color getPanelBackground() {
