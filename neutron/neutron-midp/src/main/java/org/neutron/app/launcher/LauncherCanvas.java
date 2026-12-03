@@ -149,14 +149,12 @@ public class LauncherCanvas extends Canvas {
         g.setColor(bgColor);
         g.fillRect(0, 0, w, h);
 
-        // Draw Header
-        int headerHeight = drawHeader(g, w, bgColor, fgColor);
-
         // Draw Content Area
         Vector entries = Launcher.midletEntries;
         if (entries == null || entries.size() == 0) {
-            drawEmptyState(g, w, h, headerHeight, bgColor, fgColor, isDark);
+            drawEmptyState(g, w, h, bgColor, fgColor, isDark);
         } else {
+            int headerHeight = drawHeader(g, w, bgColor, fgColor);
             drawMIDletList(g, entries, w, h, headerHeight, bgColor, fgColor, isDark);
         }
 
@@ -173,46 +171,21 @@ public class LauncherCanvas extends Canvas {
         return HEADER_HEIGHT;
     }
 
-    private void drawEmptyState(Graphics g, int w, int h, int startY, int bgColor, int fgColor, boolean isDark) {
-        int availableH = h - startY - 20;
-        
-        // Glass Card Container Dimensions
-        int cardW = Math.min(w - 40, 360);
-        int cardH = Math.min(availableH - 24, 230);
-        int cardX = (w - cardW) / 2;
-        int cardY = startY + (availableH - cardH) / 2;
+    private void drawEmptyState(Graphics g, int w, int h, int bgColor, int fgColor, boolean isDark) {
+        int centerX = w / 2;
+        int centerY = h / 2;
 
-        // Subtle theme-matched flat card fill & crisp border
-        int cardBgColor = blend(bgColor, fgColor, isDark ? 0.06f : 0.04f);
-        int cardBorderColor = blend(bgColor, fgColor, isDark ? 0.16f : 0.14f);
-
-        // Single Flat Card Fill
-        g.setColor(cardBgColor);
-        g.fillRoundRect(cardX, cardY, cardW, cardH, 12, 12);
-
-        // Crisp Single Border Overlay
-        g.setColor(cardBorderColor);
-        g.drawRoundRect(cardX, cardY, cardW, cardH, 12, 12);
-
-        // Minimalist 3D Wireframe Core behind the card content (clipped to card interior)
-        int wireRadius = Math.min(cardW, cardH) / 2 - 12;
+        // Full-bleed Minimalist 3D Wireframe Core behind centered content
+        int wireRadius = Math.min(w, h) * 38 / 100;
         if (wireRadius > 0) {
-            int clipX = g.getClipX();
-            int clipY = g.getClipY();
-            int clipW = g.getClipWidth();
-            int clipH = g.getClipHeight();
-            g.setClip(cardX + 1, cardY + 1, Math.max(0, cardW - 2), Math.max(0, cardH - 2));
-
-            int wireBackColor = blend(cardBgColor, fgColor, isDark ? 0.07f : 0.05f);
-            int wireFrontColor = blend(cardBgColor, 0x3b82f6, isDark ? 0.34f : 0.24f);
-            wireframeCore.render(g, cardX + cardW / 2, cardY + cardH / 2, wireRadius, wireFrontColor, wireBackColor);
-
-            g.setClip(clipX, clipY, clipW, clipH);
+            int wireBackColor = blend(bgColor, fgColor, isDark ? 0.08f : 0.06f);
+            int wireFrontColor = blend(bgColor, 0x3b82f6, isDark ? 0.36f : 0.26f);
+            wireframeCore.render(g, centerX, centerY - 8, wireRadius, wireFrontColor, wireBackColor);
         }
 
         // Official Neutron Emulator Brand Emblem
-        int iconCenterX = cardX + cardW / 2;
-        int iconCenterY = cardY + 48;
+        int iconCenterX = centerX;
+        int iconCenterY = centerY - 38;
         
         if (logo48 != null) {
             // Draw official high-res Neutron atomic emblem
@@ -252,7 +225,7 @@ public class LauncherCanvas extends Canvas {
         int totalPillWidth = pill1W + pillGap + pill2W;
         
         int startPillX = iconCenterX - totalPillWidth / 2;
-        int pillY = cardY + cardH - 32;
+        int pillY = Math.min(h - 32, textY + 64);
 
         drawStatusPill(g, startPillX, pillY, pill1W, label1, pillFont, bgColor, fgColor, isDark);
         drawStatusPillWithDot(g, startPillX + pill1W + pillGap, pillY, pill2W, label2, pillFont, bgColor, fgColor, isDark);
