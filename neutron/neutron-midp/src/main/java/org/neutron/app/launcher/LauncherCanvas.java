@@ -18,7 +18,6 @@ import org.neutron.MIDletEntry;
 public class LauncherCanvas extends Canvas {
 
     // Layout Constants
-    private static final int HEADER_HEIGHT = 36;
     private static final int LIST_ITEM_HEIGHT = 44;
     private static final int LIST_ITEM_GAP = 8;
     private static final int LIST_PADDING = 12;
@@ -154,21 +153,11 @@ public class LauncherCanvas extends Canvas {
         if (entries == null || entries.size() == 0) {
             drawEmptyState(g, w, h, bgColor, fgColor, isDark);
         } else {
-            int headerHeight = drawHeader(g, w, bgColor, fgColor);
-            drawMIDletList(g, entries, w, h, headerHeight, bgColor, fgColor, isDark);
+            drawMIDletList(g, entries, w, h, bgColor, fgColor, isDark);
         }
 
         // Draw Launch Button at the bottom
         drawLaunchButton(g, w, h, bgColor, fgColor, isDark);
-    }
-
-    private int drawHeader(Graphics g, int w, int bgColor, int fgColor) {
-        // Clean, minimalist centered title
-        g.setFont(Font.getFont(Font.FACE_SYSTEM, Font.STYLE_BOLD, Font.SIZE_LARGE));
-        g.setColor(fgColor);
-        g.drawString("N E U T R O N", w / 2, 10, Graphics.HCENTER | Graphics.TOP);
-
-        return HEADER_HEIGHT;
     }
 
     private void drawEmptyState(Graphics g, int w, int h, int bgColor, int fgColor, boolean isDark) {
@@ -261,8 +250,8 @@ public class LauncherCanvas extends Canvas {
         g.drawString(label, x + 18, y + (pillH - font.getHeight()) / 2 + 1, Graphics.LEFT | Graphics.TOP);
     }
 
-    private void drawMIDletList(Graphics g, Vector entries, int w, int h, int startY, int bgColor, int fgColor, boolean isDark) {
-        int listStartY = startY + 10;
+    private void drawMIDletList(Graphics g, Vector entries, int w, int h, int bgColor, int fgColor, boolean isDark) {
+        int listStartY = LIST_PADDING;
         int itemH = LIST_ITEM_HEIGHT;
         int gap = LIST_ITEM_GAP;
         int padding = LIST_PADDING;
@@ -409,7 +398,7 @@ public class LauncherCanvas extends Canvas {
             return;
         }
 
-        int listStartY = HEADER_HEIGHT + 10;
+        int listStartY = LIST_PADDING;
         int itemH = LIST_ITEM_HEIGHT;
         int gap = LIST_ITEM_GAP;
         int padding = LIST_PADDING;
