@@ -5,6 +5,8 @@
 
 package org.neutron.app.launcher;
 
+import java.util.Timer;
+import java.util.TimerTask;
 import java.util.Vector;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Display;
@@ -39,6 +41,13 @@ public class LauncherCanvas extends Canvas {
     private int lastSelectedTapIndex = -1;
     private long lastTapTime = 0;
 
+    // 3D wireframe background animation state (active only in empty idle state)
+    private final WireframeCoreRenderer wireframeCore = new WireframeCoreRenderer();
+    private Timer animTimer;
+    private long lastFrameNanos;
+    private int lastDragX;
+    private int lastDragY;
+
     public LauncherCanvas(Launcher launcher) {
         this.launcher = launcher;
         setFullScreenMode(true);
@@ -62,10 +71,45 @@ public class LauncherCanvas extends Canvas {
     }
 
     protected void showNotify() {
+        startAnimationLoop();
         repaint();
     }
 
     protected void hideNotify() {
+        stopAnimationLoop();
+    }
+
+    private synchronized void startAnimationLoop() {
+        if (animTimer != null) {
+            return;
+        }
+        Vector entries = Launcher.midletEntries;
+        if (entries != null && entries.size() > 0) {
+            return;
+        }
+        lastFrameNanos = System.nanoTime();
+        animTimer = new Timer("NeutronLauncherAnim", true);
+        animTimer.scheduleAtFixedRate(new TimerTask() {
+            public void run() {
+                Vector currentEntries = Launcher.midletEntries;
+                if (currentEntries != null && currentEntries.size() > 0) {
+                    stopAnimationLoop();
+                    return;
+                }
+                long now = System.nanoTime();
+                double dt = (now - lastFrameNanos) / 1_000_000_000.0;
+                lastFrameNanos = now;
+                wireframeCore.update(dt);
+                repaint();
+            }
+        }, 16L, 16L);
+    }
+
+    private synchronized void stopAnimationLoop() {
+        if (animTimer != null) {
+            animTimer.cancel();
+            animTimer = null;
+        }
     }
 
     // Helper to blend two RGB colors
@@ -149,6 +193,22 @@ public class LauncherCanvas extends Canvas {
         // Crisp Single Border Overlay
         g.setColor(cardBorderColor);
         g.drawRoundRect(cardX, cardY, cardW, cardH, 12, 12);
+
+        // Minimalist 3D Wireframe Core behind the card content (clipped to card interior)
+        int wireRadius = Math.min(cardW, cardH) / 2 - 12;
+        if (wireRadius > 0) {
+            int clipX = g.getClipX();
+            int clipY = g.getClipY();
+            int clipW = g.getClipWidth();
+            int clipH = g.getClipHeight();
+            g.setClip(cardX + 1, cardY + 1, Math.max(0, cardW - 2), Math.max(0, cardH - 2));
+
+            int wireBackColor = blend(cardBgColor, fgColor, isDark ? 0.07f : 0.05f);
+            int wireFrontColor = blend(cardBgColor, 0x3b82f6, isDark ? 0.34f : 0.24f);
+            wireframeCore.render(g, cardX + cardW / 2, cardY + cardH / 2, wireRadius, wireFrontColor, wireBackColor);
+
+            g.setClip(clipX, clipY, clipW, clipH);
+        }
 
         // Official Neutron Emulator Brand Emblem
         int iconCenterX = cardX + cardW / 2;
@@ -368,8 +428,13 @@ public class LauncherCanvas extends Canvas {
     }
 
     protected void pointerPressed(int x, int y) {
+        lastDragX = x;
+        lastDragY = y;
         Vector entries = Launcher.midletEntries;
-        if (entries == null || entries.size() == 0) return;
+        if (entries == null || entries.size() == 0) {
+            wireframeCore.setDragging(true);
+            return;
+        }
 
         int listStartY = HEADER_HEIGHT + 10;
         int itemH = LIST_ITEM_HEIGHT;
@@ -406,6 +471,21 @@ public class LauncherCanvas extends Canvas {
                 break;
             }
         }
+    }
+
+    protected void pointerDragged(int x, int y) {
+        Vector entries = Launcher.midletEntries;
+        if (entries == null || entries.size() == 0) {
+            int dx = x - lastDragX;
+            int dy = y - lastDragY;
+            lastDragX = x;
+            lastDragY = y;
+            wireframeCore.rotateBy(dx * 0.012, -dy * 0.012);
+        }
+    }
+
+    protected void pointerReleased(int x, int y) {
+        wireframeCore.setDragging(false);
     }
 
     private void launchSelected() {
