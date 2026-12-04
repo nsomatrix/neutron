@@ -16,6 +16,8 @@ import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
 import javax.swing.UIManager;
 
 /**
@@ -37,6 +39,16 @@ public class SwingSleepUI {
     private static final long FADE_OUT_DURATION = 350; // 350ms smooth fade-out
     private static volatile float currentAlpha = 0.0f;
     private static final Color DOT_GREEN = new Color(46, 204, 113); // Industry standard emerald green matching statusbar and network overlay ping
+    private static final String LOGO_RESOURCE = "/org/neutron/icon.png";
+    private static final BufferedImage LOGO_IMAGE = loadLogoImage();
+
+    private static BufferedImage loadLogoImage() {
+        try (InputStream is = SwingSleepUI.class.getResourceAsStream(LOGO_RESOURCE)) {
+            return is != null ? ImageIO.read(is) : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
 
     private static BufferedImage cachedSnapshot = null;
     private static BufferedImage cachedBlurredSnapshot = null;
@@ -330,17 +342,28 @@ public class SwingSleepUI {
         int centerX = width / 2;
         int centerY = height / 2;
 
-        // 1. Branding Title
-        g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
-        FontMetrics fmTitle = g2.getFontMetrics();
-        String title = "NEUTRON";
-        int titleX = centerX - fmTitle.stringWidth(title) / 2;
-        int titleY = centerY - 20;
+        // 1. Branding Logo (or text fallback if resource is unavailable)
+        int wakeY;
+        if (LOGO_IMAGE != null) {
+            int logoW = LOGO_IMAGE.getWidth();
+            int logoH = LOGO_IMAGE.getHeight();
+            int logoX = centerX - logoW / 2;
+            int logoY = centerY - 52;
+            g2.drawImage(LOGO_IMAGE, logoX, logoY, null);
+            wakeY = logoY + logoH + 18;
+        } else {
+            g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
+            FontMetrics fmTitle = g2.getFontMetrics();
+            String title = "NEUTRON";
+            int titleX = centerX - fmTitle.stringWidth(title) / 2;
+            int titleY = centerY - 20;
 
-        g2.setColor(new Color(0, 0, 0, 120));
-        g2.drawString(title, titleX + 1, titleY + 1);
-        g2.setColor(new Color(245, 247, 250, 235));
-        g2.drawString(title, titleX, titleY);
+            g2.setColor(new Color(0, 0, 0, 120));
+            g2.drawString(title, titleX + 1, titleY + 1);
+            g2.setColor(new Color(245, 247, 250, 235));
+            g2.drawString(title, titleX, titleY);
+            wakeY = titleY + 24;
+        }
 
         // 2. Pulsing "TAP ANYWHERE TO WAKE" Text
         long time = System.currentTimeMillis();
@@ -351,7 +374,6 @@ public class SwingSleepUI {
         FontMetrics fmWake = g2.getFontMetrics();
         String wakeText = "TAP ANYWHERE TO WAKE";
         int wakeX = centerX - fmWake.stringWidth(wakeText) / 2;
-        int wakeY = titleY + 24;
 
         g2.setColor(new Color(0, 0, 0, (int) (120 * pulseAlpha)));
         g2.drawString(wakeText, wakeX + 1, wakeY + 1);
