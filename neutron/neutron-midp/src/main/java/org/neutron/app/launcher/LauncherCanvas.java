@@ -168,7 +168,7 @@ public class LauncherCanvas extends Canvas {
         int wireRadius = Math.min(w, h) * 38 / 100;
         if (wireRadius > 0) {
             int wireBackColor = blend(bgColor, fgColor, isDark ? 0.08f : 0.06f);
-            int wireFrontColor = blend(bgColor, 0x3b82f6, isDark ? 0.36f : 0.26f);
+            int wireFrontColor = blend(bgColor, 0x71717a, isDark ? 0.36f : 0.26f);
             wireframeCore.render(g, centerX, centerY - 8, wireRadius, wireFrontColor, wireBackColor);
         }
 
