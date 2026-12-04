@@ -68,6 +68,6 @@ java -Dsun.java2d.renderer=sun.java2d.marlin.MarlinRenderingEngine -jar neutron-
 ## Filter Performance Guidelines
 
 - **Fastest (Lowest CPU):** **Nearest Neighbor** performs simple point sampling with zero interpolation math.
-- **High Quality (Recommended):** **xBRZ 2x** and **Scale2x** provide excellent edge smoothing with minimal CPU overhead.
-- **Higher Scaling (xBRZ 4x–6x):** Best suited for desktop systems running on multi-core CPUs.
+- **High Quality (Recommended):** **xBRZ 2x** provides excellent edge smoothing with minimal CPU overhead.
+- **Higher Scaling (xBRZ 4x):** Best suited for high-DPI displays and desktop systems running on multi-core CPUs.
 - **CRT / LCD Shaders:** CRT Scanlines and LCD Grid apply per-pixel raster masks. They look best on display scales of 2x or higher.

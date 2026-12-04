@@ -147,7 +147,7 @@ public class SwingVideoSettingsPanel extends SwingDialogPanel {
 		c.weightx = 1.0;
 		add(forcePerspectiveCheckBox, c);
 
-		subpixelCheckBox = new JCheckBox("3D Subpixel Precision (Reduce vertex jitter)", originalSubpixel);
+		subpixelCheckBox = new JCheckBox("3D Subpixel Precision", originalSubpixel);
 		c.gridy = 9;
 		c.gridx = 0;
 		c.gridwidth = 3;

@@ -242,8 +242,7 @@ public class MainMenuBarTest {
         assertNotNull("Graphics Filter submenu must exist", filterMenu);
 
         String[] expectedFilters = {
-            "Nearest Neighbor", "Bilinear", "Bicubic", "xBRZ 2x", "xBRZ 3x", "xBRZ 4x",
-            "xBRZ 5x", "xBRZ 6x", "Scale2x", "CRT Scanlines", "LCD Grid"
+            "Nearest Neighbor", "Bilinear", "CRT Scanlines", "LCD Grid", "xBRZ 2x", "xBRZ 4x"
         };
 
         for (String filterName : expectedFilters) {

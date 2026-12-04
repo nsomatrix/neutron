@@ -138,7 +138,7 @@ public class SwingDocsDialog extends SwingDialogPanel {
 				+ "  <li><b>Log Console</b>: Open developer logging window to inspect output, warnings, and error traces.</li>"
 				+ "  <li><b>Sleep Mode</b> (<code>Ctrl+L</code>): Pause threads on idle to drastically lower CPU usage.</li>"
 				+ (org.neutron.app.Main.isFlatLafAvailable() ? "  <li><b>Theme</b>: Changes the Look-and-Feel skin style (Light, Dark, System).</li>" : "")
-				+ "  <li><b>Graphics Filter</b>: Renders drawing with Bilinear, Bicubic, Scale2x, CRT Scanlines, or LCD Grid.</li>"
+				+ "  <li><b>Graphics Filter</b>: Renders drawing with Nearest Neighbor, Bilinear, CRT Scanlines, LCD Grid, xBRZ 2x, or xBRZ 4x.</li>"
 				+ "  <li><b>Video Settings</b>: Sliders for Brightness, Contrast, Gamma, Saturation, Sharpness, Ghosting, & Invert.</li>"
 				+ "  <li><b>Memory Limit</b>: Limit heap memory (32MB - 512MB). Periodically triggers GC if exceeded.</li>"
 				+ "  <li><b>Mouse Coordinates</b>: Display live coordinates (X, Y) of cursor overlaying J2ME display.</li>"

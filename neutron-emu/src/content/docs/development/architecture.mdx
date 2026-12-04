@@ -77,7 +77,7 @@ MIDlets cannot invoke standard Java SE desktop APIs directly. Neutron employs a 
 ## Subsystem Details
 
 ### 1. LCDUI & Game Rendering
-Canvas rendering dispatches through `SwingDisplayComponent`. The render loop buffers frame operations in raster surfaces before applying selected shader filters (`xBRZ`, `Scale2x`, `CRT Scanlines`, `LCD Grid`) and presenting them onto the Swing Event Dispatch Thread (EDT).
+Canvas rendering dispatches through `SwingDisplayComponent`. The render loop buffers frame operations in raster surfaces before applying selected shader filters (`xBRZ`, `Bilinear`, `CRT Scanlines`, `LCD Grid`) and presenting them onto the Swing Event Dispatch Thread (EDT).
 
 ### 2. Audio Processing (MMAPI)
 Audio streams are routed to `SampledAudioPlayer` (WAV/AU), Java Sound's `MidiAudioPlayer` Sequencer, `PCTonePlayer` / `PCTone`, or `AmrAudioPlayer` / `Mp3AudioPlayer` (Java Sound SPI when present, otherwise timing simulation). Playback controls support volume attenuation, thread-safe pause/resume, and seamless looping.

@@ -14,9 +14,12 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
+import java.awt.font.TextAttribute;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.swing.UIManager;
 
@@ -42,12 +45,37 @@ public class SwingSleepUI {
     private static final String LOGO_RESOURCE = "/org/neutron/icon.png";
     private static final BufferedImage LOGO_IMAGE = loadLogoImage();
 
+    private static String cachedFontFamily = null;
+    private static Font cachedTitleFont = null;
+    private static Font cachedWakeFont = null;
+    private static Font cachedPillFont = null;
+
     private static BufferedImage loadLogoImage() {
         try (InputStream is = SwingSleepUI.class.getResourceAsStream(LOGO_RESOURCE)) {
             return is != null ? ImageIO.read(is) : null;
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    private static void ensureUiFonts() {
+        Font sysFont = UIManager.getFont("Label.font");
+        String family = (sysFont != null) ? sysFont.getFamily() : Font.SANS_SERIF;
+        if (!family.equals(cachedFontFamily)) {
+            cachedFontFamily = family;
+            cachedTitleFont = deriveUiFont(family, 16.0f, TextAttribute.WEIGHT_BOLD, 0.08f);
+            cachedWakeFont = deriveUiFont(family, 12.0f, TextAttribute.WEIGHT_MEDIUM, 0.01f);
+            cachedPillFont = deriveUiFont(family, 10.5f, TextAttribute.WEIGHT_SEMIBOLD, 0.02f);
+        }
+    }
+
+    private static Font deriveUiFont(String family, float size, Float weight, float tracking) {
+        Map<TextAttribute, Object> attrs = new HashMap<>();
+        attrs.put(TextAttribute.FAMILY, family);
+        attrs.put(TextAttribute.SIZE, Float.valueOf(size));
+        attrs.put(TextAttribute.WEIGHT, weight);
+        attrs.put(TextAttribute.TRACKING, Float.valueOf(tracking));
+        return new Font(attrs);
     }
 
     private static BufferedImage cachedSnapshot = null;
@@ -281,6 +309,8 @@ public class SwingSleepUI {
 
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
 
         Composite oldComp = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, currentAlpha));
@@ -339,6 +369,7 @@ public class SwingSleepUI {
     }
 
     private static void drawSleepCenterContent(Graphics2D g2, int width, int height) {
+        ensureUiFonts();
         int centerX = width / 2;
         int centerY = height / 2;
 
@@ -352,37 +383,33 @@ public class SwingSleepUI {
             g2.drawImage(LOGO_IMAGE, logoX, logoY, null);
             wakeY = logoY + logoH + 18;
         } else {
-            g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
+            g2.setFont(cachedTitleFont);
             FontMetrics fmTitle = g2.getFontMetrics();
             String title = "NEUTRON";
             int titleX = centerX - fmTitle.stringWidth(title) / 2;
             int titleY = centerY - 20;
 
-            g2.setColor(new Color(0, 0, 0, 120));
-            g2.drawString(title, titleX + 1, titleY + 1);
             g2.setColor(new Color(245, 247, 250, 235));
             g2.drawString(title, titleX, titleY);
             wakeY = titleY + 24;
         }
 
-        // 2. Pulsing "TAP ANYWHERE TO WAKE" Text
+        // 2. Calmly Breathing "Tap anywhere to wake" Prompt
         long time = System.currentTimeMillis();
-        float pulseAlpha = (float) (0.55 + 0.45 * Math.sin(time / 350.0));
-        int alphaVal = Math.min(255, Math.max(0, (int) (230 * pulseAlpha)));
+        float pulseAlpha = (float) (0.60 + 0.30 * Math.sin(time / 650.0));
+        int alphaVal = Math.min(255, Math.max(0, (int) (240 * pulseAlpha)));
 
-        g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
+        g2.setFont(cachedWakeFont);
         FontMetrics fmWake = g2.getFontMetrics();
-        String wakeText = "TAP ANYWHERE TO WAKE";
+        String wakeText = "Tap anywhere to wake";
         int wakeX = centerX - fmWake.stringWidth(wakeText) / 2;
 
-        g2.setColor(new Color(0, 0, 0, (int) (120 * pulseAlpha)));
-        g2.drawString(wakeText, wakeX + 1, wakeY + 1);
-        g2.setColor(new Color(225, 225, 225, alphaVal));
+        g2.setColor(new Color(235, 238, 245, alphaVal));
         g2.drawString(wakeText, wakeX, wakeY);
 
         // 3. System Runtime Glass Pill (Matching SwingNetworkOverlay Design)
         String timeStr = getFormattedUptime();
-        Font pillFont = new Font(Font.SANS_SERIF, Font.BOLD, 10);
+        Font pillFont = cachedPillFont;
         g2.setFont(pillFont);
         FontMetrics fmPill = g2.getFontMetrics();
 

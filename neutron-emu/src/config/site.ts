@@ -61,7 +61,7 @@ export const siteConfig = {
     {
       title: "Pixel-Perfect & xBRZ HD",
       description:
-        "Accurate MIDP 2.0 / CLDC 1.1 LCDUI with xBRZ (up to 6x), Scale2x, CRT scanlines, and authentic LCD grid shaders.",
+        "Accurate MIDP 2.0 / CLDC 1.1 LCDUI with xBRZ (2x / 4x), Bilinear, CRT scanlines, and authentic LCD grid shaders.",
       icon: "Monitor",
     },
     {
