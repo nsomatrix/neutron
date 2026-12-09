@@ -26,10 +26,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import logoImg from "@/assets/ntn.png";
 
-const EXPRESS_JAR_SHA256 = "7f80e88408086c23e75e185b7aabeb46966d2a00b0bc1bcfcda0dc87862585e3";
+const EXPRESS_JAR_SHA256 = "420790937a337e77913fc873531a078967ca80de2cf43a37f6ece740010b18d0";
 const EXPRESS_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-1.6.0.jar";
 
-const CORE_JAR_SHA256 = "ddac1b3be815e5eddd2aa193d1b326f33f75b0917559f00ce81274cb8d9037d9";
+const CORE_JAR_SHA256 = "d519298fef039f4af77bf63b1da99fb1bbe06369862e86d80b7ac4a4e2d88e83";
 const CORE_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-core-1.6.0.jar";
 
 interface DownloadButtonProps {
