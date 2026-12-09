@@ -261,7 +261,7 @@ public class SwingVideoSettingsPanel extends SwingDialogPanel {
 				invertCheckBox.setSelected(false);
 				forcePerspectiveCheckBox.setSelected(true);
 				subpixelCheckBox.setSelected(true);
-				bilinear3dCheckBox.setSelected(true);
+				bilinear3dCheckBox.setSelected(false);
 				
 				Config.setBrightness(0);
 				Config.setContrast(100);

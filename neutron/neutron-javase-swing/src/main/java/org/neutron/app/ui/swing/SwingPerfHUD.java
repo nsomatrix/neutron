@@ -72,11 +72,13 @@ public class SwingPerfHUD {
 		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
 		// Format text strings first to dynamically measure exact content width
-		String speedStr = (speed == (long) speed) ? String.format("%d.0x", (long) speed) : String.format("%.1fx", speed);
-		String line1 = I18n.format("hud.fps", currentFps);
+		String speedStr = (speed == (long) speed)
+				? String.format(java.util.Locale.US, "%d.0x", (long) speed)
+				: String.format(java.util.Locale.US, "%.1fx", speed);
+		String line1 = I18n.format("hud.fps", String.valueOf(currentFps));
 		String line2 = I18n.format("hud.speed", speedStr);
-		String line3 = I18n.format("hud.ram", usedMem, maxMem);
-		String line4 = I18n.format("hud.threads", activeThreads);
+		String line3 = I18n.format("hud.ram", String.valueOf(usedMem), String.valueOf(maxMem));
+		String line4 = I18n.format("hud.threads", String.valueOf(activeThreads));
 
 		g2d.setFont(HUD_FONT);
 		FontMetrics fm = g2d.getFontMetrics(HUD_FONT);

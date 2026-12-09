@@ -1072,13 +1072,13 @@ public class Common implements Neutron, CommonInterface {
                     argsIterator.remove();
                 } else if ((arg.equals("--appclasspath")) || (arg.equals("-appclasspath")) || (arg.equals("-appcp"))) {
                     if (clConfig == null) {
-                        throw new ConfigurationException("Wrong command line argument order");
+                        throw new ConfigurationException(I18n.get("error.midlet.wrong_args"));
                     }
                     clConfig.addAppClassPath((String) argsIterator.next());
                     argsIterator.remove();
                 } else if (arg.equals("--appclass")) {
                     if (clConfig == null) {
-                        throw new ConfigurationException("Wrong command line argument order");
+                        throw new ConfigurationException(I18n.get("error.midlet.wrong_args"));
                     }
                     clConfig.addAppClass((String) argsIterator.next());
                     argsIterator.remove();

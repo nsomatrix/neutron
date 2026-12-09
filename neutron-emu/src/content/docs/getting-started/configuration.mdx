@@ -26,8 +26,9 @@ Here is an authentic `config2.xml` representation showing the supported configur
 <?xml version="1.0" encoding="UTF-8"?>
 <config>
   <options>
-    <!-- Swing Look & Feel Theme -->
-    <theme>FlatLaf macOS Light</theme>
+    <!-- Swing Look & Feel Theme & Language -->
+    <theme>Light</theme>
+    <language>system</language>
     <devicePlatform>Neutron</devicePlatform>
 
     <!-- Canvas Scaling and Shader Filters -->
@@ -83,7 +84,8 @@ All configuration options can be modified directly within the emulator GUI via t
 
 | Element | Supported Values | Default | Description |
 |---------|------------------|---------|-------------|
-| `<theme>` | `FlatLaf Dark`, `FlatLaf Light`, `FlatLaf IntelliJ`, `FlatLaf Dracula`, `FlatLaf macOS Dark`, `FlatLaf macOS Light`, `System Look and Feel` | `FlatLaf macOS Light` | Desktop GUI look-and-feel stylesheet. |
+| `<theme>` | `Light`, `Dark`, `System` (legacy theme names auto-map) | `Light` | Desktop GUI appearance theme. |
+| `<language>` | `system`, `en`, `es`, `id`, `ms`, `pt-BR`, `vi` | `system` | Desktop GUI language (`system` follows the host locale). |
 | `<devicePlatform>` | `Neutron`, `Nokia`, `SonyEricsson`, custom string | `Neutron` | Value returned by `System.getProperty("microedition.platform")`. |
 | `<virtualButtons>` | `true`, `false` | `false` | Persists visibility of the on-screen Virtual Buttons panel. |
 | `<virtualButtonsMode>` | `gamepad` | `gamepad` | Stored layout mode key for the virtual keypad. |

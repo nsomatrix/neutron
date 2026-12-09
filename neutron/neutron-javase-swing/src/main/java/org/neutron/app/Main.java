@@ -596,7 +596,7 @@ public class Main extends JFrame {
 				recordStoreManagerDialog.addWindowListener(new WindowAdapter() {
 					public void windowClosing(WindowEvent e) {
 						menuRecordStoreManager.setState(false);
-						Common.setStatusBar(I18n.get("status.record_store_closed"));
+						Common.setStatusBar(I18n.format("status.record_store", I18n.get("common.closed")));
 					}
 				});
 				recordStoreManagerDialog.pack();
@@ -645,7 +645,7 @@ public class Main extends JFrame {
 	private ActionListener menuSystemInfoListener = new ActionListener() {
 		public void actionPerformed(ActionEvent e) {
 			Common.setStatusBar(I18n.get("status.system_info_opened"));
-			SwingDialogWindow.show(Main.this, I18n.get("menu.misc.system"), new SwingSystemInfoDialog(), false);
+			SwingDialogWindow.show(Main.this, I18n.get("dialog.system_info.title"), new SwingSystemInfoDialog(), false);
 		}
 	};
 
@@ -654,33 +654,41 @@ public class Main extends JFrame {
 			Common.setStatusBar(I18n.get("status.docs_opened"));
 			if (docsDialog == null) {
 				docsDialog = new JDialog(Main.this, I18n.get("dialog.docs.title"), false);
-				final org.neutron.app.ui.swing.SwingDocsDialog panel = new org.neutron.app.ui.swing.SwingDocsDialog();
-				docsDialog.getContentPane().setLayout(new BorderLayout());
-				docsDialog.getContentPane().add(panel, BorderLayout.CENTER);
-
-				javax.swing.JPanel actionPanel = new javax.swing.JPanel();
-				actionPanel.add(panel.btOk);
-				docsDialog.getContentPane().add(actionPanel, BorderLayout.SOUTH);
-				docsDialog.pack();
+				docsDialog.setIconImage(Main.this.getIconImage());
+				rebuildDocsDialogContent();
 
 				// Center relative to parent window
 				Dimension frameSize = docsDialog.getSize();
 				int x = Main.this.getLocation().x + ((Main.this.getWidth() - frameSize.width) / 2);
 				int y = Main.this.getLocation().y + ((Main.this.getHeight() - frameSize.height) / 2);
 				docsDialog.setLocation(Math.max(0, x), Math.max(0, y));
-
-				panel.btOk.addActionListener(new ActionListener() {
-					public void actionPerformed(ActionEvent ev) {
-						docsDialog.setVisible(false);
-					}
-				});
-
-				docsDialog.setIconImage(Main.this.getIconImage());
 			}
 			docsDialog.setVisible(true);
 			docsDialog.toFront();
 		}
 	};
+
+	private void rebuildDocsDialogContent() {
+		if (docsDialog == null) {
+			return;
+		}
+		docsDialog.setTitle(I18n.get("dialog.docs.title"));
+		final org.neutron.app.ui.swing.SwingDocsDialog panel = new org.neutron.app.ui.swing.SwingDocsDialog();
+		Container contentPane = docsDialog.getContentPane();
+		contentPane.removeAll();
+		contentPane.setLayout(new BorderLayout());
+		contentPane.add(panel, BorderLayout.CENTER);
+
+		javax.swing.JPanel actionPanel = new javax.swing.JPanel();
+		actionPanel.add(panel.btOk);
+		contentPane.add(actionPanel, BorderLayout.SOUTH);
+		panel.btOk.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent ev) {
+				docsDialog.setVisible(false);
+			}
+		});
+		docsDialog.pack();
+	}
 
 	private ActionListener menuExitListener = new ActionListener() {
 		public void actionPerformed(ActionEvent e) {
@@ -932,8 +940,9 @@ public class Main extends JFrame {
 						setDeviceSize(deviceDisplay, newW, newH);
 						devicePanel.revalidate();
 						devicePanel.repaint();
-						statusBarListener.statusBarChanged("New size: " + deviceDisplay.getFullWidth() + "x"
-								+ deviceDisplay.getFullHeight());
+						statusBarListener.statusBarChanged(I18n.format("status.new_size",
+								String.valueOf(deviceDisplay.getFullWidth()),
+								String.valueOf(deviceDisplay.getFullHeight())));
 					}
 
 					if (resizeDebounceTimer == null) {
@@ -952,9 +961,11 @@ public class Main extends JFrame {
 					devicePanel.revalidate();
 					devicePanel.repaint();
 					if (devicePanel.getWidth() != deviceDisplay.getFullWidth() || devicePanel.getHeight() != deviceDisplay.getFullHeight()) {
-						statusBarListener.statusBarChanged("Window size: " + devicePanel.getWidth() + "x"
-								+ devicePanel.getHeight() + " (Scaled from: " + deviceDisplay.getFullWidth() + "x"
-								+ deviceDisplay.getFullHeight() + ")");
+						statusBarListener.statusBarChanged(I18n.format("status.window_size",
+								String.valueOf(devicePanel.getWidth()),
+								String.valueOf(devicePanel.getHeight()),
+								String.valueOf(deviceDisplay.getFullWidth()),
+								String.valueOf(deviceDisplay.getFullHeight())));
 					} else {
 						statusBarListener.statusBarChanged("");
 					}
@@ -1007,9 +1018,14 @@ public class Main extends JFrame {
 		screenshotFileChooser = null;
 		midletUrlPanel = null;
 		resizeDeviceDisplayDialog = null;
+		setTitle(I18n.get("app.title"));
 		if (docsDialog != null) {
-			docsDialog.dispose();
-			docsDialog = null;
+			if (docsDialog.isVisible()) {
+				rebuildDocsDialogContent();
+			} else {
+				docsDialog.dispose();
+				docsDialog = null;
+			}
 		}
 		if (recordStoreManagerDialog != null) {
 			if (recordStoreManagerDialog.isVisible()) {
@@ -1025,10 +1041,17 @@ public class Main extends JFrame {
 		if (virtualKeypadPanel != null) {
 			virtualKeypadPanel.updateLocalization();
 		}
+		if (floatingMenuButton != null) {
+			floatingMenuButton.setToolTipText(I18n.get("fullscreen.show_menu_bar"));
+		}
 		if (statusBar != null) {
 			statusBar.refreshLocalization();
 		}
 		resizeButton.setText(I18n.get("resize.button"));
+		if (statusBar != null) {
+			statusBar.revalidate();
+			statusBar.repaint();
+		}
 		populateMenuBar();
 		syncMenuStates();
 		Common.setStatusBar(I18n.format("status.language", displayName));
@@ -1305,7 +1328,8 @@ public class Main extends JFrame {
 		for (int i = 0; i < filters.length; i++) {
 			final String filterName = filters[i];
 			final String filterLabel = I18n.get(filterKeys[i]);
-			JRadioButtonMenuItem filterItem = new JRadioButtonMenuItem(filterLabel, filterName.equals(currentFilter));
+			JRadioButtonMenuItem filterItem = new JRadioButtonMenuItem(filterLabel,
+					filterName.equalsIgnoreCase(currentFilter));
 			filterItem.setActionCommand(filterName);
 			filterItem.addActionListener(new ActionListener() {
 				public void actionPerformed(ActionEvent e) {
@@ -1640,7 +1664,7 @@ public class Main extends JFrame {
 		setJMenuBar(menuBar);
 
 
-		setTitle("Neutron");
+		setTitle(I18n.get("app.title"));
 		getRootPane().putClientProperty("flatlaf.menuBarEmbedded", Boolean.FALSE);
 
 		this.setIconImage(Toolkit.getDefaultToolkit().getImage(Main.class.getResource("/org/neutron/icon.png")));
@@ -1748,7 +1772,8 @@ public class Main extends JFrame {
 					}
 					devicePanel.setPreferredSize(null);
 					devicePanel.requestFocus();
-					Common.setStatusBar(I18n.format("status.device_resolution", targetW, targetH));
+					Common.setStatusBar(I18n.format("status.device_resolution",
+							String.valueOf(targetW), String.valueOf(targetH)));
 				}
 			}
 		});
@@ -1856,7 +1881,7 @@ public class Main extends JFrame {
 			}
 		};
 		floatingMenuButton.setFocusable(false);
-		floatingMenuButton.setToolTipText("Show Menu Bar");
+		floatingMenuButton.setToolTipText(I18n.get("fullscreen.show_menu_bar"));
 		floatingMenuButton.setSize(32, 32);
 		floatingMenuButton.setContentAreaFilled(false);
 		floatingMenuButton.setBorderPainted(false);
@@ -2144,20 +2169,34 @@ public class Main extends JFrame {
 	}
 	
 	protected void setDeviceSize(DeviceDisplayImpl deviceDisplay, int width, int height) {
-	    // move the soft buttons
-	    int menuh = 0;
-	    Enumeration en = DeviceFactory.getDevice().getSoftButtons().elements();
-        while (en.hasMoreElements()) {
-            SoftButton button = (SoftButton) en.nextElement();
-            Rectangle paintable = button.getPaintable();
-            paintable.y = height - paintable.height;
-            if ("SOFT2".equals(button.getName())) {
-                paintable.x = width - paintable.width - 1;
-            } else if ("SOFT1".equals(button.getName())) {
-                paintable.x = 1;
-            }
-            menuh = paintable.height;
-        }
+		// move the soft buttons and scrollbar indicator icons
+		int menuh = 0;
+		Enumeration en = DeviceFactory.getDevice().getSoftButtons().elements();
+		while (en.hasMoreElements()) {
+			SoftButton button = (SoftButton) en.nextElement();
+			menuh = Math.max(menuh, button.getPaintable().height);
+		}
+		en = DeviceFactory.getDevice().getSoftButtons().elements();
+		while (en.hasMoreElements()) {
+			SoftButton button = (SoftButton) en.nextElement();
+			Rectangle paintable = button.getPaintable();
+			String name = button.getName();
+			if ("SOFT2".equals(name)) {
+				paintable.x = width - paintable.width - 1;
+				paintable.y = height - paintable.height;
+			} else if ("SOFT1".equals(name)) {
+				paintable.x = 1;
+				paintable.y = height - paintable.height;
+			} else if ("up".equals(name)) {
+				paintable.x = Math.max(0, (width / 2) - paintable.width);
+				paintable.y = height - menuh + Math.max(0, (menuh - paintable.height) / 2);
+			} else if ("down".equals(name)) {
+				paintable.x = width / 2;
+				paintable.y = height - menuh + Math.max(0, (menuh - paintable.height) / 2);
+			} else {
+				paintable.y = height - paintable.height;
+			}
+		}
         // resize the display area
         deviceDisplay.setDisplayPaintable(new Rectangle(0, 0, width, height - menuh));
         deviceDisplay.setDisplayRectangle(new Rectangle(0, 0, width, height));

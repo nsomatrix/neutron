@@ -113,7 +113,13 @@ public final class ReleaseVerifier {
             "/org/neutron/app/launcher/logo_48.png",
             "/org/neutron/device/resizable/device.xml",
             "/org/neutron/device/large/device.xml",
-            "/org/neutron/device/minimum/device.xml"
+            "/org/neutron/device/minimum/device.xml",
+            "/i18n/messages.properties",
+            "/i18n/messages_es.properties",
+            "/i18n/messages_id.properties",
+            "/i18n/messages_ms.properties",
+            "/i18n/messages_pt_BR.properties",
+            "/i18n/messages_vi.properties"
         };
         for (String resource : requiredResources) {
             try (InputStream is = ReleaseVerifier.class.getResourceAsStream(resource)) {

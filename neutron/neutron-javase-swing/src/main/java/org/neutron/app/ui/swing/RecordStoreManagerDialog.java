@@ -78,8 +78,6 @@ public class RecordStoreManagerDialog extends JFrame {
 
 	private JTabbedPane viewPanel;
 
-	private RecordStoreChangePanel recordStoreChangePanel = null;
-
 	private DefaultTableModel modelTable = new DefaultTableModel();
 
 	private JTable logTable = new JTable(modelTable);
@@ -89,7 +87,7 @@ public class RecordStoreManagerDialog extends JFrame {
 	private ActionListener recordStoreTypeChangeListener = new ActionListener() {
 
 		public void actionPerformed(ActionEvent e) {
-			recordStoreChangePanel = new RecordStoreChangePanel(common);
+			RecordStoreChangePanel recordStoreChangePanel = new RecordStoreChangePanel(common);
 			if (SwingDialogWindow.show(RecordStoreManagerDialog.this, I18n.get("rms.change_title"), recordStoreChangePanel,
 					true)) {
 				boolean wantFileStore = recordStoreChangePanel.isFileRecordStoreSelected();
@@ -237,7 +235,7 @@ public class RecordStoreManagerDialog extends JFrame {
 		for (int i = 0; i < headers.length && i < logTable.getColumnModel().getColumnCount(); i++) {
 			logTable.getColumnModel().getColumn(i).setHeaderValue(headers[i]);
 		}
-		logTable.getTableHeader().repaint();
+		logTable.getTableHeader().resizeAndRepaint();
 	}
 
 	@Override
@@ -278,7 +276,7 @@ public class RecordStoreManagerDialog extends JFrame {
 					modelTable.addRow(new Object[] { dateFormat.format(new Date(timestamp)),
 							I18n.format("rms.event.record", eventMessageType),
 							recordStore.getName(),
-							I18n.format("rms.record_id", recordId) });
+							I18n.format("rms.record_id", String.valueOf(recordId)) });
 					if (modelTable.getRowCount() > 500) {
 						modelTable.removeRow(0);
 					}

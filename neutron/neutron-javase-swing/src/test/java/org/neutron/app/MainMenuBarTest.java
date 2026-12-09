@@ -613,6 +613,16 @@ public class MainMenuBarTest {
             main.updateFilterSelection();
         }
 
+        // Verify localized window title, status strings, and resize button update live
+        assertEquals(I18n.get("app.title"), main.getTitle());
+        assertFalse(I18n.get("dialog.system_info.title").startsWith("!"));
+        assertFalse(I18n.get("fullscreen.show_menu_bar").startsWith("!"));
+        assertFalse(I18n.format("status.record_store", I18n.get("common.closed")).startsWith("!"));
+        assertFalse(I18n.format("status.new_size", "240", "320").startsWith("!"));
+        assertFalse(I18n.format("status.window_size", "480", "640", "240", "320").startsWith("!"));
+        javax.swing.JButton resizeBtn = findChildComponent(main.getContentPane(), javax.swing.JButton.class);
+        assertNotNull("Resize button should be present in status bar", resizeBtn);
+        assertEquals(I18n.get("resize.button"), resizeBtn.getText());
         // Switch live back to English
         JMenu spanishMisc = findMenu("Varios");
         JMenu spanishLang = findSubMenu(spanishMisc, "Idioma");
@@ -621,6 +631,7 @@ public class MainMenuBarTest {
 
         assertEquals("en", Config.getLanguage());
         assertNotNull("Run menu should switch live back to Run", findMenu("Run"));
+        assertEquals("Resize", resizeBtn.getText());
     }
 
     @Test

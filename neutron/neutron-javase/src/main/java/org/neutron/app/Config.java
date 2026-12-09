@@ -1097,23 +1097,18 @@ public class Config {
 		if (!configFile.exists()) {
 			return DEFAULT_THEME;
 		}
-		try {
-			java.io.InputStream is = new java.io.BufferedInputStream(new java.io.FileInputStream(configFile));
-			String xml = "";
-			try {
-				while (is.available() > 0) {
-					byte[] b = new byte[is.available()];
-					is.read(b);
-					xml += new String(b);
-				}
-				XMLElement xmlRoot = new XMLElement();
-				xmlRoot.parseString(xml);
-				XMLElement optionsXml = xmlRoot.getChild("options");
-				if (optionsXml != null) {
-					return optionsXml.getChildString("theme", DEFAULT_THEME);
-				}
-			} finally {
-				is.close();
+		try (InputStream is = new BufferedInputStream(new FileInputStream(configFile));
+				ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+			byte[] buffer = new byte[4096];
+			int len;
+			while ((len = is.read(buffer)) != -1) {
+				baos.write(buffer, 0, len);
+			}
+			XMLElement xmlRoot = new XMLElement();
+			xmlRoot.parseString(baos.toString("UTF-8"));
+			XMLElement optionsXml = xmlRoot.getChild("options");
+			if (optionsXml != null) {
+				return optionsXml.getChildString("theme", DEFAULT_THEME);
 			}
 		} catch (Exception ex) {
 			// ignore, fallback to default

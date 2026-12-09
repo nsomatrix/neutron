@@ -206,6 +206,9 @@ public class SwingStatusBar extends JPanel {
 	public void refreshLocalization() {
 		if (persistentMessage != null && !persistentMessage.isEmpty()) {
 			persistentMessage = I18n.get("status.ready");
+			if (!activeTransient && messageLabel != null && !messageLabel.getText().isEmpty()) {
+				messageLabel.setText(persistentMessage);
+			}
 		}
 	}
 

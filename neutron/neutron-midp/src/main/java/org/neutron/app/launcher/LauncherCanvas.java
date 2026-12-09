@@ -43,7 +43,6 @@ public class LauncherCanvas extends Canvas {
     // 3D wireframe background animation state (active only in empty idle state)
     private final WireframeCoreRenderer wireframeCore = new WireframeCoreRenderer();
     private Timer animTimer;
-    private long lastFrameNanos;
     private int lastDragX;
     private int lastDragY;
 
@@ -86,9 +85,10 @@ public class LauncherCanvas extends Canvas {
         if (entries != null && entries.size() > 0) {
             return;
         }
-        lastFrameNanos = System.nanoTime();
         animTimer = new Timer("NeutronLauncherAnim", true);
-        animTimer.scheduleAtFixedRate(new TimerTask() {
+        animTimer.schedule(new TimerTask() {
+            private long lastFrameNanos = System.nanoTime();
+
             public void run() {
                 Vector currentEntries = Launcher.midletEntries;
                 if (currentEntries != null && currentEntries.size() > 0) {
@@ -443,6 +443,7 @@ public class LauncherCanvas extends Canvas {
             lastDragX = x;
             lastDragY = y;
             wireframeCore.rotateBy(dx * 0.012, -dy * 0.012);
+            repaint();
         }
     }
 

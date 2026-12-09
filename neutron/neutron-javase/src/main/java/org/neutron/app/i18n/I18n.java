@@ -104,6 +104,11 @@ public final class I18n {
         }
 
         @Override
+        public List<String> getFormats(String baseName) {
+            return FORMAT_PROPERTIES;
+        }
+
+        @Override
         public Locale getFallbackLocale(String baseName, Locale locale) {
             // Fall back directly to the root bundle (messages.properties) rather than the JVM default locale.
             return null;
@@ -113,6 +118,9 @@ public final class I18n {
         public ResourceBundle newBundle(String baseName, Locale locale, String format,
                 ClassLoader loader, boolean reload)
                 throws IllegalAccessException, InstantiationException, IOException {
+            if (!"java.properties".equals(format)) {
+                return null;
+            }
             String bundleName = toBundleName(baseName, locale);
             String resourceName = toResourceName(bundleName, "properties");
             InputStream stream = null;
@@ -172,6 +180,9 @@ public final class I18n {
     }
 
     public static String get(String key) {
+        if (key == null) {
+            return "!null!";
+        }
         BundleState current = getState();
         try {
             return current.bundle.getString(key);
@@ -181,6 +192,9 @@ public final class I18n {
     }
 
     public static String format(String key, Object... args) {
+        if (key == null) {
+            return "!null!";
+        }
         BundleState current = getState();
         String pattern;
         try {
@@ -188,7 +202,7 @@ public final class I18n {
         } catch (MissingResourceException e) {
             return "!" + key + "!";
         }
-        return new MessageFormat(pattern, current.locale).format(args);
+        return new MessageFormat(pattern, current.locale).format(args == null ? new Object[0] : args);
     }
 
     private static BundleState getState() {
