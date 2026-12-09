@@ -79,7 +79,7 @@ export const siteConfig = {
     {
       title: "Streamlined Cloud Edition",
       description:
-        "Engineered with a compact footprint, Cloud Edition is built for VPS environments and memory-constrained devices with rapid startup and responsive performance.",
+        "Weighing in at ~529 KB, Cloud Edition is built for VPS environments and memory-constrained devices with rapid startup and responsive performance.",
       icon: "Feather",
     },
     {
