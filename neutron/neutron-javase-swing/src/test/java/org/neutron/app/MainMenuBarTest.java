@@ -654,6 +654,16 @@ public class MainMenuBarTest {
                 assertNotNull("Theme item '" + theme.getDisplayName() + "' must exist", item);
                 clickMenuItem(item);
                 assertEquals("Config theme should update", theme.getDisplayName(), Config.getTheme());
+                if (theme == EmulatorTheme.LIGHT || theme == EmulatorTheme.DARK) {
+                    assertNotNull("MenuBar.hoverBackground must be resolved", javax.swing.UIManager.getColor("MenuBar.hoverBackground"));
+                    assertNotNull("MenuBar.borderColor must be resolved", javax.swing.UIManager.getColor("MenuBar.borderColor"));
+                    java.awt.Color accel = javax.swing.UIManager.getColor("MenuItem.acceleratorForeground");
+                    assertNotNull("MenuItem.acceleratorForeground must be resolved", accel);
+                    if (theme == EmulatorTheme.DARK) {
+                        double lum = (0.299 * accel.getRed() + 0.587 * accel.getGreen() + 0.114 * accel.getBlue()) / 255.0;
+                        assertTrue("Dark theme accelerator text must remain legible, got " + accel, lum > 0.5);
+                    }
+                }
             }
         } finally {
             Config.setTheme(origTheme);

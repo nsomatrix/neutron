@@ -1,5 +1,6 @@
 package org.neutron.build.verify;
 
+import java.awt.Color;
 import javax.swing.UIManager;
 import java.io.InputStream;
 import java.lang.reflect.Method;
@@ -137,6 +138,7 @@ public final class ReleaseVerifier {
     private static void verifyAllFlatLafThemes() throws Exception {
         final CopyOnWriteArrayList<String> severeErrors = new CopyOnWriteArrayList<>();
         Logger flatLafLogger = Logger.getLogger("com.formdev.flatlaf");
+        Logger flatLafRootLogger = Logger.getLogger("com.formdev.flatlaf.FlatLaf");
         Handler captureHandler = new Handler() {
             @Override
             public void publish(LogRecord record) {
@@ -154,8 +156,14 @@ public final class ReleaseVerifier {
             }
         };
         flatLafLogger.addHandler(captureHandler);
+        flatLafRootLogger.addHandler(captureHandler);
 
         try {
+            // Base LookAndFeel superclasses must keep exact names so UIDefaultsLoader
+            // can load FlatLightLaf.properties and FlatDarkLaf.properties.
+            Class.forName("com.formdev.flatlaf.FlatLightLaf");
+            Class.forName("com.formdev.flatlaf.FlatDarkLaf");
+
             String[] lafClasses = {
                 "com.formdev.flatlaf.themes.FlatMacLightLaf",
                 "com.formdev.flatlaf.themes.FlatMacDarkLaf"
@@ -169,6 +177,7 @@ public final class ReleaseVerifier {
                 if (UIManager.getLookAndFeel() == null) {
                     throw new AssertionError("UIManager LookAndFeel was null after " + lafName + ".setup()");
                 }
+                verifyThemeColors(lafName);
             }
 
             Class<?> flatLaf = Class.forName("com.formdev.flatlaf.FlatLaf");
@@ -176,11 +185,35 @@ public final class ReleaseVerifier {
             flatLaf.getMethod("updateUI").invoke(null);
         } finally {
             flatLafLogger.removeHandler(captureHandler);
+            flatLafRootLogger.removeHandler(captureHandler);
         }
 
         if (!severeErrors.isEmpty()) {
             throw new AssertionError("FlatLaf logged SEVERE parse/init errors in release JAR:\n - "
                 + String.join("\n - ", severeErrors));
+        }
+    }
+
+    private static void verifyThemeColors(String lafName) {
+        String[] requiredColors = {
+            "MenuBar.hoverBackground",
+            "MenuBar.borderColor",
+            "MenuItem.acceleratorForeground",
+            "PopupMenu.borderColor",
+            "Separator.foreground"
+        };
+        for (String key : requiredColors) {
+            if (UIManager.getColor(key) == null) {
+                throw new AssertionError(lafName + " missing UIManager color '" + key
+                    + "' (FlatLaf base properties failed to load)");
+            }
+        }
+        if (lafName.contains("Dark")) {
+            Color accel = UIManager.getColor("MenuItem.acceleratorForeground");
+            double lum = (0.299 * accel.getRed() + 0.587 * accel.getGreen() + 0.114 * accel.getBlue()) / 255.0;
+            if (lum < 0.5) {
+                throw new AssertionError("Dark theme MenuItem.acceleratorForeground is too dark: " + accel);
+            }
         }
     }
 }

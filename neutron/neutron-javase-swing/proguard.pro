@@ -148,10 +148,23 @@
     public static void cleanupMedia();
 }
 
-# Keep FlatLaf reflective entry points (LookAndFeel, UI delegates, icons, borders)
+# Keep FlatLaf LookAndFeel hierarchy by exact class name (UIDefaultsLoader resolves
+# <ClassName>.properties up the superclass chain: FlatMac*Laf -> Flat*Laf -> FlatLaf),
+# plus reflective UI delegates, icons, borders, addons, and styling lookup providers.
 -keep class com.formdev.flatlaf.FlatLaf {
     public static boolean isLafDark();
     public static void updateUI();
+}
+-keep class com.formdev.flatlaf.FlatLaf$* {
+    *;
+}
+-keep class com.formdev.flatlaf.FlatLightLaf {
+    public static boolean setup();
+    <init>();
+}
+-keep class com.formdev.flatlaf.FlatDarkLaf {
+    public static boolean setup();
+    <init>();
 }
 -keep class com.formdev.flatlaf.themes.FlatMacDarkLaf {
     public static boolean setup();
@@ -160,6 +173,12 @@
 -keep class com.formdev.flatlaf.themes.FlatMacLightLaf {
     public static boolean setup();
     <init>();
+}
+-keep class * extends com.formdev.flatlaf.FlatDefaultsAddon {
+    <init>();
+}
+-keepclassmembers class * implements com.formdev.flatlaf.ui.FlatStylingSupport$StyleableLookupProvider {
+    public java.lang.invoke.MethodHandles$Lookup getLookupForStyling();
 }
 -keep class * extends javax.swing.plaf.ComponentUI {
     public static javax.swing.plaf.ComponentUI createUI(javax.swing.JComponent);
