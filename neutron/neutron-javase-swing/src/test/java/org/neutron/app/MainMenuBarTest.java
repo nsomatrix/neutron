@@ -22,6 +22,8 @@ import org.neutron.app.ui.swing.SwingDevicePlatformPanel;
 import org.neutron.app.ui.swing.SwingAboutDialog;
 import org.neutron.app.ui.swing.SwingSystemInfoDialog;
 import org.neutron.app.ui.swing.SwingDocsDialog;
+import org.neutron.app.ui.swing.SwingStatusBar;
+import org.neutron.app.ui.swing.SwingVirtualKeypadPanel;
 
 import static org.junit.Assert.*;
 
@@ -620,9 +622,17 @@ public class MainMenuBarTest {
         assertFalse(I18n.format("status.record_store", I18n.get("common.closed")).startsWith("!"));
         assertFalse(I18n.format("status.new_size", "240", "320").startsWith("!"));
         assertFalse(I18n.format("status.window_size", "480", "640", "240", "320").startsWith("!"));
-        javax.swing.JButton resizeBtn = findChildComponent(main.getContentPane(), javax.swing.JButton.class);
+        SwingStatusBar statusBar = findChildComponent(main.getContentPane(), SwingStatusBar.class);
+        assertNotNull("Status bar should be present in main content pane", statusBar);
+        javax.swing.JButton resizeBtn = findChildComponent(statusBar, javax.swing.JButton.class);
         assertNotNull("Resize button should be present in status bar", resizeBtn);
         assertEquals(I18n.get("resize.button"), resizeBtn.getText());
+
+        SwingVirtualKeypadPanel virtualKeypad = findChildComponent(main.getContentPane(), SwingVirtualKeypadPanel.class);
+        assertNotNull("Virtual keypad panel should be present in main content pane", virtualKeypad);
+        javax.swing.JButton closeKeypadBtn = findChildComponent(virtualKeypad, javax.swing.JButton.class);
+        assertNotNull("Virtual keypad close button should be present", closeKeypadBtn);
+        assertEquals(I18n.get("common.close"), closeKeypadBtn.getText());
         // Switch live back to English
         JMenu spanishMisc = findMenu("Varios");
         JMenu spanishLang = findSubMenu(spanishMisc, "Idioma");
@@ -632,6 +642,7 @@ public class MainMenuBarTest {
         assertEquals("en", Config.getLanguage());
         assertNotNull("Run menu should switch live back to Run", findMenu("Run"));
         assertEquals("Resize", resizeBtn.getText());
+        assertEquals("Close", closeKeypadBtn.getText());
     }
 
     @Test
