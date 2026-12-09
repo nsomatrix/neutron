@@ -35,6 +35,8 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 
+import org.neutron.app.i18n.I18n;
+
 /**
  * Uniwersalna klasa sluzaca do wyswietlania okienek dialogowych
  */
@@ -61,6 +63,9 @@ public class SwingDialogWindow
     final JDialog dialog = new JDialog(parent, title, true);
     dialog.getContentPane().setLayout(new BorderLayout());
     dialog.getContentPane().add(panel, BorderLayout.CENTER);
+
+    panel.btOk.setText(I18n.get("common.ok"));
+    panel.btCancel.setText(I18n.get("common.cancel"));
 
     JPanel actionPanel = new JPanel();
     actionPanel.add(panel.btOk);

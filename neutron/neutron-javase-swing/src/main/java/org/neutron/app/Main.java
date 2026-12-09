@@ -86,6 +86,7 @@ import org.neutron.MIDletAccess;
 import org.neutron.MIDletBridge;
 import org.neutron.MIDletEntry;
 import org.neutron.app.capture.AnimatedGifEncoder;
+import org.neutron.app.i18n.I18n;
 import org.neutron.app.classloader.MIDletClassLoader;
 import org.neutron.app.ui.DisplayRepaintListener;
 import org.neutron.app.ui.Message;
@@ -195,7 +196,8 @@ public class Main extends JFrame {
 			boolean enabled = menuSleepMode.isSelected();
 			Config.setSleepModeEnabled(enabled);
 			org.neutron.app.util.SleepManager.setSleepEnabled(enabled);
-			Common.setStatusBar("Sleep Mode: " + (enabled ? "Enabled" : "Disabled"));
+			Common.setStatusBar(I18n.format("status.sleep_mode",
+					I18n.get(enabled ? "common.enabled" : "common.disabled")));
 		}
 	};
 
@@ -296,7 +298,7 @@ public class Main extends JFrame {
 
 
 
-	private JButton resizeButton = new JButton("Resize");
+	private JButton resizeButton = new JButton();
 
 	private ResizeDeviceDisplayDialog resizeDeviceDisplayDialog = null;
 
@@ -347,7 +349,7 @@ public class Main extends JFrame {
 					if (!opened) {
 						SwingUtilities.invokeLater(new Runnable() {
 							public void run() {
-								Message.info("MIDlet requests that the device handle the following URL: " + URL);
+								Message.info(I18n.format("dialog.midlet_platform_url", URL));
 							}
 						});
 					} else {
@@ -362,12 +364,12 @@ public class Main extends JFrame {
 
 	public JFileChooser getFileChooser() {
 		if (fileChooser == null) {
-			ExtensionFileFilter fileFilter = new ExtensionFileFilter("MIDlet files");
+			ExtensionFileFilter fileFilter = new ExtensionFileFilter(I18n.get("dialog.load_jar.filter"));
 			fileFilter.addExtension("jad");
 			fileFilter.addExtension("jar");
 			fileChooser = new JFileChooser();
 			fileChooser.setFileFilter(fileFilter);
-			fileChooser.setDialogTitle("Load Jar File");
+			fileChooser.setDialogTitle(I18n.get("dialog.load_jar.title"));
 			fileChooser.setCurrentDirectory(new File(Config.getRecentDirectory("recentJadDirectory")));
 		}
 		return fileChooser;
@@ -402,7 +404,7 @@ public class Main extends JFrame {
 			if (midletUrlPanel == null) {
 				midletUrlPanel = new MIDletUrlPanel();
 			}
-			if (SwingDialogWindow.show(Main.this, "Enter MIDlet URL:", midletUrlPanel, true)) {
+			if (SwingDialogWindow.show(Main.this, I18n.get("dialog.midlet_url.title"), midletUrlPanel, true)) {
 				Common.openMIDletUrlSafe(midletUrlPanel.getText(), new Runnable() {
 					public void run() {
 						SwingUtilities.invokeLater(new Runnable() {
@@ -425,11 +427,11 @@ public class Main extends JFrame {
 	private ActionListener menuStartCaptureListener = new ActionListener() {
 		public void actionPerformed(ActionEvent e) {
 			if (captureFileChooser == null) {
-				ExtensionFileFilter fileFilter = new ExtensionFileFilter("GIF files");
+				ExtensionFileFilter fileFilter = new ExtensionFileFilter(I18n.get("dialog.capture_gif.filter"));
 				fileFilter.addExtension("gif");
 				captureFileChooser = new JFileChooser();
 				captureFileChooser.setFileFilter(fileFilter);
-				captureFileChooser.setDialogTitle("Capture to GIF File...");
+				captureFileChooser.setDialogTitle(I18n.get("dialog.capture_gif.title"));
 				captureFileChooser.setCurrentDirectory(new File(Config.getRecentDirectory("recentCaptureDirectory")));
 			} else {
 				captureFileChooser.updateUI();
@@ -450,7 +452,7 @@ public class Main extends JFrame {
 				encoder = new AnimatedGifEncoder();
 				encoder.start(captureFile.getAbsolutePath());
 				currentCaptureFile = captureFile;
-				Common.setStatusBar("Recording screen to " + captureFile.getName() + "...");
+				Common.setStatusBar(I18n.format("status.recording_started", captureFile.getName()));
 
 				menuStartCapture.setEnabled(false);
 				menuStopCapture.setEnabled(true);
@@ -480,8 +482,8 @@ public class Main extends JFrame {
 
 		private boolean allowOverride(File file) {
 			if (file.exists()) {
-				int answer = JOptionPane.showConfirmDialog(Main.this, "Override the file:" + file + "?", "Question?",
-						JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+				int answer = JOptionPane.showConfirmDialog(Main.this, I18n.format("dialog.override_file", file),
+						I18n.get("common.question"), JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
 				if (answer == 1 /* no */) {
 					return false;
 				}
@@ -507,7 +509,7 @@ public class Main extends JFrame {
 				}
 			}
 			if (!filename.isEmpty()) {
-				Common.setStatusBar("Recording saved to " + filename);
+				Common.setStatusBar(I18n.format("status.recording_saved", filename));
 			}
 
 			menuStartCapture.setEnabled(true);
@@ -519,16 +521,17 @@ public class Main extends JFrame {
 			SwingDisplayComponent displayComponent = (SwingDisplayComponent) emulatorContext.getDisplayComponent();
 			J2SEGraphicsSurface graphicsSurface = displayComponent.getGraphicsSurface();
 			if (graphicsSurface == null || graphicsSurface.getImage() == null) {
-				JOptionPane.showMessageDialog(Main.this, "No active display to capture.", "Screenshot Error", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(Main.this, I18n.get("error.screenshot.no_display"),
+						I18n.get("error.screenshot.title"), JOptionPane.ERROR_MESSAGE);
 				return;
 			}
 
 			if (screenshotFileChooser == null) {
-				ExtensionFileFilter fileFilter = new ExtensionFileFilter("PNG files");
+				ExtensionFileFilter fileFilter = new ExtensionFileFilter(I18n.get("dialog.screenshot.filter"));
 				fileFilter.addExtension("png");
 				screenshotFileChooser = new JFileChooser();
 				screenshotFileChooser.setFileFilter(fileFilter);
-				screenshotFileChooser.setDialogTitle("Save Screenshot...");
+				screenshotFileChooser.setDialogTitle(I18n.get("dialog.screenshot.title"));
 				screenshotFileChooser.setCurrentDirectory(new File(Config.getRecentDirectory("recentCaptureDirectory")));
 			} else {
 				screenshotFileChooser.updateUI();
@@ -547,8 +550,8 @@ public class Main extends JFrame {
 				}
 
 				if (file.exists()) {
-					int answer = JOptionPane.showConfirmDialog(Main.this, "Override the file:" + file + "?", "Question?",
-							JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+					int answer = JOptionPane.showConfirmDialog(Main.this, I18n.format("dialog.override_file", file),
+							I18n.get("common.question"), JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
 					if (answer != JOptionPane.YES_OPTION) {
 						return;
 					}
@@ -564,10 +567,11 @@ public class Main extends JFrame {
 						g.dispose();
 					}
 					javax.imageio.ImageIO.write(imgCopy, "png", file);
-					Common.setStatusBar("Screenshot saved to " + file.getName());
+					Common.setStatusBar(I18n.format("status.screenshot_saved", file.getName()));
 				} catch (Exception ex) {
-					Common.setStatusBar("Screenshot failed");
-					JOptionPane.showMessageDialog(Main.this, "Failed to save screenshot: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+					Common.setStatusBar(I18n.get("status.screenshot_failed"));
+					JOptionPane.showMessageDialog(Main.this, I18n.format("error.screenshot.save", ex.getMessage()),
+							I18n.get("common.error"), JOptionPane.ERROR_MESSAGE);
 				}
 			}
 		}
@@ -580,7 +584,8 @@ public class Main extends JFrame {
 			org.neutron.cldc.http.Connection.setAllowNetworkConnection(allowed);
 			org.neutron.device.ui.NetworkActivityTracker.setNetworkAccessEnabled(allowed);
 			Config.setAirplaneModeEnabled(airplaneMode);
-			Common.setStatusBar("Airplane Mode: " + (airplaneMode ? "Enabled" : "Disabled"));
+			Common.setStatusBar(I18n.format("status.airplane_mode",
+					I18n.get(airplaneMode ? "common.enabled" : "common.disabled")));
 		}
 	};
 
@@ -591,7 +596,7 @@ public class Main extends JFrame {
 				recordStoreManagerDialog.addWindowListener(new WindowAdapter() {
 					public void windowClosing(WindowEvent e) {
 						menuRecordStoreManager.setState(false);
-						Common.setStatusBar("Record Store Manager: Closed");
+						Common.setStatusBar(I18n.get("status.record_store_closed"));
 					}
 				});
 				recordStoreManagerDialog.pack();
@@ -601,7 +606,8 @@ public class Main extends JFrame {
 			boolean visible = !recordStoreManagerDialog.isVisible();
 			recordStoreManagerDialog.setVisible(visible);
 			menuRecordStoreManager.setState(visible);
-			Common.setStatusBar("Record Store Manager: " + (visible ? "Opened" : "Closed"));
+			Common.setStatusBar(I18n.format("status.record_store",
+					I18n.get(visible ? "common.opened" : "common.closed")));
 		}
 	};
 
@@ -612,7 +618,7 @@ public class Main extends JFrame {
 				logConsoleDialog.addWindowListener(new WindowAdapter() {
 					public void windowClosing(WindowEvent e) {
 						menuLogConsole.setState(false);
-						Common.setStatusBar("Log Console: Closed");
+						Common.setStatusBar(I18n.format("status.log_console", I18n.get("common.closed")));
 					}
 				});
 				logConsoleDialog.pack();
@@ -624,29 +630,30 @@ public class Main extends JFrame {
 			boolean visible = !logConsoleDialog.isVisible();
 			logConsoleDialog.setVisible(visible);
 			menuLogConsole.setState(visible);
-			Common.setStatusBar("Log Console: " + (visible ? "Opened" : "Closed"));
+			Common.setStatusBar(I18n.format("status.log_console",
+					I18n.get(visible ? "common.opened" : "common.closed")));
 		}
 	};
 
 	private ActionListener menuAboutListener = new ActionListener() {
 		public void actionPerformed(ActionEvent e) {
-			Common.setStatusBar("About dialog opened");
-			SwingDialogWindow.show(Main.this, "About", new SwingAboutDialog(), false);
+			Common.setStatusBar(I18n.get("status.about_opened"));
+			SwingDialogWindow.show(Main.this, I18n.get("dialog.about.title"), new SwingAboutDialog(), false);
 		}
 	};
 
 	private ActionListener menuSystemInfoListener = new ActionListener() {
 		public void actionPerformed(ActionEvent e) {
-			Common.setStatusBar("System Info opened");
-			SwingDialogWindow.show(Main.this, "System", new SwingSystemInfoDialog(), false);
+			Common.setStatusBar(I18n.get("status.system_info_opened"));
+			SwingDialogWindow.show(Main.this, I18n.get("menu.misc.system"), new SwingSystemInfoDialog(), false);
 		}
 	};
 
 	private ActionListener menuDocsListener = new ActionListener() {
 		public void actionPerformed(ActionEvent e) {
-			Common.setStatusBar("Help & Documentation opened");
+			Common.setStatusBar(I18n.get("status.docs_opened"));
 			if (docsDialog == null) {
-				docsDialog = new JDialog(Main.this, "Help & Documentation", false);
+				docsDialog = new JDialog(Main.this, I18n.get("dialog.docs.title"), false);
 				final org.neutron.app.ui.swing.SwingDocsDialog panel = new org.neutron.app.ui.swing.SwingDocsDialog();
 				docsDialog.getContentPane().setLayout(new BorderLayout());
 				docsDialog.getContentPane().add(panel, BorderLayout.CENTER);
@@ -806,7 +813,7 @@ public class Main extends JFrame {
 			}
 			scaledDisplayFrame.pack();
 			scaledDisplayFrame.setVisible(true);
-			Common.setStatusBar("DualZoom: Enabled");
+			Common.setStatusBar(I18n.format("status.dualzoom", I18n.get("common.enabled")));
 		} else {
 			if (updateDualZoomRepaintListener != null && emulatorContext != null && emulatorContext.getDisplayComponent() != null) {
 				((SwingDisplayComponent) emulatorContext.getDisplayComponent())
@@ -820,7 +827,7 @@ public class Main extends JFrame {
 			if (menuDualZoom != null) {
 				menuDualZoom.setSelected(false);
 			}
-			Common.setStatusBar("DualZoom: Disabled");
+			Common.setStatusBar(I18n.format("status.dualzoom", I18n.get("common.disabled")));
 		}
 	}
 
@@ -991,22 +998,50 @@ public class Main extends JFrame {
 	};
 
 
-	public Main() {
-		this(null);
+	private void switchLanguageLive(String languageCode, String displayName) {
+		Config.setLanguage(languageCode);
+		I18n.init(languageCode);
+		javax.swing.JComponent.setDefaultLocale(I18n.getCurrentLocale());
+		fileChooser = null;
+		captureFileChooser = null;
+		screenshotFileChooser = null;
+		midletUrlPanel = null;
+		resizeDeviceDisplayDialog = null;
+		if (docsDialog != null) {
+			docsDialog.dispose();
+			docsDialog = null;
+		}
+		if (recordStoreManagerDialog != null) {
+			if (recordStoreManagerDialog.isVisible()) {
+				recordStoreManagerDialog.updateLocalization();
+			} else {
+				recordStoreManagerDialog.dispose();
+				recordStoreManagerDialog = null;
+			}
+		}
+		if (logConsoleDialog != null) {
+			logConsoleDialog.updateLocalization();
+		}
+		if (virtualKeypadPanel != null) {
+			virtualKeypadPanel.updateLocalization();
+		}
+		if (statusBar != null) {
+			statusBar.refreshLocalization();
+		}
+		resizeButton.setText(I18n.get("resize.button"));
+		populateMenuBar();
+		syncMenuStates();
+		Common.setStatusBar(I18n.format("status.language", displayName));
 	}
 
-	public Main(DeviceEntry defaultDevice) {
-		instance = this;
+	private void populateMenuBar() {
+		boolean midletOpenEnabled = (menuOpenMIDletFile == null) || menuOpenMIDletFile.isEnabled();
+		boolean capturing = (encoder != null);
+		boolean rsmVisible = (recordStoreManagerDialog != null && recordStoreManagerDialog.isVisible());
+		boolean logVisible = (logConsoleDialog != null && logConsoleDialog.isVisible());
+		menuBar.removeAll();
 
-		Config.loadConfig(defaultDevice, emulatorContext);
-		Config.addConfigChangeListener(configChangeListener);
-
-		this.logQueueAppender = new QueueAppender(1024);
-		Logger.addAppender(logQueueAppender);
-
-		menuBar = new JMenuBar();
-
-		JMenu menuFile = new JMenu("Run");
+		JMenu menuFile = new JMenu(I18n.get("menu.run"));
 
 		menuOpenMIDletFile = new JMenuItem("Run JAR File");
 		menuOpenMIDletFile.addActionListener(menuOpenMIDletFileListener);
@@ -1016,27 +1051,27 @@ public class Main extends JFrame {
 		menuOpenMIDletURL.addActionListener(menuOpenMIDletURLListener);
 		menuFile.add(menuOpenMIDletURL);
 
-		final JMenu menuConnectedDirs = new JMenu("Connected Directories");
+		final JMenu menuConnectedDirs = new JMenu(I18n.get("menu.run.connected_dirs"));
 		menuConnectedDirs.addMenuListener(new javax.swing.event.MenuListener() {
 			public void menuSelected(javax.swing.event.MenuEvent e) {
 				menuConnectedDirs.removeAll();
 
-				JMenuItem explorerItem = new JMenuItem("Library Explorer");
+				JMenuItem explorerItem = new JMenuItem(I18n.get("menu.run.library_explorer"));
 				explorerItem.addActionListener(new ActionListener() {
 					public void actionPerformed(ActionEvent ev) {
-						Common.setStatusBar("Library Explorer opened");
+						Common.setStatusBar(I18n.get("status.library_explorer_opened"));
 						SwingLibraryExplorerDialog dialog = new SwingLibraryExplorerDialog(Main.this);
 						dialog.setVisible(true);
 					}
 				});
 				menuConnectedDirs.add(explorerItem);
 
-				JMenuItem connectItem = new JMenuItem("Connect New Directory");
+				JMenuItem connectItem = new JMenuItem(I18n.get("menu.run.connect_dir"));
 				connectItem.addActionListener(new ActionListener() {
 					public void actionPerformed(ActionEvent ev) {
 						JFileChooser chooser = new JFileChooser();
 						chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-						chooser.setDialogTitle("Select Directory of JAR Files");
+						chooser.setDialogTitle(I18n.get("dialog.connect_dir.title"));
 						String lastDir = Config.getRecentDirectory("recentLibraryDirectory");
 						if (lastDir != null && !lastDir.isEmpty()) {
 							chooser.setCurrentDirectory(new File(lastDir));
@@ -1045,7 +1080,7 @@ public class Main extends JFrame {
 							File dir = chooser.getSelectedFile();
 							Config.setRecentDirectory("recentLibraryDirectory", dir.getParent());
 							Config.addConnectedDirectory(dir.getAbsolutePath());
-							Common.setStatusBar("Connected directory: " + dir.getName());
+							Common.setStatusBar(I18n.format("status.connected_dir", dir.getName()));
 						}
 					}
 				});
@@ -1063,14 +1098,14 @@ public class Main extends JFrame {
 						}
 						final JMenu dirMenu = new JMenu(dirName);
 						dirMenu.setToolTipText(dirPath);
-						dirMenu.add(new JMenuItem("Loading"));
+						dirMenu.add(new JMenuItem(I18n.get("common.loading")));
 
 						dirMenu.addMenuListener(new javax.swing.event.MenuListener() {
 							public void menuSelected(javax.swing.event.MenuEvent ev2) {
 								dirMenu.removeAll();
 								java.util.List games = getCachedOrScannedGames(dirPath);
 								if (games.isEmpty()) {
-									JMenuItem noneItem = new JMenuItem("(No JAR files found)");
+									JMenuItem noneItem = new JMenuItem(I18n.get("menu.run.no_jars"));
 									noneItem.setEnabled(false);
 									dirMenu.add(noneItem);
 								} else {
@@ -1124,7 +1159,7 @@ public class Main extends JFrame {
 		menuFile.add(menuConnectedDirs);
 		menuFile.addSeparator();
 
-		JMRUMenu urlsMRU = new JMRUMenu("Installed Games");
+		JMRUMenu urlsMRU = new JMRUMenu(I18n.get("menu.run.installed_games"));
 		urlsMRU.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent event) {
 				if (event instanceof JMRUMenu.MRUActionEvent) {
@@ -1151,25 +1186,27 @@ public class Main extends JFrame {
 
 		menuFile.addSeparator();
 
-		JMenuItem menuOpenRootDirectory = new JMenuItem("Open Root Directory");
+		JMenuItem menuOpenRootDirectory = new JMenuItem(I18n.get("menu.run.open_root"));
 		menuOpenRootDirectory.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				try {
 					if (java.awt.Desktop.isDesktopSupported()) {
 						java.awt.Desktop.getDesktop().open(Config.getConfigPath());
-						Common.setStatusBar("Opened root directory");
+						Common.setStatusBar(I18n.get("status.opened_root"));
 					} else {
-						JOptionPane.showMessageDialog(Main.this, "Desktop is not supported on this platform.", "Error", JOptionPane.ERROR_MESSAGE);
+						JOptionPane.showMessageDialog(Main.this, I18n.get("error.desktop_unsupported"),
+								I18n.get("common.error"), JOptionPane.ERROR_MESSAGE);
 					}
 				} catch (Exception ex) {
-					JOptionPane.showMessageDialog(Main.this, "Failed to open directory: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+					JOptionPane.showMessageDialog(Main.this, I18n.format("error.open_directory", ex.getMessage()),
+							I18n.get("common.error"), JOptionPane.ERROR_MESSAGE);
 				}
 			}
 		});
 		menuFile.add(menuOpenRootDirectory);
 
-		JMenu menuSnapshot = new JMenu("Snapshot Manager");
-		JMenuItem menuBackup = new JMenuItem("Backup");
+		JMenu menuSnapshot = new JMenu(I18n.get("menu.run.snapshot"));
+		JMenuItem menuBackup = new JMenuItem(I18n.get("menu.run.snapshot.backup"));
 		menuBackup.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				org.neutron.app.util.SnapshotManager.backup(Main.this);
@@ -1177,7 +1214,7 @@ public class Main extends JFrame {
 		});
 		menuSnapshot.add(menuBackup);
 
-		JMenuItem menuRestore = new JMenuItem("Restore");
+		JMenuItem menuRestore = new JMenuItem(I18n.get("menu.run.snapshot.restore"));
 		menuRestore.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				org.neutron.app.util.SnapshotManager.restore(Main.this);
@@ -1186,30 +1223,30 @@ public class Main extends JFrame {
 		menuSnapshot.add(menuRestore);
 		menuFile.add(menuSnapshot);
 
-		menuScreenshot = new JMenuItem("Take Screenshot");
+		menuScreenshot = new JMenuItem(I18n.get("menu.run.screenshot"));
 		menuScreenshot.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
 		menuScreenshot.addActionListener(menuScreenshotListener);
 		menuFile.add(menuScreenshot);
 
-		menuStartCapture = new JMenuItem("Start Recording");
+		menuStartCapture = new JMenuItem(I18n.get("menu.run.start_recording"));
 		menuStartCapture.addActionListener(menuStartCaptureListener);
 		menuFile.add(menuStartCapture);
 
-		menuStopCapture = new JMenuItem("Stop Recording");
+		menuStopCapture = new JMenuItem(I18n.get("menu.run.stop_recording"));
 		menuStopCapture.setEnabled(false);
 		menuStopCapture.addActionListener(menuStopCaptureListener);
 		menuFile.add(menuStopCapture);
 
 		menuFile.addSeparator();
 
-		JMenuItem menuItem = new JMenuItem("Exit");
+		JMenuItem menuItem = new JMenuItem(I18n.get("menu.run.exit"));
 		menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, ActionEvent.CTRL_MASK));
 		menuItem.addActionListener(menuExitListener);
 		menuFile.add(menuItem);
 
-		JMenu menuOptions = new JMenu("Config");
+		JMenu menuOptions = new JMenu(I18n.get("menu.config"));
 
-		menuDualZoom = new JCheckBoxMenuItem("DualZoom");
+		menuDualZoom = new JCheckBoxMenuItem(I18n.get("menu.config.dualzoom"));
 		menuDualZoom.setState(Config.isDualZoomEnabled());
 		menuDualZoom.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -1218,24 +1255,24 @@ public class Main extends JFrame {
 		});
 		menuOptions.add(menuDualZoom);
 
-		menuRecordStoreManager = new JCheckBoxMenuItem("Record Store Manager");
+		menuRecordStoreManager = new JCheckBoxMenuItem(I18n.get("menu.config.record_store"));
 		menuRecordStoreManager.setState(false);
 		menuRecordStoreManager.addActionListener(menuRecordStoreManagerListener);
 		menuOptions.add(menuRecordStoreManager);
 
-		menuLogConsole = new JCheckBoxMenuItem("Log Console");
+		menuLogConsole = new JCheckBoxMenuItem(I18n.get("menu.config.log_console"));
 		menuLogConsole.setState(false);
 		menuLogConsole.addActionListener(menuLogConsoleListener);
 		menuOptions.add(menuLogConsole);
 
-		menuSleepMode = new JCheckBoxMenuItem("Sleep Mode");
+		menuSleepMode = new JCheckBoxMenuItem(I18n.get("menu.config.sleep_mode"));
 		menuSleepMode.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, ActionEvent.CTRL_MASK));
 		menuSleepMode.setState(Config.isSleepModeEnabled());
 		menuSleepMode.addActionListener(menuSleepModeListener);
 		menuOptions.add(menuSleepMode);
 
 		if (isFlatLafAvailable()) {
-			menuTheme = new JMenu("Theme");
+			menuTheme = new JMenu(I18n.get("menu.config.theme"));
 			ButtonGroup themeGroup = new ButtonGroup();
 			String currentThemeStr = Config.getTheme();
 			EmulatorTheme activeTheme = EmulatorTheme.fromString(currentThemeStr);
@@ -1246,7 +1283,7 @@ public class Main extends JFrame {
 					public void actionPerformed(ActionEvent e) {
 						Config.setTheme(themeName);
 						applyTheme(themeName, devicePanel);
-						Common.setStatusBar("Theme: " + themeName);
+						Common.setStatusBar(I18n.format("status.theme", themeName));
 					}
 				});
 				themeGroup.add(themeItem);
@@ -1256,14 +1293,20 @@ public class Main extends JFrame {
 		}
 
 
-		menuFilter = new JMenu("Graphics Filter");
+		menuFilter = new JMenu(I18n.get("menu.config.filter"));
 		ButtonGroup filterGroup = new ButtonGroup();
 		String[] filters = {
 			"Nearest Neighbor", "Bilinear", "CRT Scanlines", "LCD Grid", "xBRZ 2x", "xBRZ 4x"
 		};
+		String[] filterKeys = {
+			"filter.nearest", "filter.bilinear", "filter.crt", "filter.lcd", "filter.xbrz2x", "filter.xbrz4x"
+		};
 		String currentFilter = Config.getGraphicsFilter();
-		for (final String filterName : filters) {
-			JRadioButtonMenuItem filterItem = new JRadioButtonMenuItem(filterName, filterName.equals(currentFilter));
+		for (int i = 0; i < filters.length; i++) {
+			final String filterName = filters[i];
+			final String filterLabel = I18n.get(filterKeys[i]);
+			JRadioButtonMenuItem filterItem = new JRadioButtonMenuItem(filterLabel, filterName.equals(currentFilter));
+			filterItem.setActionCommand(filterName);
 			filterItem.addActionListener(new ActionListener() {
 				public void actionPerformed(ActionEvent e) {
 					Config.setGraphicsFilter(filterName);
@@ -1273,7 +1316,7 @@ public class Main extends JFrame {
 							sdc.repaint();
 						}
 					}
-					Common.setStatusBar("Graphics Filter: " + filterName);
+					Common.setStatusBar(I18n.format("status.filter", filterLabel));
 				}
 			});
 			filterGroup.add(filterItem);
@@ -1281,12 +1324,12 @@ public class Main extends JFrame {
 		}
 		menuOptions.add(menuFilter);
 
-		JMenuItem itemVideoSettings = new JMenuItem("Video Settings");
+		JMenuItem itemVideoSettings = new JMenuItem(I18n.get("menu.config.video_settings"));
 		itemVideoSettings.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				SwingVideoSettingsPanel panel = new SwingVideoSettingsPanel(devicePanel);
-				if (SwingDialogWindow.show(Main.this, "Video Settings", panel, true)) {
-					Common.setStatusBar("Video Settings updated");
+				if (SwingDialogWindow.show(Main.this, I18n.get("dialog.video_settings.title"), panel, true)) {
+					Common.setStatusBar(I18n.get("status.video_updated"));
 				} else {
 					panel.revertSettings();
 				}
@@ -1294,10 +1337,10 @@ public class Main extends JFrame {
 		});
 		menuOptions.add(itemVideoSettings);
 
-		JMenu menuMemoryLimit = new JMenu("Memory Limit");
+		JMenu menuMemoryLimit = new JMenu(I18n.get("menu.config.memory_limit"));
 		ButtonGroup memoryGroup = new ButtonGroup();
 		int[] memoryLimits = {0, 32, 64, 128, 256, 512};
-		String[] memoryLabels = {"Unlimited", "32 MB", "64 MB", "128 MB", "256 MB", "512 MB"};
+		String[] memoryLabels = {I18n.get("common.unlimited"), "32 MB", "64 MB", "128 MB", "256 MB", "512 MB"};
 		int currentLimit = Config.getMemoryLimit();
 		for (int i = 0; i < memoryLimits.length; i++) {
 			final int limitVal = memoryLimits[i];
@@ -1306,7 +1349,7 @@ public class Main extends JFrame {
 			limitItem.addActionListener(new ActionListener() {
 				public void actionPerformed(ActionEvent e) {
 					Config.setMemoryLimit(limitVal);
-					Common.setStatusBar("Memory Limit: " + label);
+					Common.setStatusBar(I18n.format("status.memory_limit", label));
 				}
 			});
 			memoryGroup.add(limitItem);
@@ -1315,7 +1358,7 @@ public class Main extends JFrame {
 		menuOptions.add(menuMemoryLimit);
 
 		menuOptions.addSeparator();
-		menuShowMouseCoordinates = new JCheckBoxMenuItem("Mouse Coordinates");
+		menuShowMouseCoordinates = new JCheckBoxMenuItem(I18n.get("menu.config.mouse_coords"));
 		menuShowMouseCoordinates.setState(Config.isShowMouseCoordinates());
 		menuShowMouseCoordinates.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent event) {
@@ -1326,7 +1369,7 @@ public class Main extends JFrame {
 		});
 		menuOptions.add(menuShowMouseCoordinates);
 
-		menuVirtualButtons = new JCheckBoxMenuItem("Virtual Buttons");
+		menuVirtualButtons = new JCheckBoxMenuItem(I18n.get("menu.config.virtual_buttons"));
 		menuVirtualButtons.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_B, ActionEvent.CTRL_MASK));
 		boolean isFs = Config.isFullscreen();
 		menuVirtualButtons.setEnabled(!isFs);
@@ -1340,44 +1383,46 @@ public class Main extends JFrame {
 				boolean enabled = menuVirtualButtons.isSelected();
 				Config.setVirtualButtonsEnabled(enabled);
 				setVirtualButtonsVisible(enabled);
-				Common.setStatusBar("Virtual Buttons: " + (enabled ? "Enabled" : "Disabled"));
+				Common.setStatusBar(I18n.format("status.virtual_buttons",
+						I18n.get(enabled ? "common.enabled" : "common.disabled")));
 			}
 		});
 		menuOptions.add(menuVirtualButtons);
 
-		JMenu menuControls = new JMenu("Controls");
-		menuFullscreen = new JCheckBoxMenuItem("Fullscreen");
+		JMenu menuControls = new JMenu(I18n.get("menu.controls"));
+		menuFullscreen = new JCheckBoxMenuItem(I18n.get("menu.controls.fullscreen"));
 		menuFullscreen.setState(Config.isFullscreen());
 		menuFullscreen.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				boolean enabled = menuFullscreen.isSelected();
 				Config.setFullscreen(enabled);
 				setFullscreenMode(enabled);
-				Common.setStatusBar("Fullscreen: " + (enabled ? "Enabled" : "Disabled"));
+				Common.setStatusBar(I18n.format("status.fullscreen",
+						I18n.get(enabled ? "common.enabled" : "common.disabled")));
 			}
 		});
 		menuControls.add(menuFullscreen);
 
-		JMenuItem menuProxySettings = new JMenuItem("X-Proxy");
+		JMenuItem menuProxySettings = new JMenuItem(I18n.get("menu.controls.proxy"));
 		menuProxySettings.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				SwingProxySettingsPanel panel = new SwingProxySettingsPanel();
-				if (SwingDialogWindow.show(Main.this, "Proxy Settings", panel, true)) {
-					Common.setStatusBar("Proxy settings updated");
+				if (SwingDialogWindow.show(Main.this, I18n.get("dialog.proxy_settings.title"), panel, true)) {
+					Common.setStatusBar(I18n.get("status.proxy_updated"));
 				}
 			}
 		});
 		menuControls.add(menuProxySettings);
 
-		menuAirplaneMode = new JCheckBoxMenuItem("Airplane Mode");
+		menuAirplaneMode = new JCheckBoxMenuItem(I18n.get("menu.controls.airplane"));
 		menuAirplaneMode.setSelected(Config.isAirplaneModeEnabled());
 		menuAirplaneMode.addActionListener(menuAirplaneModeListener);
 		menuControls.add(menuAirplaneMode);
 
-		final JMenu menuFrameRate = new JMenu("Frame Rate");
+		final JMenu menuFrameRate = new JMenu(I18n.get("menu.controls.fps"));
 		final ButtonGroup fpsGroup = new ButtonGroup();
 		final int[] fpsValues = { -1, 60, 30, 15 };
-		final String[] fpsLabels = { "Unlimited", "60 FPS", "30 FPS", "15 FPS" };
+		final String[] fpsLabels = { I18n.get("common.unlimited"), "60 FPS", "30 FPS", "15 FPS" };
 		final JRadioButtonMenuItem[] fpsItems = new JRadioButtonMenuItem[fpsValues.length];
 
 		for (int i = 0; i < fpsValues.length; i++) {
@@ -1388,14 +1433,14 @@ public class Main extends JFrame {
 				public void actionPerformed(ActionEvent e) {
 					Config.setMaxFps(fpsVal);
 					org.neutron.device.ui.EventDispatcher.maxFps = fpsVal;
-					Common.setStatusBar("Frame Rate Limit: " + label);
+					Common.setStatusBar(I18n.format("status.fps_limit", label));
 				}
 			});
 			fpsGroup.add(fpsItems[i]);
 			menuFrameRate.add(fpsItems[i]);
 		}
 		menuFrameRate.addSeparator();
-		final JRadioButtonMenuItem configureFpsItem = new JRadioButtonMenuItem("Custom");
+		final JRadioButtonMenuItem configureFpsItem = new JRadioButtonMenuItem(I18n.get("menu.controls.fps.custom"));
 		configureFpsItem.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				SwingFrameRateDialog dialog = new SwingFrameRateDialog(Main.this);
@@ -1417,10 +1462,12 @@ public class Main extends JFrame {
 					}
 				}
 				if (!matched) {
-					configureFpsItem.setText(curFps <= 0 ? "Custom" : "Custom (" + curFps + " FPS)");
+					configureFpsItem.setText(curFps <= 0
+							? I18n.get("menu.controls.fps.custom")
+							: I18n.format("menu.controls.fps.custom_value", curFps));
 					configureFpsItem.setSelected(true);
 				} else {
-					configureFpsItem.setText("Custom");
+					configureFpsItem.setText(I18n.get("menu.controls.fps.custom"));
 				}
 			}
 			public void menuDeselected(MenuEvent e) {}
@@ -1428,7 +1475,7 @@ public class Main extends JFrame {
 		});
 		menuControls.add(menuFrameRate);
 
-		final JMenu menuEmulationSpeed = new JMenu("Emulation Speed");
+		final JMenu menuEmulationSpeed = new JMenu(I18n.get("menu.controls.speed"));
 		final ButtonGroup speedGroup = new ButtonGroup();
 		final double[] mainSpeeds = { 0.50, 1.00, 1.50, 2.00, 3.00 };
 		final JRadioButtonMenuItem[] speedItems = new JRadioButtonMenuItem[mainSpeeds.length];
@@ -1440,7 +1487,7 @@ public class Main extends JFrame {
 			speedItems[i].addActionListener(new ActionListener() {
 				public void actionPerformed(ActionEvent e) {
 					Config.setSpeedMultiplier(speedVal);
-					Common.setStatusBar("Emulation Speed: " + label);
+					Common.setStatusBar(I18n.format("status.emulation_speed", label));
 				}
 			});
 			speedGroup.add(speedItems[i]);
@@ -1462,17 +1509,17 @@ public class Main extends JFrame {
 		});
 		menuControls.add(menuEmulationSpeed);
 
-		JMenuItem menuNetworkCapture = new JMenuItem("Network Capture");
+		JMenuItem menuNetworkCapture = new JMenuItem(I18n.get("menu.controls.network_capture"));
 		menuNetworkCapture.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				SwingNetworkCapturePanel panel = new SwingNetworkCapturePanel();
-				SwingDialogWindow.show(Main.this, "Network Capture", panel, true);
+				SwingDialogWindow.show(Main.this, I18n.get("dialog.network_capture.title"), panel, true);
 				panel.dispose();
 			}
 		});
 		menuControls.add(menuNetworkCapture);
 
-		menuHudOverlay = new JCheckBoxMenuItem("Stats Overlay", Config.isPerfHudEnabled());
+		menuHudOverlay = new JCheckBoxMenuItem(I18n.get("menu.controls.stats_overlay"), Config.isPerfHudEnabled());
 		menuHudOverlay.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				boolean enabled = menuHudOverlay.isSelected();
@@ -1481,12 +1528,13 @@ public class Main extends JFrame {
 				if (devicePanel != null && devicePanel.getDisplayComponent() != null) {
 					((SwingDisplayComponent) devicePanel.getDisplayComponent()).repaint();
 				}
-				Common.setStatusBar("Stats Overlay: " + (enabled ? "Enabled" : "Disabled"));
+				Common.setStatusBar(I18n.format("status.stats_overlay",
+						I18n.get(enabled ? "common.enabled" : "common.disabled")));
 			}
 		});
 		menuControls.add(menuHudOverlay);
 
-		menuNetworkOverlay = new JCheckBoxMenuItem("Network Overlay", Config.isNetworkOverlayEnabled());
+		menuNetworkOverlay = new JCheckBoxMenuItem(I18n.get("menu.controls.network_overlay"), Config.isNetworkOverlayEnabled());
 		menuNetworkOverlay.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				boolean enabled = menuNetworkOverlay.isSelected();
@@ -1496,33 +1544,61 @@ public class Main extends JFrame {
 				if (devicePanel != null && devicePanel.getDisplayComponent() != null) {
 					((SwingDisplayComponent) devicePanel.getDisplayComponent()).repaint();
 				}
-				Common.setStatusBar("Network Overlay: " + (enabled ? "Enabled" : "Disabled"));
+				Common.setStatusBar(I18n.format("status.network_overlay",
+						I18n.get(enabled ? "common.enabled" : "common.disabled")));
 			}
 		});
 		menuControls.add(menuNetworkOverlay);
 
-		JMenu menuMisc = new JMenu("Misc");
-		JMenuItem menuDevicePlatform = new JMenuItem("Device Platform");
+		JMenu menuMisc = new JMenu(I18n.get("menu.misc"));
+		JMenuItem menuDevicePlatform = new JMenuItem(I18n.get("menu.misc.device_platform"));
 		menuDevicePlatform.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				Common.setStatusBar("Device Platform opened");
+				Common.setStatusBar(I18n.get("status.device_platform_opened"));
 				SwingDevicePlatformPanel panel = new SwingDevicePlatformPanel();
-				if (SwingDialogWindow.show(Main.this, "Device Platform", panel, true)) {
-					Common.setStatusBar("Device platform updated: " + Config.getDevicePlatform());
+				if (SwingDialogWindow.show(Main.this, I18n.get("dialog.device_platform.title"), panel, true)) {
+					Common.setStatusBar(I18n.format("status.device_platform_updated", Config.getDevicePlatform()));
 				}
 			}
 		});
 		menuMisc.add(menuDevicePlatform);
 
-		JMenuItem menuAbout = new JMenuItem("About");
+		JMenuItem menuAbout = new JMenuItem(I18n.get("menu.misc.about"));
 		menuAbout.addActionListener(menuAboutListener);
 		menuMisc.add(menuAbout);
 
-		JMenuItem menuSystemInfo = new JMenuItem("System");
+		JMenuItem menuSystemInfo = new JMenuItem(I18n.get("menu.misc.system"));
 		menuSystemInfo.addActionListener(menuSystemInfoListener);
 		menuMisc.add(menuSystemInfo);
 
-		JMenuItem menuDocs = new JMenuItem("Docs");
+		JMenu menuLanguage = new JMenu(I18n.get("menu.misc.language"));
+		ButtonGroup languageGroup = new ButtonGroup();
+		String currentLang = Config.getLanguage();
+		final String systemLabel = I18n.get("menu.misc.language.system");
+		JRadioButtonMenuItem systemLangItem = new JRadioButtonMenuItem(
+				systemLabel, I18n.SYSTEM_LANGUAGE.equalsIgnoreCase(currentLang));
+		systemLangItem.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				switchLanguageLive(I18n.SYSTEM_LANGUAGE, systemLabel);
+			}
+		});
+		languageGroup.add(systemLangItem);
+		menuLanguage.add(systemLangItem);
+		menuLanguage.addSeparator();
+		for (final I18n.LanguageOption option : I18n.getSupportedLanguages()) {
+			JRadioButtonMenuItem langItem = new JRadioButtonMenuItem(
+					option.getDisplayName(), option.getCode().equalsIgnoreCase(currentLang));
+			langItem.addActionListener(new ActionListener() {
+				public void actionPerformed(ActionEvent e) {
+					switchLanguageLive(option.getCode(), option.getDisplayName());
+				}
+			});
+			languageGroup.add(langItem);
+			menuLanguage.add(langItem);
+		}
+		menuMisc.add(menuLanguage);
+
+		JMenuItem menuDocs = new JMenuItem(I18n.get("menu.misc.docs"));
 		menuDocs.addActionListener(menuDocsListener);
 		menuMisc.add(menuDocs);
 
@@ -1531,7 +1607,38 @@ public class Main extends JFrame {
 		menuBar.add(menuOptions);
 		menuBar.add(menuControls);
 		menuBar.add(menuMisc);
+
+		menuOpenMIDletFile.setEnabled(midletOpenEnabled);
+		menuOpenMIDletURL.setEnabled(midletOpenEnabled);
+		menuStartCapture.setEnabled(!capturing);
+		menuStopCapture.setEnabled(capturing);
+		menuRecordStoreManager.setState(rsmVisible);
+		menuLogConsole.setState(logVisible);
+
+		menuBar.revalidate();
+		menuBar.repaint();
+	}
+
+	public Main() {
+		this(null);
+	}
+
+	public Main(DeviceEntry defaultDevice) {
+		instance = this;
+
+		Config.loadConfig(defaultDevice, emulatorContext);
+		I18n.init(Config.getLanguage());
+		javax.swing.JComponent.setDefaultLocale(I18n.getCurrentLocale());
+		Config.addConfigChangeListener(configChangeListener);
+
+		this.logQueueAppender = new QueueAppender(1024);
+		Logger.addAppender(logQueueAppender);
+
+		menuBar = new JMenuBar();
+		resizeButton.setText(I18n.get("resize.button"));
+		populateMenuBar();
 		setJMenuBar(menuBar);
+
 
 		setTitle("Neutron");
 		getRootPane().putClientProperty("flatlaf.menuBarEmbedded", Boolean.FALSE);
@@ -1619,9 +1726,8 @@ public class Main extends JFrame {
 				javax.microedition.midlet.MIDlet current = MIDletBridge.getCurrentMIDlet();
 				if (current != null && !(current instanceof org.neutron.app.launcher.Launcher)) {
 					JOptionPane.showMessageDialog(Main.this,
-							"Resizing the internal game resolution is not allowed while a game is running.\n"
-							+ "Please resize before starting the game, or simply drag the window borders to stretch/scale the display.",
-							"Cannot Resize Internal Resolution",
+							I18n.get("dialog.resize.blocked.message"),
+							I18n.get("dialog.resize.blocked.title"),
 							JOptionPane.INFORMATION_MESSAGE);
 					return;
 				}
@@ -1631,7 +1737,7 @@ public class Main extends JFrame {
 				DeviceDisplayImpl deviceDisplay = (DeviceDisplayImpl) DeviceFactory.getDevice().getDeviceDisplay();
 				resizeDeviceDisplayDialog.setDeviceDisplaySize(deviceDisplay.getFullWidth(), deviceDisplay
 						.getFullHeight());
-				if (SwingDialogWindow.show(Main.this, "Enter new size...", resizeDeviceDisplayDialog, true)) {
+				if (SwingDialogWindow.show(Main.this, I18n.get("dialog.resize.title"), resizeDeviceDisplayDialog, true)) {
 					int targetW = resizeDeviceDisplayDialog.getDeviceDisplayWidth();
 					int targetH = resizeDeviceDisplayDialog.getDeviceDisplayHeight();
 					devicePanel.setPreferredSize(new Dimension(targetW, targetH));
@@ -1642,7 +1748,7 @@ public class Main extends JFrame {
 					}
 					devicePanel.setPreferredSize(null);
 					devicePanel.requestFocus();
-					Common.setStatusBar("Device resolution: " + targetW + "x" + targetH);
+					Common.setStatusBar(I18n.format("status.device_resolution", targetW, targetH));
 				}
 			}
 		});
@@ -1998,7 +2104,7 @@ public class Main extends JFrame {
 		if (DeviceFactory.getDevice() != null) {
 			// ((J2SEDevice) DeviceFactory.getDevice()).dispose();
 		}
-		final String errorTitle = "Error creating device";
+		final String errorTitle = I18n.get("error.device.create");
 		try {
 			ClassLoader classLoader = getClass().getClassLoader();
 			if (entry.getFileName() != null) {
@@ -2091,7 +2197,8 @@ public class Main extends JFrame {
 		for (int i = 0; i < menuFilter.getItemCount(); i++) {
 			JMenuItem item = menuFilter.getItem(i);
 			if (item instanceof JRadioButtonMenuItem) {
-				if (item.getText().equalsIgnoreCase(currentFilter)) {
+				String filterId = item.getActionCommand();
+				if (currentFilter.equalsIgnoreCase(filterId != null && !filterId.isEmpty() ? filterId : item.getText())) {
 					item.setSelected(true);
 					break;
 				}

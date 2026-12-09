@@ -15,6 +15,8 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.Timer;
 
+import org.neutron.app.i18n.I18n;
+
 public class SwingSystemInfoDialog extends SwingDialogPanel {
 
 	private static final long serialVersionUID = 1L;
@@ -40,22 +42,23 @@ public class SwingSystemInfoDialog extends SwingDialogPanel {
 		String jvmDetails = System.getProperty("java.vm.name") + " (" + System.getProperty("java.vm.version") + ")";
 		String javaVendor = System.getProperty("java.vendor");
 
-		threadsValueLabel = new JLabel("N/A");
-		uptimeValueLabel = new JLabel("N/A");
-		cpuValueLabel = new JLabel("N/A");
-		gcValueLabel = new JLabel("N/A");
+		String na = I18n.get("sysinfo.na");
+		threadsValueLabel = new JLabel(na);
+		uptimeValueLabel = new JLabel(na);
+		cpuValueLabel = new JLabel(na);
+		gcValueLabel = new JLabel(na);
 		memoryBar = new JProgressBar();
 		memoryBar.setStringPainted(true);
 		memoryBar.setPreferredSize(new Dimension(180, 18));
 
-		addPropRow(contentPanel, c, "Operating System:", osDetails, 0);
-		addPropRow(contentPanel, c, "JVM Environment:", jvmDetails, 1);
-		addPropRow(contentPanel, c, "Java Vendor:", javaVendor, 2);
-		addComponentRow(contentPanel, c, "Process CPU:", cpuValueLabel, 3);
-		addComponentRow(contentPanel, c, "Active Threads:", threadsValueLabel, 4);
-		addComponentRow(contentPanel, c, "GC Activity:", gcValueLabel, 5);
-		addComponentRow(contentPanel, c, "JVM Uptime:", uptimeValueLabel, 6);
-		addComponentRow(contentPanel, c, "JVM Memory:", memoryBar, 7);
+		addPropRow(contentPanel, c, I18n.get("sysinfo.os"), osDetails, 0);
+		addPropRow(contentPanel, c, I18n.get("sysinfo.jvm"), jvmDetails, 1);
+		addPropRow(contentPanel, c, I18n.get("sysinfo.vendor"), javaVendor, 2);
+		addComponentRow(contentPanel, c, I18n.get("sysinfo.cpu"), cpuValueLabel, 3);
+		addComponentRow(contentPanel, c, I18n.get("sysinfo.threads"), threadsValueLabel, 4);
+		addComponentRow(contentPanel, c, I18n.get("sysinfo.gc"), gcValueLabel, 5);
+		addComponentRow(contentPanel, c, I18n.get("sysinfo.uptime"), uptimeValueLabel, 6);
+		addComponentRow(contentPanel, c, I18n.get("sysinfo.memory"), memoryBar, 7);
 
 		// Fill the bottom space
 		c.gridy = 8;
@@ -119,11 +122,11 @@ public class SwingSystemInfoDialog extends SwingDialogPanel {
 			int totalMb = (int) (totalMemory / 1024 / 1024);
 			memoryBar.setMaximum(totalMb);
 			memoryBar.setValue(usedMb);
-			memoryBar.setString(usedMb + " MB / " + totalMb + " MB (Allocated)");
+			memoryBar.setString(I18n.format("sysinfo.memory_allocated", usedMb, totalMb));
 		} else {
 			memoryBar.setMaximum(maxMb);
 			memoryBar.setValue(usedMb);
-			memoryBar.setString(usedMb + " MB / " + maxMb + " MB");
+			memoryBar.setString(I18n.format("sysinfo.memory_usage", usedMb, maxMb));
 		}
 
 		// Active threads
@@ -140,9 +143,9 @@ public class SwingSystemInfoDialog extends SwingDialogPanel {
 			// ignore
 		}
 		if (processCpu >= 0) {
-			cpuValueLabel.setText(String.format("%.1f%%", processCpu * 100));
+			cpuValueLabel.setText(String.format(I18n.getCurrentLocale(), "%.1f%%", processCpu * 100));
 		} else {
-			cpuValueLabel.setText("N/A");
+			cpuValueLabel.setText(I18n.get("sysinfo.na"));
 		}
 
 		// Garbage Collection activity
@@ -158,7 +161,8 @@ public class SwingSystemInfoDialog extends SwingDialogPanel {
 		} catch (Throwable t) {
 			// ignore
 		}
-		gcValueLabel.setText(gcCount + " collections / " + String.format("%.2fs total pause", gcTime / 1000.0));
+		gcValueLabel.setText(I18n.format("sysinfo.gc_format",
+				gcCount, String.format(I18n.getCurrentLocale(), "%.2f", gcTime / 1000.0)));
 
 		// JVM Uptime
 		try {
@@ -167,9 +171,13 @@ public class SwingSystemInfoDialog extends SwingDialogPanel {
 			long minutes = seconds / 60;
 			long hours = minutes / 60;
 			long days = hours / 24;
-			uptimeValueLabel.setText(String.format("%d days, %02d:%02d:%02d", days, hours % 24, minutes % 60, seconds % 60));
+			uptimeValueLabel.setText(I18n.format("sysinfo.uptime_format",
+					days,
+					String.format("%02d", hours % 24),
+					String.format("%02d", minutes % 60),
+					String.format("%02d", seconds % 60)));
 		} catch (Throwable t) {
-			uptimeValueLabel.setText("N/A");
+			uptimeValueLabel.setText(I18n.get("sysinfo.na"));
 		}
 	}
 

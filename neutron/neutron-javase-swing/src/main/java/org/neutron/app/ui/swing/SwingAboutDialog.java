@@ -44,6 +44,7 @@ import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 
 import org.neutron.app.Main;
+import org.neutron.app.i18n.I18n;
 import org.neutron.app.util.BuildVersion;
 
 /**
@@ -87,7 +88,7 @@ public class SwingAboutDialog extends SwingDialogPanel {
 		c.gridy = 1;
 		c.weightx = 1.0;
 		c.insets = new Insets(0, 0, 0, 0);
-		JLabel subtitleLabel = new JLabel("Modern J2ME Emulation Platform  |  v" + BuildVersion.getVersion());
+		JLabel subtitleLabel = new JLabel(I18n.format("about.subtitle", BuildVersion.getVersion()));
 		subtitleLabel.setFont(new Font("Default", Font.PLAIN, 12));
 		Color fg = UIManager.getColor("Label.foreground");
 		if (fg != null) {
@@ -194,16 +195,16 @@ public class SwingAboutDialog extends SwingDialogPanel {
 	}
 
 	private String getOverviewHtml() {
-		return "<h3>Application Overview</h3>"
-				+ "<p><b>Neutron</b> is a high-performance, cross-platform J2ME (Java 2 Micro Edition) emulator designed to execute classic mobile applications and games on modern desktop environments.</p>"
-				+ "<p>Equipped with graphics scaling, advanced network options, proxy controls, dynamic look-and-feel support, and screen recording capabilities.</p>"
-				+ "<p><b>Project Links:</b></p>"
+		return "<h3>" + I18n.get("about.overview.heading") + "</h3>"
+				+ "<p>" + I18n.get("about.overview.p1") + "</p>"
+				+ "<p>" + I18n.get("about.overview.p2") + "</p>"
+				+ "<p><b>" + I18n.get("about.overview.links") + "</b></p>"
 				+ "<ul>"
-				+ "  <li><b>CoreDev :</b> Manish K</li>"
-				+ "  <li><b>Vendor :</b> NSOMatrix</li>"
-				+ "  <li><b>Website :</b> <a href=\"https://neutron-emu.vercel.app\">https://neutron-emu.vercel.app</a></li>"
-				+ "  <li><b>Git :</b> <a href=\"https://github.com/nsomatrix/neutron\">https://github.com/nsomatrix/neutron</a></li>"
-				+ "  <li><b>Report an Issue:</b> <a href=\"https://github.com/nsomatrix/neutron/issues\">https://github.com/nsomatrix/neutron/issues</a></li>"
+				+ "  <li><b>" + I18n.get("about.overview.coredev") + "</b> Manish K</li>"
+				+ "  <li><b>" + I18n.get("about.overview.vendor") + "</b> NSOMatrix</li>"
+				+ "  <li><b>" + I18n.get("about.overview.website") + "</b> <a href=\"https://neutron-emu.vercel.app\">https://neutron-emu.vercel.app</a></li>"
+				+ "  <li><b>" + I18n.get("about.overview.git") + "</b> <a href=\"https://github.com/nsomatrix/neutron\">https://github.com/nsomatrix/neutron</a></li>"
+				+ "  <li><b>" + I18n.get("about.overview.issues") + "</b> <a href=\"https://github.com/nsomatrix/neutron/issues\">https://github.com/nsomatrix/neutron/issues</a></li>"
 				+ "</ul>";
 	}
 

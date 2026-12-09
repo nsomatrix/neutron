@@ -858,6 +858,26 @@ public class Config {
 		notifyConfigChanged("Airplane Mode", enabled);
 	}
 
+	public static String getLanguage() {
+		XMLElement optionsXml = configXml.getChild("options");
+		if (optionsXml == null) {
+			return org.neutron.app.i18n.I18n.SYSTEM_LANGUAGE;
+		}
+		String lang = optionsXml.getChildString("language", org.neutron.app.i18n.I18n.SYSTEM_LANGUAGE);
+		return (lang == null || lang.trim().isEmpty()) ? org.neutron.app.i18n.I18n.SYSTEM_LANGUAGE : lang.trim();
+	}
+
+	public static void setLanguage(String language) {
+		String normalized = (language == null || language.trim().isEmpty())
+				? org.neutron.app.i18n.I18n.SYSTEM_LANGUAGE
+				: language.trim();
+		XMLElement optionsXml = configXml.getChildOrNew("options");
+		XMLElement langXml = optionsXml.getChildOrNew("language");
+		langXml.setContent(normalized);
+		saveConfig();
+		notifyConfigChanged("Language", normalized);
+	}
+
 	public static boolean isNetworkAccessEnabled() {
 		return !isAirplaneModeEnabled();
 	}

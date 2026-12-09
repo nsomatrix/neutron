@@ -26,6 +26,8 @@ package org.neutron.app.ui.swing;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
+import org.neutron.app.i18n.I18n;
+
 /**
  * Bazowa klasa panelu wyswietlanego w oknie dialogowym
  */
@@ -33,8 +35,8 @@ import javax.swing.JPanel;
 public class SwingDialogPanel extends JPanel
 {
 
-  public JButton btOk = new JButton("OK");
-  public JButton btCancel = new JButton("Cancel");
+  public JButton btOk = new JButton(I18n.get("common.ok"));
+  public JButton btCancel = new JButton(I18n.get("common.cancel"));
 
   boolean state;
   

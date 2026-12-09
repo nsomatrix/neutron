@@ -21,6 +21,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.UIManager;
 
+import org.neutron.app.i18n.I18n;
+
 public class SwingDocsDialog extends SwingDialogPanel {
 
 	private static final long serialVersionUID = 1L;
@@ -32,9 +34,9 @@ public class SwingDocsDialog extends SwingDialogPanel {
 
 		JTabbedPane tabbedPane = new JTabbedPane();
 
-		tabbedPane.addTab("Run", createScrollPane(getRunMenuHtml()));
-		tabbedPane.addTab("Config", createScrollPane(getConfigMenuHtml()));
-		tabbedPane.addTab("Controls", createScrollPane(getControlsMenuHtml()));
+		tabbedPane.addTab(I18n.get("docs.tab.run"), createScrollPane(getRunMenuHtml()));
+		tabbedPane.addTab(I18n.get("docs.tab.config"), createScrollPane(getConfigMenuHtml()));
+		tabbedPane.addTab(I18n.get("docs.tab.controls"), createScrollPane(getControlsMenuHtml()));
 
 		add(tabbedPane, BorderLayout.CENTER);
 	}
@@ -106,56 +108,15 @@ public class SwingDocsDialog extends SwingDialogPanel {
 	}
 
 	private String getRunMenuHtml() {
-		return "<h3>File & Execution Options</h3>"
-				+ "<ul>"
-				+ "  <li><b>Run JAR File</b>: Load local <code>.jar</code>/<code>.jad</code> files. Remembers last directory.</li>"
-				+ "  <li><b>Run from URL</b>: Direct execution of remote MIDlets via HTTP link.</li>"
-				+ "  <li><b>Connected Directories</b>:"
-				+ "    <ul>"
-				+ "      <li><i>Library Explorer</i>: Graphical launcher listing scanned files with titles & icons.</li>"
-				+ "      <li><i>Connect New Directory</i>: Scan and register a folder to list its games in the menu.</li>"
-				+ "    </ul>"
-				+ "  </li>"
-				+ "  <li><b>Installed Games</b>: MRU shortcut list of recently loaded games.</li>"
-				+ "  <li><b>Open Root Directory</b>: Accesses the <code>~/.neutron</code> config & save folder in OS explorer.</li>"
-				+ "  <li><b>Snapshot Manager</b>:"
-				+ "    <ul>"
-				+ "      <li><i>Backup</i>: Package configs, options, and RMS saves into a single <code>.zip</code> file.</li>"
-				+ "      <li><i>Restore</i>: Restore all settings, directories, and saves from a backup zip file.</li>"
-				+ "    </ul>"
-				+ "  </li>"
-				+ "  <li><b>Take Screenshot</b> (<code>Ctrl+S</code>): Captures the game screen and saves it as a <code>.png</code>.</li>"
-				+ "  <li><b>Start/Stop Recording</b>: Encodes active gameplay frames into an animated <code>.gif</code>.</li>"
-				+ "  <li><b>Exit</b> (<code>Ctrl+Q</code>): Saves layout settings and closes the application.</li>"
-				+ "</ul>";
+		return I18n.get("docs.run_html");
 	}
 
 	private String getConfigMenuHtml() {
-		return "<h3>Display & Emulator Settings</h3>"
-				+ "<ul>"
-				+ "  <li><b>DualZoom</b>: Launches a secondary 2x scaled display frame (great for High-DPI screens and multi-monitor setups).</li>"
-				+ "  <li><b>Record Store Manager</b>: View and delete keys stored in the RMS J2ME database (saves, highscores).</li>"
-				+ "  <li><b>Log Console</b>: Open developer logging window to inspect output, warnings, and error traces.</li>"
-				+ "  <li><b>Sleep Mode</b> (<code>Ctrl+L</code>): Pause threads on idle to drastically lower CPU usage.</li>"
-				+ (org.neutron.app.Main.isFlatLafAvailable() ? "  <li><b>Theme</b>: Changes the Look-and-Feel skin style (Light, Dark, System).</li>" : "")
-				+ "  <li><b>Graphics Filter</b>: Renders drawing with Nearest Neighbor, Bilinear, CRT Scanlines, LCD Grid, xBRZ 2x, or xBRZ 4x.</li>"
-				+ "  <li><b>Video Settings</b>: Sliders for Brightness, Contrast, Gamma, Saturation, Sharpness, Ghosting, & Invert.</li>"
-				+ "  <li><b>Memory Limit</b>: Limit heap memory (32MB - 512MB). Periodically triggers GC if exceeded.</li>"
-				+ "  <li><b>Mouse Coordinates</b>: Display live coordinates (X, Y) of cursor overlaying J2ME display.</li>"
-				+ "</ul>";
+		String themeItem = org.neutron.app.Main.isFlatLafAvailable() ? I18n.get("docs.config_theme_item") : "";
+		return I18n.format("docs.config_html", themeItem);
 	}
 
 	private String getControlsMenuHtml() {
-		return "<h3>Controls, Proxies & Diagnostic Tools</h3>"
-				+ "<ul>"
-				+ "  <li><b>Fullscreen</b>: Borderless fullscreen mode with auto-hiding top/bottom bars.</li>"
-				+ "  <li><b>X-Proxy</b>: Configure SOCKS5/HTTP proxies with optional username and password auth.</li>"
-				+ "  <li><b>Network Access</b>: Global safety switch to instantly cut off or allow J2ME internet requests.</li>"
-				+ "  <li><b>Frame Rate</b>: Set game refresh rate limit (Unlimited, 60, 30, 20, 15 FPS) to save power.</li>"
-				+ "  <li><b>Emulation Speed</b>: Adjust virtual CPU clock ticks (0.5x Slow Motion up to 3.0x Fast-Forward).</li>"
-				+ "  <li><b>Network Capture</b>: Captures and inspects HTTP, socket, and datagram request logs in real-time.</li>"
-				+ "  <li><b>Stats Overlay</b>: Displays real-time game FPS and heap memory usage card over the J2ME canvas.</li>"
-				+ "  <li><b>Network Overlay</b>: Displays active connections and response ping status in corner.</li>"
-				+ "</ul>";
+		return I18n.get("docs.controls_html");
 	}
 }

@@ -14,14 +14,14 @@
         <rectangle>
             <x>0</x>
             <y>0</y>
-            <width>300</width>
-            <height>300</height>
+            <width>320</width>
+            <height>240</height>
         </rectangle>
         <paintable>
             <x>0</x>
             <y>22</y>
-            <width>300</width>
-            <height>256</height>
+            <width>320</width>
+            <height>196</height>
         </paintable>
         <icon name="up">
             <paintable>
@@ -172,7 +172,7 @@
         <softbutton name="SOFT1" alignment="LEFT">
             <paintable>
                 <x>1</x>
-                <y>283</y>
+                <y>223</y>
                 <width>69</width>
                 <height>16</height>
             </paintable>
@@ -184,8 +184,8 @@
         </softbutton>
         <softbutton name="SOFT2" alignment="RIGHT">
             <paintable>
-                <x>230</x>
-                <y>283</y>
+                <x>250</x>
+                <y>223</y>
                 <width>69</width>
                 <height>16</height>
             </paintable>

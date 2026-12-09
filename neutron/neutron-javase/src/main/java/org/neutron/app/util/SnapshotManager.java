@@ -47,6 +47,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+import org.neutron.app.i18n.I18n;
 import org.neutron.log.Logger;
 
 /**
@@ -58,15 +59,15 @@ public class SnapshotManager {
 		final File rootDir = org.neutron.app.Config.getConfigPath();
 		if (!rootDir.exists() || !rootDir.isDirectory()) {
 			JOptionPane.showMessageDialog(parent,
-					"No emulator root folder found at " + rootDir.getAbsolutePath() + " to backup.",
-					"Backup Error",
+					I18n.format("snapshot.backup.no_root", rootDir.getAbsolutePath()),
+					I18n.get("snapshot.backup.error_title"),
 					JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 
 		JFileChooser chooser = new JFileChooser();
-		chooser.setDialogTitle("Save Snapshot Backup...");
-		chooser.setFileFilter(new FileNameExtensionFilter("Zip Backup files (*.zip)", "zip"));
+		chooser.setDialogTitle(I18n.get("snapshot.backup.dialog_title"));
+		chooser.setFileFilter(new FileNameExtensionFilter(I18n.get("snapshot.zip_filter"), "zip"));
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss");
 		String defaultName = "neutron_snapshot_" + sdf.format(new Date()) + ".zip";
@@ -84,8 +85,8 @@ public class SnapshotManager {
 
 		if (targetFile.exists()) {
 			int confirm = JOptionPane.showConfirmDialog(parent,
-					"The file '" + targetFile.getName() + "' already exists. Overwrite it?",
-					"Confirm Overwrite",
+					I18n.format("snapshot.overwrite_msg", targetFile.getName()),
+					I18n.get("snapshot.overwrite_title"),
 					JOptionPane.YES_NO_OPTION,
 					JOptionPane.QUESTION_MESSAGE);
 			if (confirm != JOptionPane.YES_OPTION) {
@@ -95,11 +96,12 @@ public class SnapshotManager {
 
 		final File finalTargetFile = targetFile;
 
-		final JDialog progressDialog = new JDialog(SwingUtilities.getWindowAncestor(parent), "Snapshot Backup", JDialog.ModalityType.APPLICATION_MODAL);
+		final JDialog progressDialog = new JDialog(SwingUtilities.getWindowAncestor(parent),
+				I18n.get("snapshot.backup.progress_title"), JDialog.ModalityType.APPLICATION_MODAL);
 		progressDialog.setLayout(new BorderLayout(10, 10));
 		progressDialog.getRootPane().setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-		JLabel statusLabel = new JLabel("Compressing .neutron directory... Please wait.");
+		JLabel statusLabel = new JLabel(I18n.get("snapshot.backup.progress_msg"));
 		JProgressBar progressBar = new JProgressBar();
 		progressBar.setIndeterminate(true);
 		progressBar.setPreferredSize(new Dimension(300, 20));
@@ -112,7 +114,7 @@ public class SnapshotManager {
 		SwingWorker<Void, Void> worker = new SwingWorker<Void, Void>() {
 			@Override
 			protected Void doInBackground() throws Exception {
-				org.neutron.app.Common.setStatusBar("Backup started...");
+				org.neutron.app.Common.setStatusBar(I18n.get("snapshot.backup.started"));
 				org.neutron.app.Config.saveConfig();
 				try (FileOutputStream fos = new FileOutputStream(finalTargetFile);
 					 BufferedOutputStream bos = new BufferedOutputStream(fos);
@@ -128,17 +130,17 @@ public class SnapshotManager {
 				progressDialog.dispose();
 				try {
 					get();
-					org.neutron.app.Common.setStatusBar("Backup completed: " + finalTargetFile.getName());
+					org.neutron.app.Common.setStatusBar(I18n.format("snapshot.backup.completed", finalTargetFile.getName()));
 					JOptionPane.showMessageDialog(parent,
-							"Backup completed successfully!\nSaved to: " + finalTargetFile.getAbsolutePath(),
-							"Backup Success",
+							I18n.format("snapshot.backup.success_msg", finalTargetFile.getAbsolutePath()),
+							I18n.get("snapshot.backup.success_title"),
 							JOptionPane.INFORMATION_MESSAGE);
 				} catch (Exception e) {
 					Logger.error("Backup failed", e);
-					org.neutron.app.Common.setStatusBar("Backup failed");
+					org.neutron.app.Common.setStatusBar(I18n.get("snapshot.backup.failed"));
 					JOptionPane.showMessageDialog(parent,
-							"Backup failed:\n" + e.getMessage(),
-							"Backup Error",
+							I18n.format("snapshot.backup.failed_msg", e.getMessage()),
+							I18n.get("snapshot.backup.error_title"),
 							JOptionPane.ERROR_MESSAGE);
 				}
 			}
@@ -152,11 +154,8 @@ public class SnapshotManager {
 		final File rootDir = org.neutron.app.Config.getConfigPath();
 
 		int confirm = JOptionPane.showConfirmDialog(parent,
-				"Restoring a snapshot will COMPLETELY overwrite all current settings, RMS databases, and games.\n" +
-				"It is highly recommended to do this when no game is running.\n" +
-				"The emulator will automatically close after the restore is finished to load the new settings.\n\n" +
-				"Do you want to proceed?",
-				"Confirm Restore",
+				I18n.get("snapshot.restore.confirm_msg"),
+				I18n.get("snapshot.restore.confirm_title"),
 				JOptionPane.YES_NO_OPTION,
 				JOptionPane.WARNING_MESSAGE);
 
@@ -165,8 +164,8 @@ public class SnapshotManager {
 		}
 
 		JFileChooser chooser = new JFileChooser();
-		chooser.setDialogTitle("Select Snapshot Backup File...");
-		chooser.setFileFilter(new FileNameExtensionFilter("Zip Backup files (*.zip)", "zip"));
+		chooser.setDialogTitle(I18n.get("snapshot.restore.dialog_title"));
+		chooser.setFileFilter(new FileNameExtensionFilter(I18n.get("snapshot.zip_filter"), "zip"));
 
 		if (chooser.showOpenDialog(parent) != JFileChooser.APPROVE_OPTION) {
 			return;
@@ -175,17 +174,18 @@ public class SnapshotManager {
 		final File backupFile = chooser.getSelectedFile();
 		if (!backupFile.exists()) {
 			JOptionPane.showMessageDialog(parent,
-					"Selected backup file does not exist.",
-					"Restore Error",
+					I18n.get("snapshot.restore.missing_file"),
+					I18n.get("snapshot.restore.error_title"),
 					JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 
-		final JDialog progressDialog = new JDialog(SwingUtilities.getWindowAncestor(parent), "Snapshot Restore", JDialog.ModalityType.APPLICATION_MODAL);
+		final JDialog progressDialog = new JDialog(SwingUtilities.getWindowAncestor(parent),
+				I18n.get("snapshot.restore.progress_title"), JDialog.ModalityType.APPLICATION_MODAL);
 		progressDialog.setLayout(new BorderLayout(10, 10));
 		progressDialog.getRootPane().setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-		JLabel statusLabel = new JLabel("Restoring snapshot... Please wait.");
+		JLabel statusLabel = new JLabel(I18n.get("snapshot.restore.progress_msg"));
 		JProgressBar progressBar = new JProgressBar();
 		progressBar.setIndeterminate(true);
 		progressBar.setPreferredSize(new Dimension(300, 20));
@@ -198,7 +198,7 @@ public class SnapshotManager {
 		SwingWorker<Void, Void> worker = new SwingWorker<Void, Void>() {
 			@Override
 			protected Void doInBackground() throws Exception {
-				org.neutron.app.Common.setStatusBar("Restore started...");
+				org.neutron.app.Common.setStatusBar(I18n.get("snapshot.restore.started"));
 				if (rootDir.exists()) {
 					deleteDirectoryExcept(rootDir, backupFile);
 				}
@@ -216,18 +216,18 @@ public class SnapshotManager {
 				progressDialog.dispose();
 				try {
 					get();
-					org.neutron.app.Common.setStatusBar("Restore completed successfully");
+					org.neutron.app.Common.setStatusBar(I18n.get("snapshot.restore.completed"));
 					JOptionPane.showMessageDialog(parent,
-							"Restore completed successfully!\nThe emulator will now exit. Please restart it manually.",
-							"Restore Success",
+							I18n.get("snapshot.restore.success_msg"),
+							I18n.get("snapshot.restore.success_title"),
 							JOptionPane.INFORMATION_MESSAGE);
 					System.exit(0);
 				} catch (Exception e) {
 					Logger.error("Restore failed", e);
-					org.neutron.app.Common.setStatusBar("Restore failed");
+					org.neutron.app.Common.setStatusBar(I18n.get("snapshot.restore.failed"));
 					JOptionPane.showMessageDialog(parent,
-							"Restore failed:\n" + e.getMessage(),
-							"Restore Error",
+							I18n.format("snapshot.restore.failed_msg", e.getMessage()),
+							I18n.get("snapshot.restore.error_title"),
 							JOptionPane.ERROR_MESSAGE);
 				}
 			}

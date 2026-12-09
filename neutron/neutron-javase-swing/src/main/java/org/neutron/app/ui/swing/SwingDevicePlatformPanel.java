@@ -33,6 +33,7 @@ import javax.swing.JTextField;
 import javax.swing.UIManager;
 
 import org.neutron.app.Config;
+import org.neutron.app.i18n.I18n;
 
 public class SwingDevicePlatformPanel extends SwingDialogPanel {
 
@@ -40,15 +41,21 @@ public class SwingDevicePlatformPanel extends SwingDialogPanel {
 
 	public static class PlatformPreset {
 		private final String displayName;
+		private final String i18nKey;
 		private final String platformValue;
 
 		public PlatformPreset(String displayName, String platformValue) {
+			this(displayName, null, platformValue);
+		}
+
+		public PlatformPreset(String displayName, String i18nKey, String platformValue) {
 			this.displayName = displayName;
+			this.i18nKey = i18nKey;
 			this.platformValue = platformValue;
 		}
 
 		public String getDisplayName() {
-			return displayName;
+			return i18nKey != null ? I18n.get(i18nKey) : displayName;
 		}
 
 		public String getPlatformValue() {
@@ -56,19 +63,19 @@ public class SwingDevicePlatformPanel extends SwingDialogPanel {
 		}
 
 		public String toString() {
-			return displayName;
+			return getDisplayName();
 		}
 	}
 
 	private static final PlatformPreset[] PRESETS = new PlatformPreset[] {
-		new PlatformPreset("Neutron (Default)", "Neutron"),
+		new PlatformPreset("Neutron (Default)", "platform.preset.default", "Neutron"),
 		new PlatformPreset("Nokia 6300 (Series 40)", "Nokia6300/2.0"),
 		new PlatformPreset("Nokia N95 (S60v3)", "NokiaN95/35.0.002"),
 		new PlatformPreset("Sony Ericsson K800i", "SonyEricssonK800i/R1CB"),
 		new PlatformPreset("Sony Ericsson W995", "SonyEricssonW995/R1HA"),
 		new PlatformPreset("Motorola RAZR V3", "Motorola-V3"),
 		new PlatformPreset("Samsung Star (GT-S5230)", "SAMSUNG-GT-S5230"),
-		new PlatformPreset("Custom", "")
+		new PlatformPreset("Custom", "platform.preset.custom", "")
 	};
 
 	private JComboBox presetComboBox;
@@ -83,12 +90,12 @@ public class SwingDevicePlatformPanel extends SwingDialogPanel {
 		// Description / Header
 		JPanel topPanel = new JPanel();
 		topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
-		JLabel titleLabel = new JLabel("Device Platform");
+		JLabel titleLabel = new JLabel(I18n.get("platform.title"));
 		titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 14f));
 		topPanel.add(titleLabel);
 		topPanel.add(Box.createVerticalStrut(4));
 
-		JLabel descLabel = new JLabel("<html>Modify the <code>microedition.platform</code> string resolved to J2ME games.<br>Certain games check this property to enable vendor features or optimize rendering.</html>");
+		JLabel descLabel = new JLabel(I18n.get("platform.desc"));
 		descLabel.setForeground(UIManager.getColor("Label.disabledForeground") != null ? UIManager.getColor("Label.disabledForeground") : Color.GRAY);
 		topPanel.add(descLabel);
 		add(topPanel, BorderLayout.NORTH);
@@ -96,7 +103,7 @@ public class SwingDevicePlatformPanel extends SwingDialogPanel {
 		// Form panel
 		JPanel formPanel = new JPanel(new GridBagLayout());
 		formPanel.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createTitledBorder("Platform Configuration"),
+			BorderFactory.createTitledBorder(I18n.get("platform.config_group")),
 			BorderFactory.createEmptyBorder(8, 8, 8, 8)
 		));
 
@@ -109,7 +116,7 @@ public class SwingDevicePlatformPanel extends SwingDialogPanel {
 		c.gridx = 0;
 		c.gridy = 0;
 		c.weightx = 0.0;
-		formPanel.add(new JLabel("Device Preset:"), c);
+		formPanel.add(new JLabel(I18n.get("platform.preset")), c);
 
 		presetComboBox = new JComboBox(PRESETS);
 		presetComboBox.setPreferredSize(new Dimension(280, 28));
@@ -122,7 +129,7 @@ public class SwingDevicePlatformPanel extends SwingDialogPanel {
 		c.gridx = 0;
 		c.gridy = 1;
 		c.weightx = 0.0;
-		formPanel.add(new JLabel("Platform String:"), c);
+		formPanel.add(new JLabel(I18n.get("platform.string")), c);
 
 		platformField = new JTextField(Config.getDevicePlatform(), 24);
 		platformField.setPreferredSize(new Dimension(280, 28));
@@ -137,7 +144,7 @@ public class SwingDevicePlatformPanel extends SwingDialogPanel {
 		c.weightx = 0.0;
 		c.fill = GridBagConstraints.NONE;
 		c.anchor = GridBagConstraints.EAST;
-		JButton resetButton = new JButton("Reset to Default");
+		JButton resetButton = new JButton(I18n.get("platform.reset_default"));
 		resetButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				selectPresetByValue("Neutron");
@@ -148,7 +155,7 @@ public class SwingDevicePlatformPanel extends SwingDialogPanel {
 		add(formPanel, BorderLayout.CENTER);
 
 		// Bottom info label
-		infoLabel = new JLabel("Currently active: " + Config.getDevicePlatform());
+		infoLabel = new JLabel(I18n.format("platform.active", Config.getDevicePlatform()));
 		infoLabel.setFont(infoLabel.getFont().deriveFont(Font.ITALIC, 11f));
 		add(infoLabel, BorderLayout.SOUTH);
 
@@ -222,7 +229,7 @@ public class SwingDevicePlatformPanel extends SwingDialogPanel {
 			platform = "Neutron";
 		}
 		Config.setDevicePlatform(platform);
-		infoLabel.setText("Currently active: " + platform);
+		infoLabel.setText(I18n.format("platform.active", platform));
 		return true;
 	}
 }

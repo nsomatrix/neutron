@@ -7,6 +7,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import org.neutron.app.Config;
+import org.neutron.app.i18n.I18n;
 
 public class SwingPerfHUD {
 
@@ -72,10 +73,10 @@ public class SwingPerfHUD {
 
 		// Format text strings first to dynamically measure exact content width
 		String speedStr = (speed == (long) speed) ? String.format("%d.0x", (long) speed) : String.format("%.1fx", speed);
-		String line1 = "FPS: " + currentFps;
-		String line2 = "Speed: " + speedStr;
-		String line3 = "JVM-RAM: " + usedMem + "MB / " + maxMem + "MB";
-		String line4 = "Threads: " + activeThreads;
+		String line1 = I18n.format("hud.fps", currentFps);
+		String line2 = I18n.format("hud.speed", speedStr);
+		String line3 = I18n.format("hud.ram", usedMem, maxMem);
+		String line4 = I18n.format("hud.threads", activeThreads);
 
 		g2d.setFont(HUD_FONT);
 		FontMetrics fm = g2d.getFontMetrics(HUD_FONT);

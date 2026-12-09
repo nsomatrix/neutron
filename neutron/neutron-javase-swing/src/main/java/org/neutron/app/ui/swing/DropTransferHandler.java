@@ -43,6 +43,7 @@ import javax.swing.JComponent;
 import javax.swing.TransferHandler;
 
 import org.neutron.app.Common;
+import org.neutron.app.i18n.I18n;
 import org.neutron.app.ui.Message;
 import org.neutron.app.util.IOUtils;
 import org.neutron.log.Logger;
@@ -213,7 +214,7 @@ public class DropTransferHandler extends TransferHandler {
 		}
 
 		if (firstFile != null) {
-			Message.warn("Unable to open " + firstFile.getName() + ". Only .jar and .jad files are supported.");
+			Message.warn(I18n.format("error.drop_unsupported", firstFile.getName()));
 			return true;
 		}
 
@@ -263,7 +264,7 @@ public class DropTransferHandler extends TransferHandler {
 			return true;
 		}
 
-		Message.warn("Unable to open " + validEntries.get(0) + ". Only .jar and .jad files are supported.");
+		Message.warn(I18n.format("error.drop_unsupported", validEntries.get(0)));
 		return true;
 	}
 
@@ -306,7 +307,7 @@ public class DropTransferHandler extends TransferHandler {
 				}
 				return true;
 			}
-			Message.warn("Unable to open " + line + ". Only .jar and .jad files are supported.");
+			Message.warn(I18n.format("error.drop_unsupported", line));
 			return true;
 		}
 

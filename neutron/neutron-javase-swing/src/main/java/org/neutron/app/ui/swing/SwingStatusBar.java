@@ -23,6 +23,8 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 import javax.swing.UIManager;
 
+import org.neutron.app.i18n.I18n;
+
 public class SwingStatusBar extends JPanel {
 
 	private static final long serialVersionUID = 1L;
@@ -132,7 +134,7 @@ public class SwingStatusBar extends JPanel {
 
 		String processedText = text == null ? "" : text.trim();
 		if (processedText.equalsIgnoreCase("Loading...")) {
-			processedText = "Loading";
+			processedText = I18n.get("status.loading");
 		}
 
 		// 1. Coordinate check
@@ -146,7 +148,9 @@ public class SwingStatusBar extends JPanel {
 		}
 
 		// 2. Normal status message check
-		if (processedText.startsWith("Running")) {
+		String runningPrefix = I18n.format("status.running", "").trim();
+		if (processedText.startsWith("Running")
+				|| (!runningPrefix.isEmpty() && processedText.startsWith(runningPrefix))) {
 			persistentMessage = "";
 		}
 
@@ -199,11 +203,22 @@ public class SwingStatusBar extends JPanel {
 		coordinateLabel.setClickAction(r);
 	}
 
+	public void refreshLocalization() {
+		if (persistentMessage != null && !persistentMessage.isEmpty()) {
+			persistentMessage = I18n.get("status.ready");
+		}
+	}
+
 	private MessageType classifyMessage(String text) {
-		if (text.isEmpty() || text.equalsIgnoreCase("Ready") || text.startsWith("Ready to launch")) {
+		String ready = I18n.get("status.ready");
+		String loading = I18n.get("status.loading");
+		String downloadingJar = I18n.get("status.downloading_jar");
+		if (text.isEmpty() || text.equalsIgnoreCase("Ready") || text.startsWith("Ready to launch")
+				|| text.equalsIgnoreCase(ready)) {
 			return MessageType.PERSISTENT;
 		}
-		if (text.startsWith("Loading") || text.startsWith("Downloading")) {
+		if (text.startsWith("Loading") || text.startsWith("Downloading")
+				|| text.startsWith(loading) || text.startsWith(downloadingJar)) {
 			return MessageType.LOADING;
 		}
 		return MessageType.TRANSIENT;

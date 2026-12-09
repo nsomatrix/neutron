@@ -24,6 +24,7 @@ import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 import javax.swing.ImageIcon;
 import javax.swing.UIManager;
+import org.neutron.app.i18n.I18n;
 import org.neutron.app.util.PlaytimeTracker;
 
 /**
@@ -64,8 +65,8 @@ public class SwingLoadingUI {
 
     // Game Metadata
     private static volatile String currentGameKey = "";
-    private static volatile String gameTitle = "Starting Game";
-    private static volatile String gameVendor = "Java™ Application";
+    private static volatile String gameTitle = null;
+    private static volatile String gameVendor = null;
     private static volatile String gameVersion = "";
     private static volatile String gameProfile = "MIDP-2.0";
     private static volatile String gamePlaytimeStr = "Never";
@@ -99,9 +100,9 @@ public class SwingLoadingUI {
             }
             gameTitle = name;
         } else {
-            gameTitle = "Starting Game";
+            gameTitle = I18n.get("loading.starting");
         }
-        gameVendor = "Java™ ME Platform";
+        gameVendor = I18n.get("loading.java_platform");
         gameVersion = "";
         gameProfile = "MIDP-2.0";
         gameIcon = null;
@@ -428,7 +429,7 @@ public class SwingLoadingUI {
 
         int textY = iconBoxY + iconBoxSize + fmTitle.getAscent() + (scaleRef >= 240 ? 14 : 10);
 
-        String displayTitle = gameTitle;
+        String displayTitle = (gameTitle != null && !gameTitle.isEmpty()) ? gameTitle : I18n.get("loading.starting");
         if (fmTitle.stringWidth(displayTitle) > width - 28) {
             while (displayTitle.length() > 3 && fmTitle.stringWidth(displayTitle + "…") > width - 28) {
                 displayTitle = displayTitle.substring(0, displayTitle.length() - 1);
@@ -446,7 +447,8 @@ public class SwingLoadingUI {
         FontMetrics fmSub = g2.getFontMetrics();
 
         textY += fmSub.getHeight() + 3;
-        String subText = gameVendor + (gameVersion.isEmpty() ? "" : " • " + gameVersion);
+        String vendor = (gameVendor != null && !gameVendor.isEmpty()) ? gameVendor : I18n.get("loading.java_app");
+        String subText = vendor + (gameVersion.isEmpty() ? "" : " • " + gameVersion);
         g2.setColor(textSecondary);
         g2.drawString(subText, centerX - fmSub.stringWidth(subText) / 2, textY);
 
@@ -456,7 +458,8 @@ public class SwingLoadingUI {
         g2.setFont(timeFont);
         FontMetrics fmTime = g2.getFontMetrics();
 
-        String playtimeLabel = "Played: " + gamePlaytimeStr;
+        String playtimeLabel = I18n.format("loading.played",
+                "Never".equals(gamePlaytimeStr) ? I18n.get("loading.never") : gamePlaytimeStr);
         int badgePaddingH = 8;
         int badgePaddingV = 3;
         int badgeW = fmTime.stringWidth(playtimeLabel) + badgePaddingH * 2;
@@ -500,13 +503,13 @@ public class SwingLoadingUI {
 
         String statusMsg;
         if (progress < 0.40f) {
-            statusMsg = "Loading Game";
+            statusMsg = I18n.get("loading.stage.loading");
         } else if (progress < 0.75f) {
-            statusMsg = "Preparing Resources";
+            statusMsg = I18n.get("loading.stage.preparing");
         } else if (progress < 0.95f) {
-            statusMsg = "Starting Game";
+            statusMsg = I18n.get("loading.stage.starting");
         } else {
-            statusMsg = "Ready";
+            statusMsg = I18n.get("loading.stage.ready");
         }
 
         int statusY = barY + barHeight + fmStatus.getAscent() + 10;

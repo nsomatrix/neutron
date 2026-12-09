@@ -32,6 +32,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 import org.neutron.app.Config;
+import org.neutron.app.i18n.I18n;
 
 public class SwingProxySettingsPanel extends SwingDialogPanel {
 
@@ -73,7 +74,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 		c.fill = GridBagConstraints.HORIZONTAL;
 
 		// 1. Enable Proxy Checkbox
-		proxyEnabledCheckBox = new JCheckBox("Enable network proxy for games", originalEnabled);
+		proxyEnabledCheckBox = new JCheckBox(I18n.get("proxy.enable"), originalEnabled);
 		proxyEnabledCheckBox.setFont(proxyEnabledCheckBox.getFont().deriveFont(java.awt.Font.BOLD));
 		c.gridy = 0;
 		c.gridx = 0;
@@ -82,7 +83,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 
 		// 2. Server Details Panel
 		JPanel serverPanel = new JPanel(new GridBagLayout());
-		serverPanel.setBorder(BorderFactory.createTitledBorder("Proxy Server Details"));
+		serverPanel.setBorder(BorderFactory.createTitledBorder(I18n.get("proxy.server_details")));
 		GridBagConstraints sc = new GridBagConstraints();
 		sc.insets = new Insets(4, 8, 4, 8);
 		sc.fill = GridBagConstraints.HORIZONTAL;
@@ -90,7 +91,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 		sc.gridy = 0;
 		sc.gridx = 0;
 		sc.weightx = 0.0;
-		serverPanel.add(new JLabel("Proxy Type:"), sc);
+		serverPanel.add(new JLabel(I18n.get("proxy.type")), sc);
 
 		proxyTypeComboBox = new JComboBox(new String[] { "HTTP", "SOCKS" });
 		proxyTypeComboBox.setSelectedItem(originalType);
@@ -101,7 +102,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 		sc.gridy = 1;
 		sc.gridx = 0;
 		sc.weightx = 0.0;
-		serverPanel.add(new JLabel("Proxy Host:"), sc);
+		serverPanel.add(new JLabel(I18n.get("proxy.host")), sc);
 
 		proxyHostField = new JTextField(originalHost, 18);
 		sc.gridx = 1;
@@ -111,7 +112,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 		sc.gridy = 2;
 		sc.gridx = 0;
 		sc.weightx = 0.0;
-		serverPanel.add(new JLabel("Proxy Port:"), sc);
+		serverPanel.add(new JLabel(I18n.get("proxy.port")), sc);
 
 		proxyPortField = new JTextField(String.valueOf(originalPort), 6);
 		sc.gridx = 1;
@@ -125,12 +126,12 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 
 		// 3. Authentication Panel
 		JPanel authPanel = new JPanel(new GridBagLayout());
-		authPanel.setBorder(BorderFactory.createTitledBorder("Proxy Authentication"));
+		authPanel.setBorder(BorderFactory.createTitledBorder(I18n.get("proxy.auth_section")));
 		GridBagConstraints ac = new GridBagConstraints();
 		ac.insets = new Insets(4, 8, 4, 8);
 		ac.fill = GridBagConstraints.HORIZONTAL;
 
-		proxyAuthCheckBox = new JCheckBox("Proxy requires authentication", originalAuth);
+		proxyAuthCheckBox = new JCheckBox(I18n.get("proxy.auth_required"), originalAuth);
 		ac.gridy = 0;
 		ac.gridx = 0;
 		ac.gridwidth = 2;
@@ -140,7 +141,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 		ac.gridx = 0;
 		ac.gridwidth = 1;
 		ac.weightx = 0.0;
-		authPanel.add(new JLabel("Username:"), ac);
+		authPanel.add(new JLabel(I18n.get("proxy.username")), ac);
 
 		proxyUsernameField = new JTextField(originalUsername, 18);
 		ac.gridx = 1;
@@ -150,7 +151,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 		ac.gridy = 2;
 		ac.gridx = 0;
 		ac.weightx = 0.0;
-		authPanel.add(new JLabel("Password:"), ac);
+		authPanel.add(new JLabel(I18n.get("proxy.password")), ac);
 
 		proxyPasswordField = new JPasswordField(originalPassword, 18);
 		ac.gridx = 1;
@@ -169,13 +170,13 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 		tc.weightx = 1.0;
 		tc.anchor = GridBagConstraints.WEST;
 
-		testButton = new JButton("Test Proxy Connection");
+		testButton = new JButton(I18n.get("proxy.test_btn"));
 		tc.gridy = 0;
 		tc.fill = GridBagConstraints.NONE;
 		tc.insets = new Insets(0, 0, 4, 0);
 		testPanel.add(testButton, tc);
 
-		statusLabel = new JLabel("Click to verify proxy configuration.");
+		statusLabel = new JLabel(I18n.get("proxy.status.click"));
 		tc.gridy = 1;
 		tc.fill = GridBagConstraints.HORIZONTAL;
 		tc.insets = new Insets(0, 0, 0, 0);
@@ -218,10 +219,10 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 
 		testButton.setEnabled(proxyEnabled);
 		if (!proxyEnabled) {
-			statusLabel.setText("Proxy is disabled.");
+			statusLabel.setText(I18n.get("proxy.status.disabled"));
 			statusLabel.setForeground(Color.GRAY);
 		} else {
-			statusLabel.setText("Click to verify proxy configuration.");
+			statusLabel.setText(I18n.get("proxy.status.click"));
 			statusLabel.setForeground(UIManager.getLookAndFeelDefaults().getColor("Label.foreground"));
 		}
 		repack();
@@ -230,7 +231,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 	private void testProxyConnection() {
 		final String host = proxyHostField.getText().trim();
 		if (host.isEmpty()) {
-			statusLabel.setText("Error: Host is empty.");
+			statusLabel.setText(I18n.get("proxy.error.host_empty"));
 			statusLabel.setForeground(Color.RED);
 			repack();
 			return;
@@ -243,7 +244,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 				throw new NumberFormatException();
 			}
 		} catch (NumberFormatException e) {
-			statusLabel.setText("Error: Port must be 1 - 65535.");
+			statusLabel.setText(I18n.get("proxy.error.port_range"));
 			statusLabel.setForeground(Color.RED);
 			repack();
 			return;
@@ -256,7 +257,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 		final String password = new String(proxyPasswordField.getPassword());
 
 		testButton.setEnabled(false);
-		statusLabel.setText("Testing connection...");
+		statusLabel.setText(I18n.get("proxy.status.testing"));
 		statusLabel.setForeground(Color.BLUE);
 		repack();
 
@@ -286,7 +287,7 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 					if (code >= 200 && code < 400) {
 						success = true;
 					} else {
-						errorMsg = "HTTP Response Code " + code;
+						errorMsg = I18n.format("proxy.status.http_code", code);
 					}
 				} catch (Exception ex) {
 					errorMsg = ex.getMessage();
@@ -307,10 +308,10 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 					public void run() {
 						testButton.setEnabled(true);
 						if (testSuccess) {
-							statusLabel.setText("Connection Successful!");
+							statusLabel.setText(I18n.get("proxy.status.success"));
 							statusLabel.setForeground(new Color(0, 128, 0));
 						} else {
-							statusLabel.setText("Connection Failed: " + testError);
+							statusLabel.setText(I18n.format("proxy.status.failed", testError));
 							statusLabel.setForeground(Color.RED);
 						}
 						repack();
@@ -346,7 +347,8 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 			String host = proxyHostField.getText().trim();
 			if (host.isEmpty()) {
 				if (showErrors) {
-					JOptionPane.showMessageDialog(this, "Proxy Host cannot be empty.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+					JOptionPane.showMessageDialog(this, I18n.get("proxy.validation.host_empty"),
+							I18n.get("proxy.validation.title"), JOptionPane.ERROR_MESSAGE);
 				}
 				return false;
 			}
@@ -357,7 +359,8 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 				}
 			} catch (NumberFormatException e) {
 				if (showErrors) {
-					JOptionPane.showMessageDialog(this, "Proxy Port must be a valid number between 1 and 65535.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+					JOptionPane.showMessageDialog(this, I18n.get("proxy.validation.port_range"),
+							I18n.get("proxy.validation.title"), JOptionPane.ERROR_MESSAGE);
 				}
 				return false;
 			}
@@ -365,7 +368,8 @@ public class SwingProxySettingsPanel extends SwingDialogPanel {
 				String user = proxyUsernameField.getText().trim();
 				if (user.isEmpty()) {
 					if (showErrors) {
-						JOptionPane.showMessageDialog(this, "Username cannot be empty when authentication is enabled.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+						JOptionPane.showMessageDialog(this, I18n.get("proxy.validation.username_empty"),
+								I18n.get("proxy.validation.title"), JOptionPane.ERROR_MESSAGE);
 					}
 					return false;
 				}

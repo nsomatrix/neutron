@@ -65,6 +65,7 @@ import org.neutron.RecordStoreManager;
 import org.neutron.app.classloader.ExtensionsClassLoader;
 import org.neutron.app.classloader.MIDletClassLoader;
 import org.neutron.app.classloader.MIDletClassLoaderConfig;
+import org.neutron.app.i18n.I18n;
 import org.neutron.app.launcher.Launcher;
 import org.neutron.app.ui.Message;
 import org.neutron.app.ui.ResponseInterfaceListener;
@@ -283,7 +284,7 @@ public class Common implements Neutron, CommonInterface {
                         onDone.run();
                     }
                 } catch (IOException e) {
-                    Message.error("Unable to open jad " + urlString, e);
+                    Message.error(I18n.format("error.midlet.open_jad", urlString), e);
                 }
             }
         }.start();
@@ -321,7 +322,7 @@ public class Common implements Neutron, CommonInterface {
                     JadMidletEntry jadMidletEntry;
                     Iterator it = common.jad.getMidletEntries().iterator();
                     if (!it.hasNext()) {
-                        Message.error("MIDlet Suite has no entries");
+                        Message.error(I18n.get("error.midlet.no_entries"));
                         break;
                     }
                     jadMidletEntry = (JadMidletEntry) it.next();
@@ -387,7 +388,7 @@ public class Common implements Neutron, CommonInterface {
             return saveJar2TmpFile(new URL(jad.getJarURL()), reportError);
         } catch (MalformedURLException e) {
             if (reportError) {
-                Message.error("Unable to open jar " + jarUrl, e);
+                Message.error(I18n.format("error.midlet.open_jar", jarUrl), e);
             }
             return null;
         }
@@ -413,11 +414,11 @@ public class Common implements Neutron, CommonInterface {
             }
             File tmp = File.createTempFile("me2-app-", ".jar", tmpDir);
             tmp.deleteOnExit();
-            copyToFileWithProgress(is, tmp, contentLength, "Downloading JAR");
+            copyToFileWithProgress(is, tmp, contentLength, I18n.get("status.downloading_jar"));
             return IOUtils.getCanonicalFileClassLoaderURL(tmp);
         } catch (IOException e) {
             if (reportError) {
-                Message.error("Unable to open jar " + url, e);
+                Message.error(I18n.format("error.midlet.open_jar", url), e);
             }
             return null;
         } finally {
@@ -442,14 +443,14 @@ public class Common implements Neutron, CommonInterface {
                     String statusText;
                     if (totalBytes > 0) {
                         int pct = (int) ((totalRead * 100L) / totalBytes);
-                        statusText = label + ": " + (totalRead / 1024) + " KB / " + (totalBytes / 1024) + " KB (" + pct + "%)";
+                        statusText = I18n.format("status.downloading_pct", label, (totalRead / 1024), (totalBytes / 1024), pct);
                     } else {
-                        statusText = label + ": " + (totalRead / 1024) + " KB";
+                        statusText = I18n.format("status.downloading_kb", label, (totalRead / 1024));
                     }
                     setStatusBar(statusText);
                 }
             }
-            setStatusBar(label + " complete (" + (totalRead / 1024) + " KB)");
+            setStatusBar(I18n.format("status.download_complete", label, (totalRead / 1024)));
         } finally {
             IOUtils.closeQuietly(fos);
         }
@@ -459,7 +460,7 @@ public class Common implements Neutron, CommonInterface {
         isSwitchingGame = true;
         try {
             notifyGameLoading(urlString);
-            setStatusBar("Loading");
+            setStatusBar(I18n.get("status.loading"));
             jad.clear();
 
             if (urlString.toLowerCase().endsWith(".jad")) {
@@ -511,7 +512,7 @@ public class Common implements Neutron, CommonInterface {
             Logger.error(ex);
             throw new IOException(ex.getMessage());
         } catch (FileNotFoundException ex) {
-            Message.error("File Not found", urlString, ex);
+            Message.error(I18n.get("error.midlet.not_found"), urlString, ex);
         } catch (NullPointerException ex) {
             Logger.error("Cannot open jad", urlString, ex);
         } catch (IllegalArgumentException ex) {
@@ -527,7 +528,7 @@ public class Common implements Neutron, CommonInterface {
                 previousMidletAccess.destroyApp(true);
             }
         } catch (Throwable e) {
-            Message.error("Unable to destroy MIDlet, " + Message.getCauseMessage(e), e);
+            Message.error(I18n.format("error.midlet.destroy", Message.getCauseMessage(e)), e);
         }
         try {
             MIDletContext oldCtx = MIDletBridge.getMIDletContext();
@@ -544,17 +545,17 @@ public class Common implements Neutron, CommonInterface {
         try {
             MIDlet m;
 
-            final String errorTitle = "Error starting MIDlet";
+            final String errorTitle = I18n.get("error.midlet.title");
 
             try {
                 Object object = midletClass.newInstance();
                 if (!(object instanceof MIDlet)) {
-                    Message.error(errorTitle, "Class " + midletClass.getName() + " should extend MIDlet");
+                    Message.error(errorTitle, I18n.format("error.midlet.extend", midletClass.getName()));
                     return null;
                 }
                 m = (MIDlet) object;
             } catch (Throwable e) {
-                Message.error(errorTitle, "Unable to create MIDlet, " + Message.getCauseMessage(e), e);
+                Message.error(errorTitle, I18n.format("error.midlet.create", Message.getCauseMessage(e)), e);
                 MIDletBridge.destroyMIDletContext(context);
                 return null;
             }
@@ -567,7 +568,7 @@ public class Common implements Neutron, CommonInterface {
                 notifyImplementationMIDletStart();
                 return m;
             } catch (Throwable e) {
-                Message.error(errorTitle, "Unable to start MIDlet, " + Message.getCauseMessage(e), e);
+                Message.error(errorTitle, I18n.format("error.midlet.start", Message.getCauseMessage(e)), e);
                 MIDletBridge.destroyMIDletContext(context);
                 return null;
             }
@@ -612,10 +613,10 @@ public class Common implements Neutron, CommonInterface {
             MIDletBridge.setThreadMIDletContext(null);
             launcher = new Launcher(this);
             MIDletBridge.getMIDletAccess(launcher).startApp();
-            setStatusBar("Ready");
+            setStatusBar(I18n.get("status.ready"));
             notifyGameStateChanged(false);
         } catch (Throwable e) {
-            Message.error("Unable to start launcher MIDlet, " + Message.getCauseMessage(e), e);
+            Message.error(I18n.format("error.midlet.launcher", Message.getCauseMessage(e)), e);
             handleStartMidletException(e);
         } finally {
             MIDletBridge.setThreadMIDletContext(null);
@@ -670,7 +671,7 @@ public class Common implements Neutron, CommonInterface {
         InputStream is = null;
         JarInputStream jis = null;
         try {
-            final String message = "Unable to open jar " + jarUrl;
+            final String message = I18n.format("error.midlet.open_jar", jarUrl);
             URLConnection conn;
             try {
                 conn = jarUrl.openConnection(Config.getProxyInstance());
@@ -681,7 +682,7 @@ public class Common implements Neutron, CommonInterface {
             try {
                 is = conn.getInputStream();
             } catch (FileNotFoundException e) {
-                Message.error("The system cannot find the jar file " + jarUrl, e);
+                Message.error(I18n.format("error.midlet.find_jar", jarUrl), e);
                 return true;
             } catch (IOException e) {
                 Message.error(message, e);
@@ -696,17 +697,17 @@ public class Common implements Neutron, CommonInterface {
             try {
                 JarEntry entry = jis.getNextJarEntry();
                 if (entry == null) {
-                    Message.error("Empty jar " + jarUrl);
+                    Message.error(I18n.format("error.midlet.empty_jar", jarUrl));
                     return true;
                 }
                 // Read till the end
                 while (jis.getNextJarEntry() != null)
                     ;
             } catch (ZipException e) {
-                Message.error("Problem reading jar " + jarUrl, e);
+                Message.error(I18n.format("error.midlet.read_jar", jarUrl), e);
                 return true;
             } catch (IOException e) {
-                Message.error("Problem reading jar " + jarUrl, e);
+                Message.error(I18n.format("error.midlet.read_jar", jarUrl), e);
                 return true;
             }
             // There seems to be no poblem with jar
@@ -862,7 +863,7 @@ public class Common implements Neutron, CommonInterface {
                     is = midletClassLoader.getResourceAsStream("META-INF/MANIFEST.MF");
                     if (is == null) {
                         if (!describeJarProblem(url, midletClassLoader)) {
-                            Message.error("Unable to find MANIFEST in MIDlet jar");
+                            Message.error(I18n.get("error.midlet.manifest_missing"));
                         }
                         return;
                     }
@@ -879,7 +880,7 @@ public class Common implements Neutron, CommonInterface {
                         }
                     }
                 } catch (IOException e) {
-                    Message.error("Unable to read MANIFEST", e);
+                    Message.error(I18n.get("error.midlet.manifest_read"), e);
                 } finally {
                     IOUtils.closeQuietly(is);
                 }
@@ -1092,7 +1093,7 @@ public class Common implements Neutron, CommonInterface {
                     propertiesJad = file.exists() ? IOUtils.getCanonicalFileURL(file) : arg;
                 } else if (arg.equals("--appclassloader")) {
                     if (clConfig == null) {
-                        Message.error("Error", "Wrong command line argument order");
+                        Message.error(I18n.get("common.error"), I18n.get("error.midlet.wrong_args"));
                         break;
                     }
                     clConfig.setDelegationType((String) argsIterator.next());
@@ -1176,7 +1177,7 @@ public class Common implements Neutron, CommonInterface {
                 }
             }
         } catch (ConfigurationException e) {
-            Message.error("Error", e.getMessage(), e);
+            Message.error(I18n.get("common.error"), e.getMessage(), e);
             return defaultDeviceSelected;
         }
 
@@ -1262,7 +1263,7 @@ public class Common implements Neutron, CommonInterface {
             try {
                 mcl.configure(mIDletClassLoaderConfig, forJad);
             } catch (MalformedURLException e) {
-                Message.error("Error", "Unable to find MIDlet classes, " + Message.getCauseMessage(e), e);
+                Message.error(I18n.get("common.error"), I18n.format("error.midlet.find_classes", Message.getCauseMessage(e)), e);
             }
         }
         mcl.disableClassPreporcessing(Injected.class);
@@ -1314,20 +1315,20 @@ public class Common implements Neutron, CommonInterface {
                     classLoader.addClassURL(midletClassOrUrl);
                     midletClass = classLoader.loadClass(midletClassOrUrl);
                 } catch (MalformedURLException e) {
-                    Message.error("Error", "Unable to find MIDlet class, " + Message.getCauseMessage(e), e);
+                    Message.error(I18n.get("common.error"), I18n.format("error.midlet.find_classes", Message.getCauseMessage(e)), e);
                     return null;
                 } catch (NoClassDefFoundError e) {
-                    Message.error("Error", "Unable to find MIDlet class, " + Message.getCauseMessage(e), e);
+                    Message.error(I18n.get("common.error"), I18n.format("error.midlet.find_classes", Message.getCauseMessage(e)), e);
                     return null;
                 } catch (ClassNotFoundException e) {
-                    Message.error("Error", "Unable to find MIDlet class, " + Message.getCauseMessage(e), e);
+                    Message.error(I18n.get("common.error"), I18n.format("error.midlet.find_classes", Message.getCauseMessage(e)), e);
                     return null;
                 }
             } else {
                 try {
                     midletClass = instance.getClass().getClassLoader().loadClass(midletClassOrUrl);
                 } catch (ClassNotFoundException e) {
-                    Message.error("Error", "Unable to find MIDlet class, " + Message.getCauseMessage(e), e);
+                    Message.error(I18n.get("common.error"), I18n.format("error.midlet.find_classes", Message.getCauseMessage(e)), e);
                     return null;
                 }
             }
@@ -1370,7 +1371,7 @@ public class Common implements Neutron, CommonInterface {
                         if (name == null || name.trim().isEmpty()) {
                             name = midletClass.getSimpleName();
                         }
-                        setStatusBar("Running: " + name);
+                        setStatusBar(I18n.format("status.running", name));
                         notifyGameStateChanged(true);
                     } catch (MIDletStateChangeException e) {
                         Logger.error(e);
@@ -1411,7 +1412,7 @@ public class Common implements Neutron, CommonInterface {
                     if (name == null || name.trim().isEmpty()) {
                         name = entry.getName();
                     }
-                    setStatusBar("Running: " + name);
+                    setStatusBar(I18n.format("status.running", name));
                     notifyGameStateChanged(true);
                 } catch (MIDletStateChangeException e) {
                     Logger.error(e);

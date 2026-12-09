@@ -24,6 +24,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import org.neutron.app.Config;
+import org.neutron.app.i18n.I18n;
 import org.neutron.graphics3d.Graphics3DConfig;
 
 public class SwingVideoSettingsPanel extends SwingDialogPanel {
@@ -85,54 +86,54 @@ public class SwingVideoSettingsPanel extends SwingDialogPanel {
 		c.gridy = 0;
 		c.gridx = 0;
 		c.weightx = 0.0;
-		add(new JLabel("Adjustment"), c);
+		add(new JLabel(I18n.get("video.col.adjustment")), c);
 
 		c.gridx = 1;
 		c.weightx = 1.0;
-		add(new JLabel("Setting"), c);
+		add(new JLabel(I18n.get("video.col.setting")), c);
 
 		c.gridx = 2;
 		c.weightx = 0.0;
-		add(new JLabel("Value"), c);
+		add(new JLabel(I18n.get("video.col.value")), c);
 
 		// Brightness Slider
 		brightnessSlider = new JSlider(-100, 100, originalBrightness);
 		brightnessValueLabel = new JLabel("", JLabel.RIGHT);
 		brightnessValueLabel.setPreferredSize(new java.awt.Dimension(55, 20));
-		addSettingRow("Brightness:", brightnessSlider, brightnessValueLabel, 1);
+		addSettingRow(I18n.get("video.brightness"), brightnessSlider, brightnessValueLabel, 1);
 
 		// Contrast Slider
 		contrastSlider = new JSlider(50, 150, originalContrast);
 		contrastValueLabel = new JLabel("", JLabel.RIGHT);
 		contrastValueLabel.setPreferredSize(new java.awt.Dimension(55, 20));
-		addSettingRow("Contrast:", contrastSlider, contrastValueLabel, 2);
+		addSettingRow(I18n.get("video.contrast"), contrastSlider, contrastValueLabel, 2);
 
 		// Gamma Slider (scaled by 10)
 		gammaSlider = new JSlider(5, 25, (int) (originalGamma * 10));
 		gammaValueLabel = new JLabel("", JLabel.RIGHT);
 		gammaValueLabel.setPreferredSize(new java.awt.Dimension(55, 20));
-		addSettingRow("Gamma:", gammaSlider, gammaValueLabel, 3);
+		addSettingRow(I18n.get("video.gamma"), gammaSlider, gammaValueLabel, 3);
 
 		// Saturation Slider
 		saturationSlider = new JSlider(0, 200, originalSaturation);
 		saturationValueLabel = new JLabel("", JLabel.RIGHT);
 		saturationValueLabel.setPreferredSize(new java.awt.Dimension(55, 20));
-		addSettingRow("Saturation:", saturationSlider, saturationValueLabel, 4);
+		addSettingRow(I18n.get("video.saturation"), saturationSlider, saturationValueLabel, 4);
 
 		// Sharpness Slider
 		sharpnessSlider = new JSlider(-100, 100, originalSharpness);
 		sharpnessValueLabel = new JLabel("", JLabel.RIGHT);
 		sharpnessValueLabel.setPreferredSize(new java.awt.Dimension(55, 20));
-		addSettingRow("Sharpness:", sharpnessSlider, sharpnessValueLabel, 5);
+		addSettingRow(I18n.get("video.sharpness"), sharpnessSlider, sharpnessValueLabel, 5);
 
 		// LCD Ghosting Slider
 		ghostingSlider = new JSlider(0, 90, originalGhosting);
 		ghostingValueLabel = new JLabel("", JLabel.RIGHT);
 		ghostingValueLabel.setPreferredSize(new java.awt.Dimension(55, 20));
-		addSettingRow("LCD Ghosting:", ghostingSlider, ghostingValueLabel, 6);
+		addSettingRow(I18n.get("video.ghosting"), ghostingSlider, ghostingValueLabel, 6);
 
 		// Invert Checkbox
-		invertCheckBox = new JCheckBox("Invert Colors", originalInvert);
+		invertCheckBox = new JCheckBox(I18n.get("video.invert"), originalInvert);
 		c.gridy = 7;
 		c.gridx = 0;
 		c.gridwidth = 3;
@@ -140,21 +141,21 @@ public class SwingVideoSettingsPanel extends SwingDialogPanel {
 		add(invertCheckBox, c);
 
 		// 3D Options
-		forcePerspectiveCheckBox = new JCheckBox("3D Force Perspective Correction", originalForcePerspective);
+		forcePerspectiveCheckBox = new JCheckBox(I18n.get("video.force_perspective"), originalForcePerspective);
 		c.gridy = 8;
 		c.gridx = 0;
 		c.gridwidth = 3;
 		c.weightx = 1.0;
 		add(forcePerspectiveCheckBox, c);
 
-		subpixelCheckBox = new JCheckBox("3D Subpixel Precision", originalSubpixel);
+		subpixelCheckBox = new JCheckBox(I18n.get("video.subpixel"), originalSubpixel);
 		c.gridy = 9;
 		c.gridx = 0;
 		c.gridwidth = 3;
 		c.weightx = 1.0;
 		add(subpixelCheckBox, c);
 
-		bilinear3dCheckBox = new JCheckBox("3D Bilinear Texture Filtering", originalBilinear3d);
+		bilinear3dCheckBox = new JCheckBox(I18n.get("video.bilinear_3d"), originalBilinear3d);
 		c.gridy = 10;
 		c.gridx = 0;
 		c.gridwidth = 3;
@@ -162,7 +163,7 @@ public class SwingVideoSettingsPanel extends SwingDialogPanel {
 		add(bilinear3dCheckBox, c);
 
 		// Reset Button
-		JButton resetButton = new JButton("Reset to Defaults");
+		JButton resetButton = new JButton(I18n.get("video.reset"));
 		c.gridy = 11;
 		c.gridx = 0;
 		c.gridwidth = 3;

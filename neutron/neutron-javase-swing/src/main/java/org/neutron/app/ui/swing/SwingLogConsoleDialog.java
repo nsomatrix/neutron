@@ -45,6 +45,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 
 import org.neutron.app.Config;
+import org.neutron.app.i18n.I18n;
 import org.neutron.app.ui.swing.logconsole.LogTextArea;
 import org.neutron.app.util.RuntimeDetect;
 import org.neutron.log.Logger;
@@ -92,68 +93,13 @@ public class SwingLogConsoleDialog extends JFrame implements LoggerAppender {
 	}
 
 	public SwingLogConsoleDialog(Frame owner, QueueAppender logQueueAppender) {
-		super("Log Console");
+		super(I18n.get("log.title"));
 
 		setIconImage(owner.getIconImage());
 
 		JMenuBar menuBar = new JMenuBar();
-		JMenu menu = new JMenu("Log");
-
-		JMenuItem menuClear = new JMenuItem("Clear");
-		menuClear.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				SwingLogConsoleDialog.this.logArea.setText("");
-			}
-		});
-		menu.add(menuClear);
-
-		menu.addSeparator();
-
-		final JCheckBoxMenuItem menuRecordLocation = new JCheckBoxMenuItem("Show record location");
-		menuRecordLocation.setState(Logger.isLocationEnabled());
-		menuRecordLocation.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				Logger.setLocationEnabled(menuRecordLocation.getState());
-				Config.setLogConsoleLocationEnabled(menuRecordLocation.getState());
-			}
-		});
-		menu.add(menuRecordLocation);
-
-		final JCheckBoxMenuItem menuStdOut = new JCheckBoxMenuItem("Write to standard output");
-		boolean stdOutOn = Config.isStdOutEnabled();
-		StdOutAppender.enabled = stdOutOn;
-		menuStdOut.setState(stdOutOn);
-		menuStdOut.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				boolean enabled = menuStdOut.getState();
-				StdOutAppender.enabled = enabled;
-				Config.setStdOutEnabled(enabled);
-			}
-		});
-		menu.add(menuStdOut);
-
-		menuBar.add(menu);
-
-		if (RuntimeDetect.isJava15()) {
-			JMenu j5Menu = new JMenu("Threads");
-			JMenuItem menuThreadDump = new JMenuItem("ThreadDump to console");
-			menuThreadDump.addActionListener(new ActionListener() {
-				public void actionPerformed(ActionEvent e) {
-					Logger.threadDumpToConsole();
-				}
-			});
-			j5Menu.add(menuThreadDump);
-			JMenuItem menuThreadDumpFile = new JMenuItem("ThreadDump to file");
-			menuThreadDumpFile.addActionListener(new ActionListener() {
-				public void actionPerformed(ActionEvent e) {
-					Logger.threadDumpToFile();
-				}
-			});
-			j5Menu.add(menuThreadDumpFile);
-			menuBar.add(j5Menu);
-		}
-
 		setJMenuBar(menuBar);
+		populateLogMenuBar(menuBar);
 		getRootPane().putClientProperty("flatlaf.menuBarEmbedded", Boolean.FALSE);
 
 		this.logArea = new LogTextArea(20, 40, 1000);
@@ -173,6 +119,75 @@ public class SwingLogConsoleDialog extends JFrame implements LoggerAppender {
 			append(event);
 		}
 
+	}
+
+	public void updateLocalization() {
+		setTitle(I18n.get("log.title"));
+		JMenuBar menuBar = getJMenuBar();
+		if (menuBar != null) {
+			populateLogMenuBar(menuBar);
+		}
+	}
+
+	private void populateLogMenuBar(JMenuBar menuBar) {
+		menuBar.removeAll();
+		JMenu menu = new JMenu(I18n.get("log.menu"));
+
+		JMenuItem menuClear = new JMenuItem(I18n.get("log.clear"));
+		menuClear.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				SwingLogConsoleDialog.this.logArea.setText("");
+			}
+		});
+		menu.add(menuClear);
+
+		menu.addSeparator();
+
+		final JCheckBoxMenuItem menuRecordLocation = new JCheckBoxMenuItem(I18n.get("log.show_location"));
+		menuRecordLocation.setState(Logger.isLocationEnabled());
+		menuRecordLocation.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Logger.setLocationEnabled(menuRecordLocation.getState());
+				Config.setLogConsoleLocationEnabled(menuRecordLocation.getState());
+			}
+		});
+		menu.add(menuRecordLocation);
+
+		final JCheckBoxMenuItem menuStdOut = new JCheckBoxMenuItem(I18n.get("log.stdout"));
+		boolean stdOutOn = Config.isStdOutEnabled();
+		StdOutAppender.enabled = stdOutOn;
+		menuStdOut.setState(stdOutOn);
+		menuStdOut.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				boolean enabled = menuStdOut.getState();
+				StdOutAppender.enabled = enabled;
+				Config.setStdOutEnabled(enabled);
+			}
+		});
+		menu.add(menuStdOut);
+
+		menuBar.add(menu);
+
+		if (RuntimeDetect.isJava15()) {
+			JMenu j5Menu = new JMenu(I18n.get("log.threads"));
+			JMenuItem menuThreadDump = new JMenuItem(I18n.get("log.thread_dump_console"));
+			menuThreadDump.addActionListener(new ActionListener() {
+				public void actionPerformed(ActionEvent e) {
+					Logger.threadDumpToConsole();
+				}
+			});
+			j5Menu.add(menuThreadDump);
+			JMenuItem menuThreadDumpFile = new JMenuItem(I18n.get("log.thread_dump_file"));
+			menuThreadDumpFile.addActionListener(new ActionListener() {
+				public void actionPerformed(ActionEvent e) {
+					Logger.threadDumpToFile();
+				}
+			});
+			j5Menu.add(menuThreadDumpFile);
+			menuBar.add(j5Menu);
+		}
+		menuBar.revalidate();
+		menuBar.repaint();
 	}
 
 	public void setVisible(boolean b) {
@@ -216,7 +231,7 @@ public class SwingLogConsoleDialog extends JFrame implements LoggerAppender {
 	public void append(LoggingEvent event) {
 		StringBuffer bug = new StringBuffer(formatEventTime(event.getEventTime()));
 		if (event.getLevel() == LoggingEvent.ERROR) {
-			bug.append("Error:");
+			bug.append(I18n.get("log.error_prefix"));
 		}
 		bug.append(event.getMessage());
 		if (event.hasData()) {

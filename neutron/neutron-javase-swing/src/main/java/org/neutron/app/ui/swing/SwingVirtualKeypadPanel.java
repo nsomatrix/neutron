@@ -30,6 +30,7 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import javax.swing.UIManager;
+import org.neutron.app.i18n.I18n;
 import org.neutron.device.impl.ButtonName;
 
 /**
@@ -44,6 +45,8 @@ public class SwingVirtualKeypadPanel extends JPanel {
 	private static final long serialVersionUID = 1L;
 
 	private JButton closeButton;
+	private VirtualKeyButton lskButton;
+	private VirtualKeyButton rskButton;
 	private ActionListener closeActionListener;
 
 	public SwingVirtualKeypadPanel() {
@@ -97,16 +100,31 @@ public class SwingVirtualKeypadPanel extends JPanel {
 		repaint();
 	}
 
+	public void updateLocalization() {
+		if (lskButton != null) {
+			lskButton.setPrimaryLabel(I18n.get("keypad.menu"));
+		}
+		if (rskButton != null) {
+			rskButton.setPrimaryLabel(I18n.get("keypad.back"));
+		}
+		if (closeButton != null) {
+			closeButton.setText(I18n.get("common.close"));
+			closeButton.setToolTipText(I18n.get("keypad.close_tooltip"));
+		}
+		revalidate();
+		repaint();
+	}
+
 	private void initComponents() {
 		// Top Bar: Softkeys and Close button evenly spaced via 1x3 GridLayout
 		JPanel topBar = new JPanel(new GridLayout(1, 3, 5, 0));
 		topBar.setOpaque(false);
 		topBar.setPreferredSize(new Dimension(0, 25));
 
-		VirtualKeyButton lskButton = new VirtualKeyButton(ButtonName.SOFT1, "Menu", null);
-		VirtualKeyButton rskButton = new VirtualKeyButton(ButtonName.SOFT2, "Back", null);
+		lskButton = new VirtualKeyButton(ButtonName.SOFT1, I18n.get("keypad.menu"), null);
+		rskButton = new VirtualKeyButton(ButtonName.SOFT2, I18n.get("keypad.back"), null);
 
-		closeButton = new JButton("Close") {
+		closeButton = new JButton(I18n.get("common.close")) {
 			@Override
 			protected void paintComponent(Graphics g) {
 				Graphics2D g2 = (Graphics2D) g.create();
@@ -135,7 +153,7 @@ public class SwingVirtualKeypadPanel extends JPanel {
 		closeButton.setContentAreaFilled(false);
 		closeButton.setBorderPainted(false);
 		closeButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-		closeButton.setToolTipText("Close virtual buttons");
+		closeButton.setToolTipText(I18n.get("keypad.close_tooltip"));
 		closeButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				if (closeActionListener != null) {
@@ -333,7 +351,7 @@ public class SwingVirtualKeypadPanel extends JPanel {
 		private static final long serialVersionUID = 1L;
 
 		private final ButtonName[] targetButtons;
-		private final String primaryLabel;
+		private String primaryLabel;
 		private final String subLabel;
 		private boolean isPressed = false;
 		private boolean isHovered = false;
@@ -352,6 +370,11 @@ public class SwingVirtualKeypadPanel extends JPanel {
 			setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
 			initMouseListener();
+		}
+
+		public void setPrimaryLabel(String primaryLabel) {
+			this.primaryLabel = primaryLabel;
+			repaint();
 		}
 
 		@Override

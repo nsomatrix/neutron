@@ -28,6 +28,7 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 
 import org.neutron.app.Common;
+import org.neutron.app.i18n.I18n;
 import org.neutron.app.util.FileRecordStoreManager;
 
 public class RecordStoreChangePanel extends SwingDialogPanel {
@@ -36,12 +37,13 @@ public class RecordStoreChangePanel extends SwingDialogPanel {
 
 	private Common common;
 
-	private JComboBox selectStoreCombo = new JComboBox(new String[] { "File record store", "Memory record store" });
+	private JComboBox selectStoreCombo = new JComboBox(
+			new String[] { I18n.get("rms.file_store"), I18n.get("rms.memory_store") });
 
 	public RecordStoreChangePanel(Common common) {
 		this.common = common;
 
-		add(new JLabel("Record store type:"));
+		add(new JLabel(I18n.get("rms.type_label")));
 		add(selectStoreCombo);
 	}
 
@@ -51,6 +53,10 @@ public class RecordStoreChangePanel extends SwingDialogPanel {
 		} else {
 			selectStoreCombo.setSelectedIndex(1);
 		}
+	}
+
+	public boolean isFileRecordStoreSelected() {
+		return selectStoreCombo.getSelectedIndex() == 0;
 	}
 
 	public String getSelectedRecordStoreName() {

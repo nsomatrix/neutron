@@ -13,6 +13,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
+import org.neutron.app.i18n.I18n;
 import org.neutron.device.ui.NetworkCapture;
 import org.neutron.device.ui.NetworkCapture.NetworkEvent;
 import org.neutron.device.ui.NetworkCapture.NetworkCaptureListener;
@@ -27,7 +28,12 @@ public class SwingNetworkCapturePanel extends SwingDialogPanel implements Networ
 		setLayout(new BorderLayout());
 
 		// Columns
-		String[] columnNames = { "Time", "Type", "Destination", "Status" };
+		String[] columnNames = {
+			I18n.get("netcap.col.time"),
+			I18n.get("netcap.col.type"),
+			I18n.get("netcap.col.destination"),
+			I18n.get("netcap.col.status")
+		};
 		tableModel = new DefaultTableModel(columnNames, 0) {
 			public boolean isCellEditable(int row, int column) {
 				return false;
@@ -46,22 +52,23 @@ public class SwingNetworkCapturePanel extends SwingDialogPanel implements Networ
 		// Top Control Bar
 		JPanel controlBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
 		
-		final JCheckBox chkEnable = new JCheckBox("Enable Capturing", NetworkCapture.isEnabled());
+		final JCheckBox chkEnable = new JCheckBox(I18n.get("netcap.enable"), NetworkCapture.isEnabled());
 		chkEnable.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				boolean enabled = chkEnable.isSelected();
 				NetworkCapture.setEnabled(enabled);
 				org.neutron.app.Config.setNetworkCaptureEnabled(enabled);
-				org.neutron.app.Common.setStatusBar("Network Capture: " + (enabled ? "Enabled" : "Disabled"));
+				org.neutron.app.Common.setStatusBar(I18n.format("netcap.status.state",
+						I18n.get(enabled ? "common.enabled" : "common.disabled")));
 			}
 		});
 		controlBar.add(chkEnable);
 
-		JButton btnClear = new JButton("Clear Logs");
+		JButton btnClear = new JButton(I18n.get("netcap.clear"));
 		btnClear.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				NetworkCapture.clear();
-				org.neutron.app.Common.setStatusBar("Network Capture: Logs cleared");
+				org.neutron.app.Common.setStatusBar(I18n.get("netcap.status.cleared"));
 			}
 		});
 		controlBar.add(btnClear);

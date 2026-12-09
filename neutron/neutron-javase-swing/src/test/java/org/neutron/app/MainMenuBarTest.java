@@ -16,6 +16,7 @@ import javax.swing.KeyStroke;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.neutron.app.i18n.I18n;
 import org.neutron.app.ui.swing.EmulatorTheme;
 import org.neutron.app.ui.swing.SwingDevicePlatformPanel;
 import org.neutron.app.ui.swing.SwingAboutDialog;
@@ -28,16 +29,30 @@ public class MainMenuBarTest {
 
     private Main main;
     private JMenuBar menuBar;
+    private String originalLanguage;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         org.junit.Assume.assumeFalse("Skipping UI test in headless environment without display", java.awt.GraphicsEnvironment.isHeadless());
         main = new Main();
         menuBar = main.getJMenuBar();
+        originalLanguage = Config.getLanguage();
+        if (!"en".equalsIgnoreCase(originalLanguage)) {
+            JMenu misc = findMenu(I18n.get("menu.misc"));
+            JMenu lang = findSubMenu(misc, I18n.get("menu.misc.language"));
+            JMenuItem english = findMenuItem(lang, "English");
+            if (english != null) {
+                clickMenuItem(english);
+            }
+        }
     }
 
     @After
     public void tearDown() {
+        if (originalLanguage != null) {
+            Config.setLanguage(originalLanguage);
+            I18n.init(originalLanguage);
+        }
         if (main != null) {
             main.dispose();
         }
@@ -540,6 +555,72 @@ public class MainMenuBarTest {
         SwingDocsDialog docsPanel = new SwingDocsDialog();
         assertNotNull(docsPanel);
         assertNotNull(docsPanel.btOk);
+    }
+
+    @Test
+    public void testMiscMenuLanguageLiveSwitch() throws Exception {
+        JMenu miscMenu = findMenu("Misc");
+        assertNotNull(miscMenu);
+
+        int languageIdx = -1;
+        int docsIdx = -1;
+        for (int i = 0; i < miscMenu.getItemCount(); i++) {
+            JMenuItem item = miscMenu.getItem(i);
+            if (item != null && "Language".equals(item.getText())) {
+                languageIdx = i;
+            } else if (item != null && "Docs".equals(item.getText())) {
+                docsIdx = i;
+            }
+        }
+        assertTrue("Language submenu must exist in Misc", languageIdx >= 0);
+        assertEquals("Language must appear immediately above Docs", docsIdx - 1, languageIdx);
+
+        JMenu languageMenu = findSubMenu(miscMenu, "Language");
+        assertNotNull(languageMenu);
+        assertNotNull(findMenuItem(languageMenu, "System Default"));
+        for (I18n.LanguageOption option : I18n.getSupportedLanguages()) {
+            assertNotNull("Language option missing: " + option.getDisplayName(),
+                    findMenuItem(languageMenu, option.getDisplayName()));
+        }
+
+        // Switch live to Spanish and verify menus update immediately without restart
+        JMenuItem spanishItem = findMenuItem(languageMenu, "Español");
+        assertNotNull(spanishItem);
+        clickMenuItem(spanishItem);
+
+        assertEquals("es", Config.getLanguage());
+        JMenu spanishRun = findMenu("Ejecutar");
+        assertNotNull("Run menu should switch live to Ejecutar", spanishRun);
+        JMenu spanishConfig = findMenu("Configuración");
+        assertNotNull("Config menu should switch live to Configuración", spanishConfig);
+        assertNotNull("Controls menu should switch live to Controles", findMenu("Controles"));
+        assertNotNull("Misc menu should switch live to Varios", findMenu("Varios"));
+        // "Run JAR File" and "Run from URL" must remain untranslated
+        assertNotNull("Run JAR File must remain untranslated", findMenuItem(spanishRun, "Run JAR File"));
+        assertNotNull("Run from URL must remain untranslated", findMenuItem(spanishRun, "Run from URL"));
+        // Localized Graphics Filter label still maps to canonical Config filter key
+        JMenu spanishFilterMenu = findSubMenu(spanishConfig, "Filtro gráfico");
+        assertNotNull("Graphics Filter menu should switch live to Filtro gráfico", spanishFilterMenu);
+        JMenuItem crtSpanish = findMenuItem(spanishFilterMenu, "Líneas CRT");
+        assertNotNull(crtSpanish);
+        String origFilter = Config.getGraphicsFilter();
+        try {
+            Config.setGraphicsFilter("CRT Scanlines");
+            main.updateFilterSelection();
+            assertTrue("updateFilterSelection must match localized filter via canonical actionCommand", crtSpanish.isSelected());
+        } finally {
+            Config.setGraphicsFilter(origFilter);
+            main.updateFilterSelection();
+        }
+
+        // Switch live back to English
+        JMenu spanishMisc = findMenu("Varios");
+        JMenu spanishLang = findSubMenu(spanishMisc, "Idioma");
+        assertNotNull(spanishLang);
+        clickMenuItem(findMenuItem(spanishLang, "English"));
+
+        assertEquals("en", Config.getLanguage());
+        assertNotNull("Run menu should switch live back to Run", findMenu("Run"));
     }
 
     @Test

@@ -23,6 +23,8 @@ import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.swing.UIManager;
 
+import org.neutron.app.i18n.I18n;
+
 /**
  * SwingSleepUI provides a smooth, professional pause experience.
  * It renders a light, crisp blurred game backdrop with smooth alpha fade-in & fade-out transitions.
@@ -401,7 +403,7 @@ public class SwingSleepUI {
 
         g2.setFont(cachedWakeFont);
         FontMetrics fmWake = g2.getFontMetrics();
-        String wakeText = "Tap anywhere to wake";
+        String wakeText = I18n.get("sleep.wake");
         int wakeX = centerX - fmWake.stringWidth(wakeText) / 2;
 
         g2.setColor(new Color(235, 238, 245, alphaVal));

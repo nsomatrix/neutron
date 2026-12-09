@@ -46,6 +46,7 @@ import javax.swing.event.ListSelectionListener;
 import nanoxml.XMLElement;
 import org.neutron.app.Common;
 import org.neutron.app.Config;
+import org.neutron.app.i18n.I18n;
 import org.neutron.app.util.IOUtils;
 
 public class SwingLibraryExplorerDialog extends JDialog {
@@ -82,7 +83,7 @@ public class SwingLibraryExplorerDialog extends JDialog {
 	private static File cacheFile = new File(Config.getConfigPath(), "library_cache.xml");
 
 	public SwingLibraryExplorerDialog(Frame parent) {
-		super(parent, "Library Explorer", true);
+		super(parent, I18n.get("library.title"), true);
 		this.parentFrame = parent;
 
 		setSize(850, 550);
@@ -103,7 +104,7 @@ public class SwingLibraryExplorerDialog extends JDialog {
 
 		// Left panel (Directories)
 		JPanel leftPanel = new JPanel(new BorderLayout());
-		leftPanel.setBorder(BorderFactory.createTitledBorder("Connected Folders"));
+		leftPanel.setBorder(BorderFactory.createTitledBorder(I18n.get("library.folders")));
 
 		directoryListModel = new DefaultListModel();
 		directoryList = new JList(directoryListModel);
@@ -125,13 +126,13 @@ public class SwingLibraryExplorerDialog extends JDialog {
 
 		JPanel leftButtons = new JPanel(new java.awt.GridLayout(1, 2, 5, 5));
 		leftButtons.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-		JButton addDirButton = new JButton("Add");
+		JButton addDirButton = new JButton(I18n.get("library.add"));
 		addDirButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				chooseAndAddDirectory();
 			}
 		});
-		JButton removeDirButton = new JButton("Remove");
+		JButton removeDirButton = new JButton(I18n.get("library.remove"));
 		removeDirButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				removeSelectedDirectory();
@@ -155,7 +156,7 @@ public class SwingLibraryExplorerDialog extends JDialog {
 		c.gridy = 0;
 		c.fill = GridBagConstraints.NONE;
 		c.weightx = 0.0;
-		topBar.add(new JLabel("Search:"), c);
+		topBar.add(new JLabel(I18n.get("library.search")), c);
 
 		c.gridx = 1;
 		c.fill = GridBagConstraints.HORIZONTAL;
@@ -171,7 +172,7 @@ public class SwingLibraryExplorerDialog extends JDialog {
 		c.gridx = 2;
 		c.fill = GridBagConstraints.NONE;
 		c.weightx = 0.0;
-		refreshButton = new JButton("Refresh");
+		refreshButton = new JButton(I18n.get("library.refresh"));
 		refreshButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				String selected = (String) directoryList.getSelectedValue();
@@ -209,7 +210,7 @@ public class SwingLibraryExplorerDialog extends JDialog {
 		bottomPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
 		
 		JPanel statusPanel = new JPanel(new BorderLayout(10, 0));
-		statusLabel = new JLabel("Please connect a directory to start.");
+		statusLabel = new JLabel(I18n.get("library.prompt_connect"));
 		progressBar = new JProgressBar();
 		progressBar.setVisible(false);
 		progressBar.setPreferredSize(new Dimension(150, 16));
@@ -218,14 +219,14 @@ public class SwingLibraryExplorerDialog extends JDialog {
 		bottomPanel.add(statusPanel, BorderLayout.CENTER);
 
 		JPanel actionPanel = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
-		runButton = new JButton("Run Game");
+		runButton = new JButton(I18n.get("library.run_game"));
 		runButton.setEnabled(false);
 		runButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				launchSelectedGame();
 			}
 		});
-		JButton closeButton = new JButton("Close");
+		JButton closeButton = new JButton(I18n.get("common.close"));
 		closeButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				setVisible(false);
@@ -254,7 +255,7 @@ public class SwingLibraryExplorerDialog extends JDialog {
 	private void chooseAndAddDirectory() {
 		JFileChooser chooser = new JFileChooser();
 		chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-		chooser.setDialogTitle("Select Directory of JAR Files");
+		chooser.setDialogTitle(I18n.get("dialog.connect_dir.title"));
 		String lastDir = Config.getRecentDirectory("recentLibraryDirectory");
 		if (lastDir != null && !lastDir.isEmpty()) {
 			chooser.setCurrentDirectory(new File(lastDir));
@@ -286,7 +287,7 @@ public class SwingLibraryExplorerDialog extends JDialog {
 	private void clearGamesList() {
 		allGames.clear();
 		gamesListModel.clear();
-		statusLabel.setText("No directory selected.");
+		statusLabel.setText(I18n.get("library.no_dir"));
 	}
 
 	private void filterGames() {
@@ -305,11 +306,11 @@ public class SwingLibraryExplorerDialog extends JDialog {
 		if (dirPath == null) return;
 		final File dir = new File(dirPath);
 		if (!dir.exists() || !dir.isDirectory()) {
-			statusLabel.setText("Directory does not exist.");
+			statusLabel.setText(I18n.get("library.dir_missing"));
 			return;
 		}
 
-		statusLabel.setText("Scanning games...");
+		statusLabel.setText(I18n.get("library.scanning"));
 		progressBar.setVisible(true);
 		progressBar.setIndeterminate(true);
 		gamesList.setEnabled(false);
@@ -336,9 +337,9 @@ public class SwingLibraryExplorerDialog extends JDialog {
 				try {
 					allGames = get();
 					filterGames();
-					statusLabel.setText("Found " + allGames.size() + " games.");
+					statusLabel.setText(I18n.format("library.found_games", allGames.size()));
 				} catch (Exception e) {
-					statusLabel.setText("Error scanning directory.");
+					statusLabel.setText(I18n.get("library.scan_error"));
 					org.neutron.log.Logger.error("Failed scanning directory", e);
 				} finally {
 					progressBar.setVisible(false);
@@ -596,8 +597,8 @@ public class SwingLibraryExplorerDialog extends JDialog {
 			if (value instanceof GameInfo) {
 				GameInfo info = (GameInfo) value;
 				titleLabel.setText(info.name);
-				subtitleLabel.setText((info.vendor != null ? info.vendor : "Unknown") 
-					+ " • v" + (info.version != null ? info.version : "1.0") 
+				subtitleLabel.setText((info.vendor != null && !"Unknown".equals(info.vendor) ? info.vendor : I18n.get("library.unknown_vendor"))
+					+ " • v" + (info.version != null ? info.version : "1.0")
 					+ " • " + (info.profile != null ? info.profile : "MIDP-2.0"));
 				if (info.icon != null) {
 					iconLabel.setIcon(info.icon);

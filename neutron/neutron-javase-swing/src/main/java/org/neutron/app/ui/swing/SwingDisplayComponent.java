@@ -38,6 +38,8 @@ import java.util.Enumeration;
 import java.util.Iterator;
 
 import javax.microedition.lcdui.Command;
+
+import org.neutron.app.i18n.I18n;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.lcdui.Screen;
 import javax.microedition.lcdui.game.GameCanvas;
@@ -841,7 +843,8 @@ public class SwingDisplayComponent extends JComponent implements DisplayComponen
 	void switchShowMouseCoordinates() {
 		showMouseCoordinates = !showMouseCoordinates;
 		org.neutron.app.Config.setShowMouseCoordinates(showMouseCoordinates);
-		Common.setStatusBar("Mouse Coordinates: " + (showMouseCoordinates ? "Enabled" : "Disabled"));
+		Common.setStatusBar(I18n.format("status.mouse_coords",
+				I18n.get(showMouseCoordinates ? "common.enabled" : "common.disabled")));
 		repaint();
 	}
 

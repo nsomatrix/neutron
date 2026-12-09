@@ -36,6 +36,8 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import javax.swing.text.PlainDocument;
 
+import org.neutron.app.i18n.I18n;
+
 public class ResizeDeviceDisplayDialog extends SwingDialogPanel {
 
     private static final long serialVersionUID = 1L;
@@ -88,11 +90,11 @@ public class ResizeDeviceDisplayDialog extends SwingDialogPanel {
     private IntegerField heightField = new IntegerField(5, 1, 9999);
 
     public ResizeDeviceDisplayDialog() {
-        add(new JLabel("Width:"));
+        add(new JLabel(I18n.get("resize.width")));
         add(this.widthField);
-        add(new JLabel("Height:"));
+        add(new JLabel(I18n.get("resize.height")));
         add(this.heightField);
-        JButton swapButton = new JButton("Swap");
+        JButton swapButton = new JButton(I18n.get("resize.swap"));
         swapButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 String tmp = widthField.getText();
