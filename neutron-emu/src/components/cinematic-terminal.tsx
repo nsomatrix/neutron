@@ -362,7 +362,7 @@ export function CinematicTerminal() {
 
     const logs = [
       "Starting JVM Runtime Environment",
-      "Loading Neutron Emulator Core v1.5.0",
+      "Loading Neutron Emulator Core v1.6.0",
       "Configuring execution subsystems",
       "  - Display: Canvas 320x240 @ 60 FPS",
       "  - Input: System keyboard + Virtual Keypad",
@@ -878,7 +878,7 @@ export function CinematicTerminal() {
                               : "bg-[#1a1b23] border-[#2a2c3a] text-neutral-400"
                         }`}
                       >
-                        <span>Neutron v1.5.0</span>
+                        <span>Neutron v1.6.0</span>
                         <span>MIDP 2.0</span>
                       </div>
 
@@ -1041,7 +1041,7 @@ export function CinematicTerminal() {
                           </button>
                         </div>
                         <div className="space-y-1 text-[11px] text-neutral-400">
-                          <p className={`${activeTheme.textColor} font-bold text-xs`}>Neutron Emulator v1.5.0</p>
+                          <p className={`${activeTheme.textColor} font-bold text-xs`}>Neutron Emulator v1.6.0</p>
                           <p>
                             Vendor: <span className="font-semibold text-neutral-300">NSOMatrix</span>
                           </p>

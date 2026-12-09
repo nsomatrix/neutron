@@ -18,9 +18,22 @@ interface Release {
 
 const releases: Release[] = [
   {
+    version: "1.6.0",
+    date: "2026-12-10",
+    tag: "latest",
+    changes: [
+      { type: "changed", description: "Updated standalone application release targets (neutron-1.6.0.jar & neutron-core-1.6.0.jar) powered by build-logic convention plugins, ProGuard shrinking, PNG asset optimization, and automated ReleaseVerifier gating" },
+      { type: "added", description: "Multi-Language Localization Pack: Runtime UTF-8 localization across Swing menus, dialogs, status bar, and CLI with live switching between System Default, English, Español, Bahasa Indonesia, Bahasa Melayu, Português (Brasil), and Tiếng Việt" },
+      { type: "added", description: "Interactive 3D Launcher: Pure-Java 3D icosahedron wireframe renderer (WireframeCoreRenderer) on the idle launcher canvas with mouse drag rotation" },
+      { type: "changed", description: "Streamlined Theme System: Unified FlatLaf appearance presets into Light, Dark, and System with pre-startup theme detection and automatic migration for legacy theme names" },
+      { type: "updated", description: "Display & Fullscreen Ergonomics: Simplified scaling filter presets (Nearest Neighbor, Bilinear, CRT Scanlines, LCD Grid, xBRZ 2x, xBRZ 4x), updated Neutron brand emblems, resizable softkey icon positioning, and refreshed sleep overlay styling" },
+      { type: "changed", description: "Codebase & Docs Refresh: Removed unused legacy native C++ M3G sources and upgraded the documentation portal search, configuration guide, and terminal preview" }
+    ],
+  },
+  {
     version: "1.5.0",
     date: "2026-11-19",
-    tag: "latest",
+    tag: "stable",
     changes: [
       { type: "changed", description: "Released updated standalone application binaries (neutron-1.5.0.jar & neutron-core-1.5.0.jar) with verified SHA-256 checksums" },
       { type: "added", description: "Virtual Keypad: Integrated on-screen virtual phone keypad with quick toggle shortcut (Ctrl+B)" },

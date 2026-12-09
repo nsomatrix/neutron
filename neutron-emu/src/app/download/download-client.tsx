@@ -26,11 +26,11 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import logoImg from "@/assets/ntn.png";
 
-const EXPRESS_JAR_SHA256 = "e9a39f550a18a09dd6d83a94570e2808ff88999e2bff73924343eca7723d598d";
-const EXPRESS_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-1.5.0.jar";
+const EXPRESS_JAR_SHA256 = "Pending v1.6.0 release build";
+const EXPRESS_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-1.6.0.jar";
 
-const CORE_JAR_SHA256 = "0f9aee290cd3df1c3a0b451f53fc9b55899997e2c70f06235f4555e1b6e91d6c";
-const CORE_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-core-1.5.0.jar";
+const CORE_JAR_SHA256 = "Pending v1.6.0 release build";
+const CORE_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-core-1.6.0.jar";
 
 interface DownloadButtonProps {
   href: string;
@@ -128,12 +128,12 @@ const platforms = [
     commands: [
       {
         label: "Launch GUI directly",
-        code: "java -jar neutron-1.5.0.jar"
+        code: "java -jar neutron-1.6.0.jar"
       }
     ],
     instructions: [
       "Ensure you have Java 8 or later installed on your system.",
-      "Double-click neutron-1.5.0.jar to start the graphical emulator immediately.",
+      "Double-click neutron-1.6.0.jar to start the graphical emulator immediately.",
       "Alternatively, open Command Prompt or PowerShell, navigate to the folder, and run the command below to launch it via terminal."
     ]
   },
@@ -144,17 +144,17 @@ const platforms = [
     commands: [
       {
         label: "Launch emulator",
-        code: "java -jar neutron-1.5.0.jar"
+        code: "java -jar neutron-1.6.0.jar"
       },
       {
         label: "Run a MIDlet from terminal",
-        code: "java -jar neutron-1.5.0.jar path/to/game.jar"
+        code: "java -jar neutron-1.6.0.jar path/to/game.jar"
       }
     ],
     instructions: [
       "Ensure Java 8 or later is installed (Temurin OpenJDK is recommended).",
       "Open Terminal, navigate to the download folder, and launch using the command below.",
-      "If macOS Gatekeeper blocks execution, right-click neutron-1.5.0.jar, select Open, and approve the security prompt, or go to System Settings > Privacy & Security."
+      "If macOS Gatekeeper blocks execution, right-click neutron-1.6.0.jar, select Open, and approve the security prompt, or go to System Settings > Privacy & Security."
     ]
   },
   {
@@ -164,11 +164,11 @@ const platforms = [
     commands: [
       {
         label: "Make executable (optional)",
-        code: "chmod +x neutron-1.5.0.jar"
+        code: "chmod +x neutron-1.6.0.jar"
       },
       {
         label: "Launch via terminal",
-        code: "java -jar neutron-1.5.0.jar"
+        code: "java -jar neutron-1.6.0.jar"
       }
     ],
     instructions: [
@@ -190,7 +190,7 @@ const faqs = [
   },
   {
     question: "Double-clicking the JAR file doesn't open the app. What should I do?",
-    answer: "On Windows, this is often caused by incorrect file associations (e.g., zip extractors taking over .jar files). You can run a tool like 'Jarfix' to repair the file association, or launch it directly from the command line: open your terminal/command prompt and run 'java -jar neutron-1.5.0.jar'."
+    answer: "On Windows, this is often caused by incorrect file associations (e.g., zip extractors taking over .jar files). You can run a tool like 'Jarfix' to repair the file association, or launch it directly from the command line: open your terminal/command prompt and run 'java -jar neutron-1.6.0.jar'."
   },
   {
     question: "Are MIDlet sound and internet connectivity supported?",
@@ -309,7 +309,7 @@ export default function DownloadPageClient() {
           <div className="flex justify-center gap-2">
             <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
-              v1.5.0 Stable
+              v1.6.0 Stable
             </Badge>
             <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary px-3 py-1 text-xs font-semibold rounded-full">
               Universal Cross-Platform
@@ -338,7 +338,7 @@ export default function DownloadPageClient() {
                 <div className="grid grid-cols-3 gap-4 border-y border-border py-4 text-center lg:text-left">
                   <div>
                     <div className="text-xs text-muted-foreground">File Size</div>
-                    <div className="text-sm font-semibold mt-1">758 KB</div>
+                    <div className="text-sm font-semibold mt-1">Pending build</div>
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">Requirement</div>
@@ -367,7 +367,7 @@ export default function DownloadPageClient() {
               <div className="flex flex-col items-center justify-center gap-4 w-full lg:w-auto shrink-0">
                 <InteractiveDownloadButton
                   href={EXPRESS_DOWNLOAD_URL}
-                  downloadName="neutron-1.5.0.jar"
+                  downloadName="neutron-1.6.0.jar"
                   className="shadow-primary/20 bg-primary hover:bg-primary/95 text-primary-foreground"
                 />
 
@@ -438,7 +438,7 @@ export default function DownloadPageClient() {
                 <div className="grid grid-cols-3 gap-4 border-y border-border py-4 text-center lg:text-left">
                   <div>
                     <div className="text-xs text-muted-foreground">File Size</div>
-                    <div className="text-sm font-semibold mt-1">506 KB</div>
+                    <div className="text-sm font-semibold mt-1">Pending build</div>
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">Requirement</div>
@@ -467,7 +467,7 @@ export default function DownloadPageClient() {
               <div className="flex flex-col items-center justify-center gap-4 w-full lg:w-auto shrink-0">
                 <InteractiveDownloadButton
                   href={CORE_DOWNLOAD_URL}
-                  downloadName="neutron-core-1.5.0.jar"
+                  downloadName="neutron-core-1.6.0.jar"
                   className="border border-cyan-accent/50 bg-cyan-accent/5 hover:bg-cyan-accent/15 text-cyan-accent hover:border-cyan-accent hover:shadow-lg hover:shadow-cyan-accent/20 transition-all duration-300"
                 />
 

@@ -16,21 +16,19 @@ Download the latest universal release JAR from the [Download Page](/download) or
 
 ```bash
 # Download Express Edition
-curl -LO https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-1.5.0.jar
+curl -LO https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-1.6.0.jar
 
-# Verify SHA-256 checksum (optional)
-# e9a39f550a18a09dd6d83a94570e2808ff88999e2bff73924343eca7723d598d
-sha256sum neutron-1.5.0.jar
+# Verify SHA-256 checksum (published with the v1.6.0 GitHub release)
+sha256sum neutron-1.6.0.jar
 ```
 
-Or download **Cloud Edition** (~506 KB), streamlined for VPS environments and memory-constrained systems:
+Or download **Cloud Edition**, streamlined for VPS environments and memory-constrained systems:
 
 ```bash
-curl -LO https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-core-1.5.0.jar
+curl -LO https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-core-1.6.0.jar
 
-# Verify SHA-256 checksum (optional)
-# 0f9aee290cd3df1c3a0b451f53fc9b55899997e2c70f06235f4555e1b6e91d6c
-sha256sum neutron-core-1.5.0.jar
+# Verify SHA-256 checksum (published with the v1.6.0 GitHub release)
+sha256sum neutron-core-1.6.0.jar
 ```
 
 ---
@@ -42,7 +40,7 @@ sha256sum neutron-core-1.5.0.jar
 Run the JAR file directly with your Java runtime:
 
 ```bash
-java -jar neutron-1.5.0.jar
+java -jar neutron-1.6.0.jar
 ```
 
 The graphical desktop interface will appear with the atomic Neutron icon and modern FlatLaf theme.
@@ -52,7 +50,7 @@ The graphical desktop interface will appear with the atomic Neutron icon and mod
 You can pass a `.jar` or `.jad` file directly to launch immediately:
 
 ```bash
-java -jar neutron-1.5.0.jar path/to/game.jar
+java -jar neutron-1.6.0.jar path/to/game.jar
 ```
 
 ---
@@ -103,7 +101,7 @@ Neutron supports dynamic display scaling and filters without restarting:
 
 ```bash
 # Run with a custom resizable resolution (e.g. 240x320)
-java -jar neutron-1.5.0.jar --resizableDevice 240 320 game.jar
+java -jar neutron-1.6.0.jar --resizableDevice 240 320 game.jar
 ```
 
 Inside the running emulator:

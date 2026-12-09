@@ -14,11 +14,11 @@ Build Modes (configured via -PbuildType=dev|release, default: dev in gradle.prop
 
 # Build only neutron-javase-swing (dev JAR)
 ./gradlew :neutron:neutron-javase-swing:assemble
-# Output: neutron/neutron-javase-swing/build/libs/dev/neutron-javase-swing-1.5.0.jar
+# Output: neutron/neutron-javase-swing/build/libs/dev/neutron-javase-swing-1.6.0.jar
 
 # Build only neutron-core (dev JAR)
 ./gradlew :neutron:neutron-core:assemble
-# Output: neutron/neutron-core/build/libs/dev/neutron-core-1.5.0.jar
+# Output: neutron/neutron-core/build/libs/dev/neutron-core-1.6.0.jar
 
 # Run unit tests across all modules (dev mode)
 ./gradlew test
@@ -47,13 +47,13 @@ Build Modes (configured via -PbuildType=dev|release, default: dev in gradle.prop
 # Build only neutron-javase-swing standalone release JAR
 ./gradlew :neutron:neutron-javase-swing:releaseJar -PbuildType=release
 # Output:
-#   JAR     : neutron/neutron-javase-swing/build/libs/release/neutron-javase-swing-1.5.0.jar
+#   JAR     : neutron/neutron-javase-swing/build/libs/release/neutron-javase-swing-1.6.0.jar
 #   Mappings: neutron/neutron-javase-swing/build/outputs/mapping/
 
 # Build only neutron-core standalone release JAR
 ./gradlew :neutron:neutron-core:releaseJar -PbuildType=release
 # Output:
-#   JAR     : neutron/neutron-core/build/libs/release/neutron-core-1.5.0.jar
+#   JAR     : neutron/neutron-core/build/libs/release/neutron-core-1.6.0.jar
 #   Mappings: neutron/neutron-core/build/outputs/mapping/
 
 # Build and launch both standalone release JARs simultaneously

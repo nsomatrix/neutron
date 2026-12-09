@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://neutron-emu.vercel.app"><img src="https://img.shields.io/badge/docs-neutron--emu.vercel.app-00DC82?style=flat-square&logo=vercel" alt="Documentation Site" /></a>
-  <a href="https://github.com/nsomatrix/neutron/releases"><img src="https://img.shields.io/badge/release-v1.5.0-3b5cf6?style=flat-square&logo=github" alt="Latest Release" /></a>
+  <a href="https://github.com/nsomatrix/neutron/releases"><img src="https://img.shields.io/badge/release-v1.6.0-3b5cf6?style=flat-square&logo=github" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/java-8%2B%20(17%2B%20rec)-f59e0b?style=flat-square&logo=openjdk" alt="Java Requirement" />
   <img src="https://img.shields.io/badge/profiles-MIDP%202.0%20%7C%20CLDC%201.1-8b5cf6?style=flat-square" alt="Profiles" />
   <img src="https://img.shields.io/badge/3D%20Graphics-Micro3D%20v3%20%7C%20JSR--184-06b6d4?style=flat-square" alt="3D Support" />
@@ -48,10 +48,10 @@ Instead of interpreting mobile instructions step-by-step, Neutron adapts MIDlet 
 - **Flexible Launch Options:** Drag-and-drop `.jar` or `.jad` files, load from a URL, launch from the command line, or organize local collections with the built-in Library Explorer.
 
 ### Display, Scaling & Themes
-- **Image Scaling:** Nearest Neighbor, Scale2x, Bilinear, Bicubic, and xBRZ (`2x` to `6x`) filters.
+- **Image Scaling:** Nearest Neighbor, Bilinear, and xBRZ (`2x` and `4x`) filters.
 - **Retro Filters & Color Controls:** Optional CRT scanlines and LCD grid overlays, plus live sliders for brightness, contrast, gamma, saturation, sharpness, ghosting, and color inversion.
 - **Window Modes:** Borderless fullscreen (**Controls → Fullscreen**) and preset or custom screen resolutions (`--resizableDevice`).
-- **Desktop Themes (Express):** Light, Dark, IntelliJ, Dracula, macOS Light, macOS Dark, and System UI themes.
+- **Desktop Themes & Localization (Express):** Light, Dark, and System themes with live language switching (System Default, English, Español, Bahasa Indonesia, Bahasa Melayu, Português (Brasil), and Tiếng Việt).
 
 ### 3D, Audio & Mobile Extensions
 - **3D Mobile Graphics:** Pure-Java software rasterizers for JSR-184 (M3G) and MascotCapsule Micro3D v3.
@@ -72,8 +72,8 @@ Neutron is published as two self-contained executable JARs with identical J2ME A
 
 | Edition | File | Size | SHA-256 Checksum | Notes |
 |---------|------|------|------------------|-------|
-| **Express Edition** | `neutron-1.5.0.jar` | ~758 KB | `e9a39f550a18a09dd6d83a94570e2808ff88999e2bff73924343eca7723d598d` | Full desktop edition with FlatLaf themes, Library Explorer, and graphical menus. |
-| **Cloud Edition** | `neutron-core-1.5.0.jar` | ~506 KB | `0f9aee290cd3df1c3a0b451f53fc9b55899997e2c70f06235f4555e1b6e91d6c` | Streamlined edition built for VPS environments and memory-constrained systems, delivering rapid startup and responsive performance. |
+| **Express Edition** | `neutron-1.6.0.jar` | TBD | `Pending v1.6.0 release build` | Full desktop edition with FlatLaf themes, multi-language support, Library Explorer, and graphical menus. |
+| **Cloud Edition** | `neutron-core-1.6.0.jar` | TBD | `Pending v1.6.0 release build` | Streamlined edition built for VPS environments and memory-constrained systems, delivering rapid startup and responsive performance. |
 
 ---
 
@@ -89,26 +89,26 @@ Download from the [Download Page](https://neutron-emu.vercel.app/download) or [G
 
 ```bash
 # Express Edition (Full Desktop GUI)
-curl -LO https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-1.5.0.jar
+curl -LO https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-1.6.0.jar
 
 # Cloud Edition (VPS & Memory-Constrained)
-curl -LO https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-core-1.5.0.jar
+curl -LO https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-core-1.6.0.jar
 ```
 
 ### Run
 
 ```bash
 # Open the desktop UI
-java -jar neutron-1.5.0.jar
+java -jar neutron-1.6.0.jar
 
 # Launch a game directly
-java -jar neutron-1.5.0.jar path/to/game.jar
+java -jar neutron-1.6.0.jar path/to/game.jar
 
 # Launch with a custom screen size (width x height)
-java -jar neutron-1.5.0.jar --resizableDevice 240 320 path/to/game.jar
+java -jar neutron-1.6.0.jar --resizableDevice 240 320 path/to/game.jar
 
 # Run Cloud Edition
-java -jar neutron-core-1.5.0.jar path/to/game.jar
+java -jar neutron-core-1.6.0.jar path/to/game.jar
 ```
 
 ---
@@ -165,11 +165,11 @@ cd neutron
 
 ### Build Outputs
 - **Dev JARs (default `buildType=dev`):**
-  - `neutron/neutron-javase-swing/build/libs/dev/neutron-javase-swing-1.5.0.jar`
-  - `neutron/neutron-core/build/libs/dev/neutron-core-1.5.0.jar`
+  - `neutron/neutron-javase-swing/build/libs/dev/neutron-javase-swing-1.6.0.jar`
+  - `neutron/neutron-core/build/libs/dev/neutron-core-1.6.0.jar`
 - **Release JARs (`-PbuildType=release`):**
-  - `neutron/neutron-javase-swing/build/libs/release/neutron-javase-swing-1.5.0.jar`
-  - `neutron/neutron-core/build/libs/release/neutron-core-1.5.0.jar`
+  - `neutron/neutron-javase-swing/build/libs/release/neutron-javase-swing-1.6.0.jar`
+  - `neutron/neutron-core/build/libs/release/neutron-core-1.6.0.jar`
 - **ProGuard Diagnostics (Release):**
   - Mapping, seed, and usage reports under `build/outputs/mapping/` in each application module.
 

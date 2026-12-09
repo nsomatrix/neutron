@@ -46,9 +46,9 @@ export const siteConfig = {
 
   announcement: {
     enabled: false,
-    message: "Neutron v1.5.0 is live with JSR-184 M3G, Micro3D, and xBRZ HD filters!",
+    message: "Neutron v1.6.0 is live with multi-language UI, unified themes, and the 3D wireframe launcher!",
     link: "/changelog",
-    linkText: "View v1.5.0 Release →",
+    linkText: "View v1.6.0 Release →",
   },
 
   features: [
@@ -79,7 +79,7 @@ export const siteConfig = {
     {
       title: "Streamlined Cloud Edition",
       description:
-        "Weighing in at ~506 KB, Cloud Edition is made for VPS environments and memory-constrained devices with rapid startup and responsive performance.",
+        "Engineered with a compact footprint, Cloud Edition is built for VPS environments and memory-constrained devices with rapid startup and responsive performance.",
       icon: "Feather",
     },
     {
