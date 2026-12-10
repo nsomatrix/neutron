@@ -156,7 +156,7 @@ cd neutron
 # Build packed standalone release JARs (ProGuard + XZ)
 ./gradlew release -PbuildType=release
 
-# Build and run the full release verification gate (archive, CLI, reflection, FlatLaf, headless & GUI smoke MIDlet)
+# Build and run the full release verification gate (package, CLI, reflection, FlatLaf, headless & GUI smoke MIDlet)
 ./gradlew verifyRelease -PbuildType=release
 
 # Clean all subproject and root build outputs

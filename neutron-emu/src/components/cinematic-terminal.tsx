@@ -20,7 +20,7 @@ import {
   Info,
   Gamepad2,
   Folder,
-  FileArchive,
+  Package,
   Check,
 } from "lucide-react";
 
@@ -928,7 +928,7 @@ export function CinematicTerminal() {
                           >
                             Run &gt; Run JAR File
                           </span>{" "}
-                          to load and execute a J2ME midlet archive.
+                          to load and execute a J2ME midlet package.
                         </p>
                       </div>
 
@@ -1136,7 +1136,7 @@ export function CinematicTerminal() {
                         <div className="flex items-center justify-between border-b pb-1.5 border-neutral-700/40">
                           <span className="font-bold flex items-center gap-1.5">
                             <Folder className="h-3.5 w-3.5 text-primary" />
-                            Open MIDlet Archive
+                            Open MIDlet Package
                           </span>
                           <button
                             type="button"
@@ -1171,7 +1171,7 @@ export function CinematicTerminal() {
                                 }`}
                               >
                                 <span className="flex items-center gap-1.5 truncate">
-                                  <FileArchive
+                                  <Package
                                     className={`h-3 w-3 shrink-0 ${
                                       isSelected
                                         ? uiTheme === "light"

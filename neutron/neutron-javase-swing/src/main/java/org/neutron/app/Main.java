@@ -2169,34 +2169,20 @@ public class Main extends JFrame {
 	}
 	
 	protected void setDeviceSize(DeviceDisplayImpl deviceDisplay, int width, int height) {
-		// move the soft buttons and scrollbar indicator icons
-		int menuh = 0;
-		Enumeration en = DeviceFactory.getDevice().getSoftButtons().elements();
-		while (en.hasMoreElements()) {
-			SoftButton button = (SoftButton) en.nextElement();
-			menuh = Math.max(menuh, button.getPaintable().height);
-		}
-		en = DeviceFactory.getDevice().getSoftButtons().elements();
-		while (en.hasMoreElements()) {
-			SoftButton button = (SoftButton) en.nextElement();
-			Rectangle paintable = button.getPaintable();
-			String name = button.getName();
-			if ("SOFT2".equals(name)) {
-				paintable.x = width - paintable.width - 1;
-				paintable.y = height - paintable.height;
-			} else if ("SOFT1".equals(name)) {
-				paintable.x = 1;
-				paintable.y = height - paintable.height;
-			} else if ("up".equals(name)) {
-				paintable.x = Math.max(0, (width / 2) - paintable.width);
-				paintable.y = height - menuh + Math.max(0, (menuh - paintable.height) / 2);
-			} else if ("down".equals(name)) {
-				paintable.x = width / 2;
-				paintable.y = height - menuh + Math.max(0, (menuh - paintable.height) / 2);
-			} else {
-				paintable.y = height - paintable.height;
-			}
-		}
+	    // move the soft buttons
+	    int menuh = 0;
+	    Enumeration en = DeviceFactory.getDevice().getSoftButtons().elements();
+        while (en.hasMoreElements()) {
+            SoftButton button = (SoftButton) en.nextElement();
+            Rectangle paintable = button.getPaintable();
+            paintable.y = height - paintable.height;
+            if ("SOFT2".equals(button.getName())) {
+                paintable.x = width - paintable.width - 1;
+            } else if ("SOFT1".equals(button.getName())) {
+                paintable.x = 1;
+            }
+            menuh = paintable.height;
+        }
         // resize the display area
         deviceDisplay.setDisplayPaintable(new Rectangle(0, 0, width, height - menuh));
         deviceDisplay.setDisplayRectangle(new Rectangle(0, 0, width, height));

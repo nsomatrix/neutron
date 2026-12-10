@@ -111,17 +111,17 @@ public class SwingLoadingUI {
         long playtimeSec = PlaytimeTracker.getPlaytimeSeconds(currentGameKey);
         gamePlaytimeStr = PlaytimeTracker.formatPlaytime(playtimeSec);
 
-        // Asynchronously extract precise metadata & icon from archive
+        // Asynchronously extract precise metadata & icon from JAR package
         if (urlString != null) {
             new Thread("Neutron-LoaderMetadataScanner") {
                 public void run() {
-                    scanArchiveMetadata(urlString);
+                    scanJarMetadata(urlString);
                 }
             }.start();
         }
     }
 
-    private static void scanArchiveMetadata(String urlString) {
+    private static void scanJarMetadata(String urlString) {
         try {
             File file = null;
             if (urlString.startsWith("file:")) {
