@@ -26,10 +26,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import logoImg from "@/assets/ntn.png";
 
-const EXPRESS_JAR_SHA256 = "420790937a337e77913fc873531a078967ca80de2cf43a37f6ece740010b18d0";
+const EXPRESS_JAR_SHA256 = "daa4ef2852c2555ff610ad1b565fc1a17e86b0ff2eb558c971f3961b5723261b";
 const EXPRESS_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-1.6.0.jar";
 
-const CORE_JAR_SHA256 = "d519298fef039f4af77bf63b1da99fb1bbe06369862e86d80b7ac4a4e2d88e83";
+const CORE_JAR_SHA256 = "bae8b9b33fa0440aee51a2f706280087f2e4e2b60dbf866640d0083bf64d6189";
 const CORE_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.6.0/neutron-core-1.6.0.jar";
 
 interface DownloadButtonProps {
@@ -401,8 +401,8 @@ export default function DownloadPageClient() {
                 variant="outline"
                 size="icon"
                 className={`h-8 w-8 border transition-all duration-200 shrink-0 ${copiedText === "express-checksum"
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground"
                   }`}
                 onClick={() => handleCopy(EXPRESS_JAR_SHA256, "express-checksum")}
                 title="Copy SHA-256 Checksum"
@@ -501,8 +501,8 @@ export default function DownloadPageClient() {
                 variant="outline"
                 size="icon"
                 className={`h-8 w-8 border transition-all duration-200 shrink-0 ${copiedText === "core-checksum"
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground"
                   }`}
                 onClick={() => handleCopy(CORE_JAR_SHA256, "core-checksum")}
                 title="Copy SHA-256 Checksum"
@@ -537,8 +537,8 @@ export default function DownloadPageClient() {
                     key={plat.id}
                     onClick={() => setActiveTab(plat.id)}
                     className={`relative flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium transition-all duration-300 rounded-lg outline-none ${isActive
-                        ? "text-foreground shadow-sm bg-card border border-border/80"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/10"
+                      ? "text-foreground shadow-sm bg-card border border-border/80"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/10"
                       }`}
                   >
                     <Icon className={`h-4 w-4 ${isActive ? "text-primary" : ""}`} />
@@ -589,8 +589,8 @@ export default function DownloadPageClient() {
                           <button
                             type="button"
                             className={`absolute right-2.5 top-2.5 h-7 w-7 rounded-md border flex items-center justify-center transition-all duration-200 shadow-2xs ${copiedText === cmdId
-                                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
+                              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
                               }`}
                             onClick={() => handleCopy(cmd.code, cmdId)}
                             title="Copy code snippet"
@@ -670,8 +670,8 @@ export default function DownloadPageClient() {
                   <button
                     type="button"
                     className={`h-6 w-6 rounded-md border flex items-center justify-center transition-all duration-200 shrink-0 ${copiedText === "install-win"
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
                       }`}
                     onClick={() => handleCopy("winget install Microsoft.OpenJDK.17", "install-win")}
                     title="Copy command"
@@ -696,8 +696,8 @@ export default function DownloadPageClient() {
                   <button
                     type="button"
                     className={`h-6 w-6 rounded-md border flex items-center justify-center transition-all duration-200 shrink-0 ${copiedText === "install-mac"
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
                       }`}
                     onClick={() => handleCopy("brew install openjdk@17", "install-mac")}
                     title="Copy command"
@@ -722,8 +722,8 @@ export default function DownloadPageClient() {
                   <button
                     type="button"
                     className={`h-6 w-6 rounded-md border flex items-center justify-center transition-all duration-200 shrink-0 ${copiedText === "install-linux"
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      : "border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground"
                       }`}
                     onClick={() => handleCopy("sudo apt install default-jre", "install-linux")}
                     title="Copy command"
