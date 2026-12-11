@@ -246,5 +246,24 @@ public class DirectGraphicsTest {
         // Quad convex polygon decomposes into 2 triangles
         assertEquals("fillPolygon with 4 vertices must emit 2 triangles", 3, tg.fillTriCount);
     }
+
+    @Test(expected = NullPointerException.class)
+    public void testNullGraphicsRejected() {
+        new DirectGraphicsImp(null);
+    }
+
+    @Test
+    public void testDrawPixels4444FullNibbleScalesTo255() {
+        final int[] captured = new int[1];
+        RecordingGraphics g = new RecordingGraphics() {
+            @Override
+            public void setColor(int RGB) {
+                captured[0] = RGB;
+            }
+        };
+        DirectGraphics dg = new DirectGraphicsImp(g);
+        dg.drawPixels(new short[] { (short) 0xFFFF }, true, 0, 1, 0, 0, 1, 1, 0, DirectGraphics.TYPE_USHORT_4444_ARGB);
+        assertEquals(0xFFFFFFFF, captured[0]);
+    }
 }
 

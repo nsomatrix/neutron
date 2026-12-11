@@ -475,20 +475,15 @@ public class SwingLibraryExplorerDialog extends JDialog {
 			cacheXml.setName("libraryCache");
 			return;
 		}
-		try {
-			java.io.InputStream is = new java.io.BufferedInputStream(new java.io.FileInputStream(cacheFile));
-			StringBuilder xml = new StringBuilder();
-			try {
-				while (is.available() > 0) {
-					byte[] b = new byte[is.available()];
-					int read = is.read(b);
-					xml.append(new String(b, 0, read));
-				}
-				cacheXml = new XMLElement();
-				cacheXml.parseString(xml.toString());
-			} finally {
-				is.close();
+		try (java.io.InputStream is = new java.io.BufferedInputStream(new java.io.FileInputStream(cacheFile))) {
+			java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+			byte[] b = new byte[4096];
+			int read;
+			while ((read = is.read(b)) != -1) {
+				baos.write(b, 0, read);
 			}
+			cacheXml = new XMLElement();
+			cacheXml.parseString(new String(baos.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
 		} catch (Exception e) {
 			cacheXml = new XMLElement();
 			cacheXml.setName("libraryCache");

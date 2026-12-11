@@ -27,9 +27,11 @@ import org.neutron.device.DeviceFactory;
 
 public class EventDispatcher implements Runnable {
 	
+	private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(EventDispatcher.class.getName());
+
 	public static final String EVENT_DISPATCHER_NAME = "event-thread";
 
-	public static int maxFps = -1;
+	public static volatile int maxFps = -1;
 
 	private volatile boolean cancelled = false;
 	
@@ -111,7 +113,7 @@ public class EventDispatcher implements Runnable {
 						try {
 							post(event);
 						} catch (Throwable t) {
-							// Prevent transient rendering exceptions from killing the event thread
+							LOG.log(java.util.logging.Level.WARNING, "Exception during paint event dispatch", t);
 						} finally {
 							serviceRepaintsLock.notifyAll();
 						}
@@ -120,7 +122,7 @@ public class EventDispatcher implements Runnable {
 					try {
 						post(event);
 					} catch (Throwable t) {
-						// Prevent transient UI exceptions from killing the event thread
+						LOG.log(java.util.logging.Level.WARNING, "Exception during event dispatch", t);
 					}
 				}
 			}
@@ -149,6 +151,9 @@ public class EventDispatcher implements Runnable {
 
 	public void put(Event event) {
 		synchronized (this) {
+			if (cancelled) {
+				return;
+			}
 			if (event instanceof PaintEvent && scheduledPaintEvent != null) {
 				scheduledPaintEvent.merge((PaintEvent) event);
 			} else if (event instanceof PointerEvent && scheduledPointerDraggedEvent != null

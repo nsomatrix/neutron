@@ -49,13 +49,20 @@ public class MIDletResourceInputStream extends InputStream {
 	}
 
 	public int read(byte[] b) throws IOException {
+		return read(b, 0, b.length);
+	}
+
+	public int read(byte[] b, int off, int len) throws IOException {
+		if (len == 0) {
+			return 0;
+		}
 		int result = 0;
 		int count = 0;
 		do {
-			count = is.read(b, result, b.length - result);
+			count = is.read(b, off + result, len - result);
 			if (count != -1) {
 				result += count;
-				if (result == b.length) {
+				if (result == len) {
 					return result;
 				}
 			} else if (result != 0) {
@@ -64,6 +71,10 @@ public class MIDletResourceInputStream extends InputStream {
 		} while (count != -1);
 
 		return -1;
+	}
+
+	public void close() throws IOException {
+		is.close();
 	}
 
 }

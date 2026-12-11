@@ -254,7 +254,14 @@ public class AnimatedGifEncoder {
 		try {
 			out = new BufferedOutputStream(new FileOutputStream(file));
 			ok = start(out);
-			closeStream = true;
+			if (!ok && out != null) {
+				try {
+					out.close();
+				} catch (IOException ignored) {
+				}
+				out = null;
+			}
+			closeStream = ok;
 		} catch (IOException e) {
 			ok = false;
 		}
@@ -338,7 +345,11 @@ public class AnimatedGifEncoder {
 			BufferedImage temp =
 				new BufferedImage(width, height, BufferedImage.TYPE_3BYTE_BGR);
 			Graphics2D g = temp.createGraphics();
-			g.drawImage(image, 0, 0, null);
+			try {
+				g.drawImage(image, 0, 0, null);
+			} finally {
+				g.dispose();
+			}
 			image = temp;
 		}
 		pixels = ((DataBufferByte) image.getRaster().getDataBuffer()).getData();

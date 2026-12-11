@@ -24,11 +24,8 @@
  */
 package org.neutron.microedition;
 
-import java.security.AccessControlContext;
-import java.security.AccessController;
-import java.security.PrivilegedExceptionAction;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.neutron.microedition.io.ConnectorDelegate;
 
@@ -46,23 +43,18 @@ public class ImplFactory {
 
 	private static final String IMPLEMENTATION_NAME_SUFIX = "Impl";
 
-	private Map implementations = new HashMap();
+	private final Map implementations = new ConcurrentHashMap();
 
-	private Map implementationsGCF = new HashMap();
-
-	/* The context to be used when loading classes and resources */
-	private AccessControlContext acc;
+	private final Map implementationsGCF = new ConcurrentHashMap();
 
 	/**
-	 * Allow default initialization. In Secure environment instance() should be
-	 * called initialy from secure contex.
+	 * Allow default initialization.
 	 */
 	private static class SingletonHolder {
-		private static ImplFactory instance = new ImplFactory();
+		private static final ImplFactory instance = new ImplFactory();
 	}
 
 	private ImplFactory() {
-		acc = AccessController.getContext();
 	}
 
 	public static ImplFactory instance() {
@@ -123,17 +115,8 @@ public class ImplFactory {
 				name = name.substring(0, name.length() - INTERFACE_NAME_SUFIX.length());
 			}
 			final String implClassName = name + IMPLEMENTATION_NAME_SUFIX;
-			return AccessController.doPrivileged(new PrivilegedExceptionAction() {
-				public Object run() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-					Class implClass = ImplFactory.class.getClassLoader().loadClass(implClassName);
-					try {
-						implClass.getConstructor((Class[]) null);
-					} catch (NoSuchMethodException e) {
-						throw new InstantiationException("No default constructor in class " + implClassName);
-					}
-					return implClass.newInstance();
-				}
-			}, acc);
+			Class implClass = ImplFactory.class.getClassLoader().loadClass(implClassName);
+			return implClass.getConstructor((Class[]) null).newInstance();
 		} catch (Throwable e) {
 			throw new RuntimeException("Unable create " + delegateInterface.getName() + " implementation", e);
 		}
@@ -141,11 +124,7 @@ public class ImplFactory {
 
 	private Object implementationNewInstance(final Class implClass) {
 		try {
-			return AccessController.doPrivileged(new PrivilegedExceptionAction() {
-				public Object run() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-					return implClass.newInstance();
-				}
-			}, acc);
+			return implClass.getConstructor((Class[]) null).newInstance();
 		} catch (Throwable e) {
 			throw new RuntimeException("Unable create " + implClass.getName() + " implementation", e);
 		}

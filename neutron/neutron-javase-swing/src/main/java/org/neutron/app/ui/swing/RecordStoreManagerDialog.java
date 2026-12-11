@@ -254,7 +254,7 @@ public class RecordStoreManagerDialog extends JFrame {
 
 		common.getRecordStoreManager().setRecordListener(new ExtendedRecordListener() {
 
-			public void recordEvent(int type, long timestamp, RecordStore recordStore, int recordId) {
+			public void recordEvent(int type, final long timestamp, RecordStore recordStore, final int recordId) {
 				String eventMessageType = null;
 
 				switch (type) {
@@ -272,22 +272,34 @@ public class RecordStoreManagerDialog extends JFrame {
 					break;
 				}
 
+				final String eventLabel = I18n.format("rms.event.record", eventMessageType);
+				final String storeName;
 				try {
-					modelTable.addRow(new Object[] { dateFormat.format(new Date(timestamp)),
-							I18n.format("rms.event.record", eventMessageType),
-							recordStore.getName(),
-							I18n.format("rms.record_id", String.valueOf(recordId)) });
-					if (modelTable.getRowCount() > 500) {
-						modelTable.removeRow(0);
-					}
+					storeName = recordStore.getName();
 				} catch (RecordStoreNotOpenException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
+					return;
 				}
-				logTable.scrollRectToVisible(logTable.getCellRect(modelTable.getRowCount() - 1, 0, true));
+				final String formattedTime;
+				synchronized (dateFormat) {
+					formattedTime = dateFormat.format(new Date(timestamp));
+				}
+
+				javax.swing.SwingUtilities.invokeLater(new Runnable() {
+					public void run() {
+						modelTable.addRow(new Object[] { formattedTime, eventLabel, storeName,
+								I18n.format("rms.record_id", String.valueOf(recordId)) });
+						if (modelTable.getRowCount() > 500) {
+							modelTable.removeRow(0);
+						}
+						int rowCount = modelTable.getRowCount();
+						if (rowCount > 0) {
+							logTable.scrollRectToVisible(logTable.getCellRect(rowCount - 1, 0, true));
+						}
+					}
+				});
 			}
 
-			public void recordStoreEvent(int type, long timestamp, String recordStoreName) {
+			public void recordStoreEvent(int type, final long timestamp, final String recordStoreName) {
 				String eventMessageType = null;
 
 				switch (type) {
@@ -302,13 +314,24 @@ public class RecordStoreManagerDialog extends JFrame {
 					break;
 				}
 
-				modelTable.addRow(new Object[] { dateFormat.format(new Date(timestamp)),
-						I18n.format("rms.event.store", eventMessageType),
-						recordStoreName, null });
-				if (modelTable.getRowCount() > 500) {
-					modelTable.removeRow(0);
+				final String eventLabel = I18n.format("rms.event.store", eventMessageType);
+				final String formattedTime;
+				synchronized (dateFormat) {
+					formattedTime = dateFormat.format(new Date(timestamp));
 				}
-				logTable.scrollRectToVisible(logTable.getCellRect(modelTable.getRowCount() - 1, 0, true));
+
+				javax.swing.SwingUtilities.invokeLater(new Runnable() {
+					public void run() {
+						modelTable.addRow(new Object[] { formattedTime, eventLabel, recordStoreName, null });
+						if (modelTable.getRowCount() > 500) {
+							modelTable.removeRow(0);
+						}
+						int rowCount = modelTable.getRowCount();
+						if (rowCount > 0) {
+							logTable.scrollRectToVisible(logTable.getCellRect(rowCount - 1, 0, true));
+						}
+					}
+				});
 			}
 
 			public void recordAdded(RecordStore recordStore, int recordId) {

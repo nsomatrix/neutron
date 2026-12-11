@@ -202,6 +202,9 @@ public class Texture {
 	}
 
 	final void generateShadedPalette() {
+		if (palette == null || palette.length >= 256 * 32) {
+			return;
+		}
 		int[] newPalette = new int[256 * 32];
 		
 		for (int shade = 0; shade < 32; shade++) {

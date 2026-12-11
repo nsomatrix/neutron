@@ -459,7 +459,7 @@ class DateCanvas extends Canvas {
                 	cal.set(Calendar.HOUR_OF_DAY, 1);
                 	
                 	cal.setTime(cal.getTime());
-                	cal.add(Calendar.DAY_OF_MONTH, 1);
+                	cal.add(Calendar.DAY_OF_MONTH, 4);
                 	int daysInMonth = 28+(4-cal.get(Calendar.DAY_OF_MONTH));
                 	
                 	if (day > daysInMonth)

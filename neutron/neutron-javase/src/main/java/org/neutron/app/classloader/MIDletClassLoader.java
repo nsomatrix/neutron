@@ -24,16 +24,13 @@
  */
 package org.neutron.app.classloader;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.security.AccessControlContext;
-import java.security.AccessController;
-import java.security.PrivilegedActionException;
-import java.security.PrivilegedExceptionAction;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
@@ -72,9 +69,6 @@ public class MIDletClassLoader extends URLClassLoader {
 
 	private Set noPreporcessingNames;
 
-	/* The context to be used when loading classes and resources */
-	private AccessControlContext acc;
-
 	private static class LoadClassByParentException extends ClassNotFoundException {
 
 		public LoadClassByParentException(String name) {
@@ -88,7 +82,6 @@ public class MIDletClassLoader extends URLClassLoader {
 	public MIDletClassLoader(ClassLoader parent) {
 		super(new URL[] {}, parent);
 		noPreporcessingNames = new HashSet();
-		acc = AccessController.getContext();
 		config = new InstrumentationConfig();
 		config.setEnhanceCatchBlock(enhanceCatchBlock);
 		config.setEnhanceThreadCreation(true);
@@ -212,6 +205,8 @@ public class MIDletClassLoader extends URLClassLoader {
 					if (result == null) {
 						throw new ClassNotFoundException(name);
 					}
+				} else {
+					throw e;
 				}
 			}
 		}
@@ -246,22 +241,11 @@ public class MIDletClassLoader extends URLClassLoader {
 	 */
 
 	public URL getResource(final String name) {
-		try {
-			return (URL) AccessController.doPrivileged(new PrivilegedExceptionAction() {
-				public Object run() {
-					URL url = findResource(name);
-					if ((url == null) && delegatingToParent && (getParent() != null)) {
-						url = getParent().getResource(name);
-					}
-					return url;
-				}
-			}, acc);
-		} catch (PrivilegedActionException e) {
-			if (debug) {
-				Logger.error("Unable to find resource " + name + " ", e);
-			}
-			return null;
+		URL url = findResource(name);
+		if ((url == null) && delegatingToParent && (getParent() != null)) {
+			url = getParent().getResource(name);
 		}
+		return url;
 	}
 
 	/**
@@ -274,12 +258,8 @@ public class MIDletClassLoader extends URLClassLoader {
 		}
 
 		try {
-			return (InputStream) AccessController.doPrivileged(new PrivilegedExceptionAction() {
-				public Object run() throws IOException {
-					return url.openStream();
-				}
-			}, acc);
-		} catch (PrivilegedActionException e) {
+			return url.openStream();
+		} catch (IOException e) {
 			if (debug) {
 				Logger.debug("Unable to find resource for class " + name + " ", e);
 			}
@@ -354,36 +334,20 @@ public class MIDletClassLoader extends URLClassLoader {
 		if (classLoadByParent(name)) {
 			throw new LoadClassByParentException(name);
 		}
-		InputStream is;
-		try {
-			is = (InputStream) AccessController.doPrivileged(new PrivilegedExceptionAction() {
-				public Object run() throws ClassNotFoundException {
-					return getResourceAsStream(getClassResourceName(name));
-				}
-			}, acc);
+		InputStream is = getResourceAsStream(getClassResourceName(name));
 
-			// Relax ClassLoader behavior
-			if ((is == null) && (this.findPathInParent)) {
-				boolean classFound;
-				try {
-					addClassURL(name);
-					classFound = true;
-				} catch (MalformedURLException e) {
-					classFound = false;
-				}
-				if (classFound) {
-					is = (InputStream) AccessController.doPrivileged(new PrivilegedExceptionAction() {
-						public Object run() throws ClassNotFoundException {
-							return getResourceAsStream(getClassResourceName(name));
-						}
-					}, acc);
-				}
+		// Relax ClassLoader behavior
+		if ((is == null) && (this.findPathInParent)) {
+			boolean classFound;
+			try {
+				addClassURL(name);
+				classFound = true;
+			} catch (MalformedURLException e) {
+				classFound = false;
 			}
-		} catch (PrivilegedActionException e) {
-			if (debug) {
-				Logger.debug("Unable to find resource for class " + name + " ", e);
+			if (classFound) {
+				is = getResourceAsStream(getClassResourceName(name));
 			}
-			throw new ClassNotFoundException(name, e.getCause());
 		}
 
 		if (is == null) {
@@ -400,36 +364,23 @@ public class MIDletClassLoader extends URLClassLoader {
 			}
 			if (instrumentMIDletClasses) {
 				byteCode = ClassPreprocessor.instrument(is, config);
+				if (byteCode == null) {
+					throw new ClassNotFoundException("Failed to instrument class " + name);
+				}
 				byteCodeLength = byteCode.length;
 			} else {
-				final int chunkSize = 1024 * 2;
-				// No class or data object must be bigger than 16 Kilobyte
-				final int maxClassSizeSize = 1024 * 16;
-				byteCode = new byte[chunkSize];
-				byteCodeLength = 0;
-				do {
-					int retrived;
-					try {
-						retrived = is.read(byteCode, byteCodeLength, byteCode.length - byteCodeLength);
-					} catch (IOException e) {
-						throw new ClassNotFoundException(name, e);
+				ByteArrayOutputStream baos = new ByteArrayOutputStream(2048);
+				byte[] buf = new byte[2048];
+				int n;
+				try {
+					while ((n = is.read(buf)) != -1) {
+						baos.write(buf, 0, n);
 					}
-					if (retrived == -1) {
-						break;
-					}
-					if (byteCode.length + chunkSize > maxClassSizeSize) {
-						throw new ClassNotFoundException(name, new ClassFormatError(
-								"Class object is bigger than 16 Kilobyte"));
-					}
-					byteCodeLength += retrived;
-					if (byteCode.length == byteCodeLength) {
-						byte[] newData = new byte[byteCode.length + chunkSize];
-						System.arraycopy(byteCode, 0, newData, 0, byteCode.length);
-						byteCode = newData;
-					} else if (byteCode.length < byteCodeLength) {
-						throw new ClassNotFoundException(name, new ClassFormatError("Internal read error"));
-					}
-				} while (true);
+				} catch (IOException e) {
+					throw new ClassNotFoundException(name, e);
+				}
+				byteCode = baos.toByteArray();
+				byteCodeLength = byteCode.length;
 			}
 		} finally {
 			try {

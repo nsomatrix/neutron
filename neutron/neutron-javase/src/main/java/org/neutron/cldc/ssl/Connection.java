@@ -24,9 +24,7 @@
 package org.neutron.cldc.ssl;
 
 import java.io.IOException;
-import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 
@@ -36,8 +34,6 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSession;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 
 import org.neutron.cldc.CertificateImpl;
 import org.neutron.cldc.ClosedConnection;
@@ -56,31 +52,25 @@ public class Connection extends org.neutron.cldc.socket.SocketConnection impleme
 		if (!org.neutron.cldc.http.Connection.isAllowNetworkConnection()) {
 			throw new IOException("No network");
 		}
-		
+		if (name == null || !name.startsWith("ssl://")) {
+			throw new IllegalArgumentException("Invalid SSL URL: " + name);
+		}
 		int portSepIndex = name.lastIndexOf(':');
-		int port = Integer.parseInt(name.substring(portSepIndex + 1));
+		if (portSepIndex <= "ssl://".length()) {
+			throw new IllegalArgumentException("Missing port in SSL URL: " + name);
+		}
+		int port;
+		try {
+			port = Integer.parseInt(name.substring(portSepIndex + 1));
+		} catch (NumberFormatException e) {
+			throw new IllegalArgumentException("Invalid port in SSL URL: " + name);
+		}
 		String host = name.substring("ssl://".length(), portSepIndex);
 		
-		// TODO validate certificate chains
-	    TrustManager[] trustAllCerts = new TrustManager[]{
-	        new X509TrustManager() {
-	            public X509Certificate[] getAcceptedIssuers() {
-	                return null;
-	            }
-	            public void checkClientTrusted(
-	                X509Certificate[] certs, String authType) {
-	            }
-	            public void checkServerTrusted(
-	                X509Certificate[] certs, String authType) {
-	            }
-	        }
-	    };
-		
 		try {
-			SSLContext sc = SSLContext.getInstance("SSL");			
-			sc.init(null, trustAllCerts, new SecureRandom());
+			SSLContext sc = SSLContext.getDefault();
 			SSLSocketFactory factory = sc.getSocketFactory();
-			javax.net.ssl.SSLSocket sslSocket = (javax.net.ssl.SSLSocket) factory.createSocket(host, port);
+			SSLSocket sslSocket = (SSLSocket) factory.createSocket(host, port);
 			sslSocket.setKeepAlive(true);
 			int timeout = Integer.getInteger("neutron.socket.timeout", 0);
 			if (timeout > 0) {
@@ -88,27 +78,28 @@ public class Connection extends org.neutron.cldc.socket.SocketConnection impleme
 			}
 			socket = sslSocket;
 		} catch (NoSuchAlgorithmException ex) {
-			throw new IOException(ex.toString());
-		} catch (KeyManagementException ex) {
-			throw new IOException(ex.toString());
+			throw new IOException(ex.toString(), ex);
 		}
 		
 		return this;
 	}
 
 	public void close() throws IOException {
-		// TODO fix differences between Java ME and Java SE
-		
-		socket.close();
+		if (socket != null) {
+			socket.close();
+		}
 	}
 
 	public SecurityInfo getSecurityInfo() throws IOException {
+		if (socket == null) {
+			throw new IOException("Connection is not open");
+		}
 		if (securityInfo == null) {
 			SSLSession session = ((SSLSocket) socket).getSession();
 			
 			Certificate[] certs = session.getPeerCertificates();
 			if (certs.length == 0) {
-				throw new IOException();
+				throw new IOException("No peer certificates");
 			}
 			
 			securityInfo = new SecurityInfoImpl(

@@ -268,9 +268,9 @@ public class Figure {
 			tmpVec.set(loader.readShort(), loader.readShort(), loader.readShort());
 			tmpVec.unit();
 
-			vertices[i * 3    ] = (short) tmpVec.x;
-			vertices[i * 3 + 1] = (short) tmpVec.y;
-			vertices[i * 3 + 2] = (short) tmpVec.z;
+			normals[i * 3    ] = (short) tmpVec.x;
+			normals[i * 3 + 1] = (short) tmpVec.y;
+			normals[i * 3 + 2] = (short) tmpVec.z;
 		}
 	}
 

@@ -53,7 +53,7 @@ public class J2SEFontManager implements FontManagerImpl
     	key |= meFont.getStyle();
     	key |= meFont.getSize();
     	
-    	org.neutron.device.impl.Font result = (org.neutron.device.impl.Font) fonts.get(new Integer(key));
+    	org.neutron.device.impl.Font result = (org.neutron.device.impl.Font) fonts.get(Integer.valueOf(key));
 	    
 	    if (result == null) {
 	    	String name = null;
@@ -65,7 +65,7 @@ public class J2SEFontManager implements FontManagerImpl
 	    		name = FACE_PROPORTIONAL_NAME;
 	    	}
 	    	String style = ",";
-	    	if ((meFont.getStyle() & Font.STYLE_PLAIN) != 0) {
+	    	if ((meFont.getStyle() & (Font.STYLE_BOLD | Font.STYLE_ITALIC)) == 0) {
 	    		style += "plain,";
 	    	}
 	    	if ((meFont.getStyle() & Font.STYLE_BOLD) != 0) {
@@ -87,7 +87,7 @@ public class J2SEFontManager implements FontManagerImpl
 	    		size = SIZE_LARGE;
 	    	}
 	    	result = new J2SESystemFont(name, style, size, antialiasing);
-	    	fonts.put(new Integer(key), result);
+	    	fonts.put(Integer.valueOf(key), result);
 	    }
 	    
 	    return result;
@@ -185,7 +185,7 @@ public class J2SEFontManager implements FontManagerImpl
 			key |= Font.SIZE_LARGE;
 		}
 		
-		fonts.put(new Integer(key), font);
+		fonts.put(Integer.valueOf(key), font);
 	}
 
 

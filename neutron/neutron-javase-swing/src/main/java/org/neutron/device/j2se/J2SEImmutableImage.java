@@ -69,6 +69,12 @@ public class J2SEImmutableImage extends javax.microedition.lcdui.Image {
                         }
                         return false;
                     }
+                    if ((infoflags & (ImageObserver.ERROR | ImageObserver.ABORT)) != 0) {
+                        synchronized (this) {
+                            this.notify();
+                        }
+                        return false;
+                    }
 
                     return true;
                 }                
@@ -109,6 +115,12 @@ public class J2SEImmutableImage extends javax.microedition.lcdui.Image {
                     if ((infoflags & ImageObserver.WIDTH) != 0) {
                         synchronized (this) {
                             J2SEImmutableImage.this.width = width;
+                            this.notify();
+                        }
+                        return false;
+                    }
+                    if ((infoflags & (ImageObserver.ERROR | ImageObserver.ABORT)) != 0) {
+                        synchronized (this) {
                             this.notify();
                         }
                         return false;

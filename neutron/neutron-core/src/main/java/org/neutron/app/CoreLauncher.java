@@ -6,6 +6,11 @@ import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import org.tukaani.xz.XZInputStream;
 
 public class CoreLauncher {
@@ -17,8 +22,13 @@ public class CoreLauncher {
                 return;
             }
 
-            File tempDir = new File(System.getProperty("java.io.tmpdir"), ".neutron_core_cache");
-            tempDir.mkdirs();
+            Path cacheDir = Paths.get(System.getProperty("user.home"), ".neutron", "cache", "core");
+            try {
+                Files.createDirectories(cacheDir);
+            } catch (Exception e) {
+                cacheDir = Files.createTempDirectory("neutron-core-cache-");
+            }
+            File tempDir = cacheDir.toFile();
             File payloadJar = new File(tempDir, "neutron-core-payload.jar");
 
             java.net.URLConnection conn = payloadResource.openConnection();
@@ -29,13 +39,13 @@ public class CoreLauncher {
 
             boolean cacheValid = false;
             if (payloadJar.exists() && payloadJar.length() > 0 && stampFile.exists()) {
-                try (java.io.FileInputStream fis = new java.io.FileInputStream(stampFile)) {
-                    byte[] b = new byte[(int) stampFile.length()];
-                    int read = fis.read(b);
-                    if (read > 0 && currentStamp.equals(new String(b, 0, read).trim())) {
+                try {
+                    String saved = new String(Files.readAllBytes(stampFile.toPath()), StandardCharsets.UTF_8).trim();
+                    if (currentStamp.equals(saved)) {
                         cacheValid = true;
                     }
-                } catch (Exception ignore) {
+                } catch (Exception e) {
+                    // Cache stamp unreadable; re-extract payload
                 }
             }
 
@@ -54,23 +64,17 @@ public class CoreLauncher {
                     }
 
                     try {
-                        java.nio.file.Files.move(tempFile.toPath(), payloadJar.toPath(),
-                                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                                java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                        Files.move(tempFile.toPath(), payloadJar.toPath(),
+                                StandardCopyOption.REPLACE_EXISTING,
+                                StandardCopyOption.ATOMIC_MOVE);
                     } catch (java.nio.file.AtomicMoveNotSupportedException e) {
-                        java.nio.file.Files.move(tempFile.toPath(), payloadJar.toPath(),
-                                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        Files.move(tempFile.toPath(), payloadJar.toPath(),
+                                StandardCopyOption.REPLACE_EXISTING);
                     }
 
-                    try (FileOutputStream stampFos = new FileOutputStream(stampFile)) {
-                        stampFos.write(currentStamp.getBytes());
-                        stampFos.flush();
-                    } catch (Exception ignore) {
-                    }
+                    Files.write(stampFile.toPath(), currentStamp.getBytes(StandardCharsets.UTF_8));
                 } finally {
-                    if (tempFile.exists()) {
-                        tempFile.delete();
-                    }
+                    Files.deleteIfExists(tempFile.toPath());
                 }
             }
 

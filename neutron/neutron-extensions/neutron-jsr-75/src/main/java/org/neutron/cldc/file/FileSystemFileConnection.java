@@ -226,7 +226,7 @@ public class FileSystemFileConnection implements FileConnection {
 			return -1;
 		}
 
-		return getFileValueJava6("getFreeSpace");
+		return file.getFreeSpace();
 	}
 
 	public long totalSize() {
@@ -234,7 +234,7 @@ public class FileSystemFileConnection implements FileConnection {
 		if (fsRoot == null) {
 			return -1;
 		}
-		return getFileValueJava6("getTotalSpace");
+		return file.getTotalSpace();
 	}
 
 	public boolean canRead() {
@@ -582,16 +582,24 @@ public class FileSystemFileConnection implements FileConnection {
 	public void rename(final String newName) throws IOException {
 		throwClosed();
 		checkWritableMode();
-		if (newName.indexOf(DIR_SEP) != -1) {
-			throw new IllegalArgumentException("Name contains path specification " + newName);
+		if (newName == null || newName.isEmpty() || newName.equals(".") || newName.equals("..")
+				|| newName.indexOf(DIR_SEP) != -1 || newName.indexOf('\\') != -1) {
+			throw new IllegalArgumentException("Invalid file name: " + newName);
 		}
 		doPrivilegedIO(new PrivilegedExceptionAction() {
 			public Object run() throws IOException {
 				File newFile = new File(file.getParentFile(), newName);
+				String canonicalRoot = fsRoot.getCanonicalPath();
+				String canonicalNew = newFile.getCanonicalPath();
+				String rootPrefix = canonicalRoot.endsWith(File.separator) ? canonicalRoot : canonicalRoot + File.separator;
+				if (!canonicalNew.equals(canonicalRoot) && !canonicalNew.startsWith(rootPrefix)) {
+					throw new SecurityException("Path traversal outside filesystem root: " + newName);
+				}
 				if (!file.renameTo(newFile)) {
 					throw new IOException("Unable to rename " + file.getAbsolutePath() + " to "
 							+ newFile.getAbsolutePath());
 				}
+				file = newFile;
 				return null;
 			}
 		});
@@ -608,74 +616,31 @@ public class FileSystemFileConnection implements FileConnection {
 		checkWritableMode();
 	}
 
-	private void fileSetJava16(String mehtodName, final Boolean param) throws IOException {
-		if (java15) {
-			throw new IOException("Not supported on Java version < 6");
-		}
-		// Use Java6 function in reflection.
-		try {
-			final Method setWritable = file.getClass().getMethod(mehtodName, new Class[] { boolean.class });
-			doPrivilegedIO(new PrivilegedExceptionAction() {
-				public Object run() throws IOException {
-					try {
-						setWritable.invoke(file, new Object[] { param });
-					} catch (Exception e) {
-						throw new IOException(e.getCause().getMessage());
-					}
-					file.setReadOnly();
-					return null;
-				}
-			});
-		} catch (NoSuchMethodException e) {
-			java15 = true;
-			throw new IOException("Not supported on Java version < 6");
-		}
-	}
-
-	private long getFileValueJava6(String mehtodName) throws SecurityException {
-		if (java15) {
-			throw new SecurityException("Not supported on Java version < 6");
-		}
-		// Use Java6 function in reflection.
-		try {
-			final Method getter = file.getClass().getMethod(mehtodName, new Class[] {});
-			Long rc = (Long) doPrivilegedIO(new PrivilegedExceptionAction() {
-				public Object run() throws IOException {
-					try {
-						return getter.invoke(file, new Object[] {});
-					} catch (Exception e) {
-						throw new IOException(e.getCause().getMessage());
-					}
-				}
-			});
-			return rc.longValue();
-		} catch (IOException e) {
-			throw new SecurityException(e.getMessage());
-		} catch (NoSuchMethodException e) {
-			java15 = true;
-			throw new SecurityException("Not supported on Java version < 6");
-		}
-	}
-
-	public void setReadable(boolean readable) throws IOException {
+	public void setReadable(final boolean readable) throws IOException {
 		throwClosed();
 		checkWritableMode();
-		fileSetJava16("setReadable", new Boolean(readable));
+		doPrivilegedIO(new PrivilegedExceptionAction() {
+			public Object run() throws IOException {
+				if (!file.setReadable(readable)) {
+					throw new IOException("Unable to set readable=" + readable + " on " + file.getAbsolutePath());
+				}
+				return null;
+			}
+		});
 	}
 
-	public void setWritable(boolean writable) throws IOException {
+	public void setWritable(final boolean writable) throws IOException {
 		throwClosed();
 		checkWritableMode();
-		if (!writable) {
-			doPrivilegedIO(new PrivilegedExceptionAction() {
-				public Object run() throws IOException {
-					file.setReadOnly();
-					return null;
+		doPrivilegedIO(new PrivilegedExceptionAction() {
+			public Object run() throws IOException {
+				boolean ok = writable ? file.setWritable(true) : file.setReadOnly();
+				if (!ok) {
+					throw new IOException("Unable to set writable=" + writable + " on " + file.getAbsolutePath());
 				}
-			});
-		} else {
-			fileSetJava16("setWritable", new Boolean(writable));
-		}
+				return null;
+			}
+		});
 	}
 
 	public void truncate(final long byteOffset) throws IOException {

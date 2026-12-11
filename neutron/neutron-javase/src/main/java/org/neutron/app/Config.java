@@ -182,22 +182,34 @@ public class Config {
 		configXml.setName("config");
 	}
 
-	public static void saveConfig() {
+	public static synchronized void saveConfig() {
 
 		urlsMRU.save(configXml.getChildOrNew("files").getChildOrNew("recent"));
 
-		File configFile = new File(getConfigPath(), "config2.xml");
-
-		getConfigPath().mkdirs();
-		Writer fw = null;
+		File configDir = getConfigPath();
+		if (configDir == null) {
+			return;
+		}
+		configDir.mkdirs();
+		File configFile = new File(configDir, "config2.xml");
+		File tmpFile = new File(configDir, "config2.xml.tmp");
 		try {
-			fw = new OutputStreamWriter(new FileOutputStream(configFile), "UTF-8");
-			configXml.write(fw);
-			fw.close();
+			try (Writer fw = new OutputStreamWriter(new FileOutputStream(tmpFile), java.nio.charset.StandardCharsets.UTF_8)) {
+				configXml.write(fw);
+				fw.flush();
+			}
+			try {
+				java.nio.file.Files.move(tmpFile.toPath(), configFile.toPath(),
+						java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+						java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+			} catch (java.nio.file.AtomicMoveNotSupportedException e) {
+				java.nio.file.Files.move(tmpFile.toPath(), configFile.toPath(),
+						java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+			}
 		} catch (IOException ex) {
 			Logger.error(ex);
 		} finally {
-			IOUtils.closeQuietly(fw);
+			tmpFile.delete();
 		}
 	}
 

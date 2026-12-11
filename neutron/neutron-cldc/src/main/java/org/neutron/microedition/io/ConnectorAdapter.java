@@ -53,19 +53,55 @@ public abstract class ConnectorAdapter implements ConnectorDelegate {
 	}
 
 	public DataInputStream openDataInputStream(String name) throws IOException {
-		return ((InputConnection) open(name)).openDataInputStream();
+		Connection con = open(name, Connector.READ, false);
+		try {
+			return ((InputConnection) con).openDataInputStream();
+		} catch (IOException e) {
+			con.close();
+			throw e;
+		} catch (RuntimeException e) {
+			con.close();
+			throw e;
+		}
 	}
 
 	public DataOutputStream openDataOutputStream(String name) throws IOException {
-		return ((OutputConnection) open(name)).openDataOutputStream();
+		Connection con = open(name, Connector.WRITE, false);
+		try {
+			return ((OutputConnection) con).openDataOutputStream();
+		} catch (IOException e) {
+			con.close();
+			throw e;
+		} catch (RuntimeException e) {
+			con.close();
+			throw e;
+		}
 	}
 
 	public InputStream openInputStream(String name) throws IOException {
-		return ((InputConnection) open(name)).openInputStream();
+		Connection con = open(name, Connector.READ, false);
+		try {
+			return ((InputConnection) con).openInputStream();
+		} catch (IOException e) {
+			con.close();
+			throw e;
+		} catch (RuntimeException e) {
+			con.close();
+			throw e;
+		}
 	}
 
 	public OutputStream openOutputStream(String name) throws IOException {
-		return ((OutputConnection) open(name)).openOutputStream();
+		Connection con = open(name, Connector.WRITE, false);
+		try {
+			return ((OutputConnection) con).openOutputStream();
+		} catch (IOException e) {
+			con.close();
+			throw e;
+		} catch (RuntimeException e) {
+			con.close();
+			throw e;
+		}
 	}
 
 }

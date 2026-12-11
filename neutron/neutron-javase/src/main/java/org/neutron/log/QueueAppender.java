@@ -24,31 +24,28 @@
  */
 package org.neutron.log;
 
-import java.util.LinkedList;
-import java.util.List;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class QueueAppender implements LoggerAppender {
 
-	private int buferSize;
+	private final int buferSize;
 
-	private List queue = new LinkedList();
+	private final Deque<LoggingEvent> queue = new ArrayDeque<LoggingEvent>();
 
 	public QueueAppender(int buferSize) {
 		this.buferSize = buferSize;
 	}
 
-	public void append(LoggingEvent event) {
-		queue.add(event);
+	public synchronized void append(LoggingEvent event) {
+		queue.addLast(event);
 		if (queue.size() > buferSize) {
-			queue.remove(0);
+			queue.removeFirst();
 		}
 	}
 
-	public LoggingEvent poll() {
-		if (queue.size() == 0) {
-			return null;
-		}
-		return (LoggingEvent) queue.remove(0);
+	public synchronized LoggingEvent poll() {
+		return queue.pollFirst();
 	}
 
 }

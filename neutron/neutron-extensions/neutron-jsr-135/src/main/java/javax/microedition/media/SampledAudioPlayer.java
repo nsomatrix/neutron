@@ -86,9 +86,9 @@ class SampledAudioPlayer implements Player, LineListener
 				volumeControl.setAudioLine(clip);
 			}
 	    } 
-	    catch( UnsupportedAudioFileException e ){ e.printStackTrace(); return false; }
-	    catch( IOException e ){ e.printStackTrace(); return false; }
-	    catch( LineUnavailableException e ){ e.printStackTrace(); return false; }
+	    catch( UnsupportedAudioFileException e ){ close(); return false; }
+	    catch( IOException e ){ close(); return false; }
+	    catch( LineUnavailableException e ){ close(); return false; }
 		return true;
 	}
 

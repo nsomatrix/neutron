@@ -61,7 +61,7 @@ public class ExtensionsClassLoader extends URLClassLoader {
 	}
 	
 	public void addClasspath(String classpath) {
-		StringTokenizer st = new StringTokenizer(classpath, ";");
+		StringTokenizer st = new StringTokenizer(classpath, File.pathSeparator);
 		while (st.hasMoreTokens()) {
 			try {
 				String path = st.nextToken();

@@ -89,6 +89,14 @@ public class JMRUMenu extends JMenu implements MRUListListener {
 		if (!(item instanceof MidletURLReference)) {
 			return;
 		}
+		if (!javax.swing.SwingUtilities.isEventDispatchThread()) {
+			javax.swing.SwingUtilities.invokeLater(new Runnable() {
+				public void run() {
+					listItemChanged(item);
+				}
+			});
+			return;
+		}
 		final MidletURLReference ref = (MidletURLReference) item;
 		String cleanName = ref.getCleanName();
 

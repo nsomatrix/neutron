@@ -1063,4 +1063,18 @@ public class M3GTest {
 			assertNull(g3d.getTarget());
 		}
 	}
+
+	@Test
+	public void testSprite3DDuplicatePreservesCrop() {
+		Image2D img = new Image2D(Image2D.RGBA, 64, 64);
+		Appearance app = new Appearance();
+		Sprite3D sprite = new Sprite3D(true, img, app);
+		sprite.setCrop(8, 12, 24, 32);
+
+		Sprite3D copy = (Sprite3D) sprite.duplicate();
+		assertEquals(8, copy.getCropX());
+		assertEquals(12, copy.getCropY());
+		assertEquals(24, copy.getCropWidth());
+		assertEquals(32, copy.getCropHeight());
+	}
 }

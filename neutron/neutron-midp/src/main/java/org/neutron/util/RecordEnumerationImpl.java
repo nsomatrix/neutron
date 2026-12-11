@@ -190,10 +190,11 @@ public class RecordEnumerationImpl implements RecordEnumeration
     }
 
 
-    public void rebuild()
+    public synchronized void rebuild()
     {
         checkNotDestroyed();
         enumerationRecords.removeAllElements();
+        currentRecord = 0;
 
         //
         // filter

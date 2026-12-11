@@ -1,10 +1,9 @@
 package org.neutron.device.ui;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class NetworkActivityTracker {
@@ -23,7 +22,7 @@ public class NetworkActivityTracker {
 	private static int lastPort = 53;
 	private static int currentPing = -1; // ms
 
-	private static final List listeners = Collections.synchronizedList(new ArrayList());
+	private static final List<NetworkActivityListener> listeners = new CopyOnWriteArrayList<NetworkActivityListener>();
 	private static Timer timer;
 	private static volatile boolean pingRunning = false;
 	private static boolean pingEnabled = false; // Default disabled to prevent aggressive socket spam to game servers
@@ -35,10 +34,6 @@ public class NetworkActivityTracker {
 
 	public static boolean isNetworkAccessEnabled() {
 		return networkAccessEnabled;
-	}
-
-	static {
-		startTimer();
 	}
 
 	private static synchronized void startTimer() {
@@ -159,7 +154,13 @@ public class NetworkActivityTracker {
 	}
 
 	public static void addListener(NetworkActivityListener listener) {
-		listeners.add(listener);
+		if (listener == null) {
+			return;
+		}
+		if (!listeners.contains(listener)) {
+			listeners.add(listener);
+		}
+		startTimer();
 		double rSpeed;
 		double wSpeed;
 		int pingVal;
@@ -217,13 +218,11 @@ public class NetworkActivityTracker {
 	}
 
 	private static void notifyListeners(long totalRead, long totalWritten, double readSpeed, double writeSpeed, int ping) {
-		synchronized (listeners) {
-			for (int i = 0; i < listeners.size(); i++) {
-				try {
-					((NetworkActivityListener) listeners.get(i)).onActivityUpdate(totalRead, totalWritten, readSpeed, writeSpeed, ping);
-				} catch (Exception e) {
-					// ignore
-				}
+		for (NetworkActivityListener listener : listeners) {
+			try {
+				listener.onActivityUpdate(totalRead, totalWritten, readSpeed, writeSpeed, ping);
+			} catch (Exception e) {
+				// ignore
 			}
 		}
 	}

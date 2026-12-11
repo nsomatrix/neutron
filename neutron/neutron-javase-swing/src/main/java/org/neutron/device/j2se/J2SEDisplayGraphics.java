@@ -487,22 +487,30 @@ public class J2SEDisplayGraphics extends javax.microedition.lcdui.Graphics imple
 
         int[] imageData = graphicsSurface.getImageData();
         int surfaceWidth = graphicsSurface.getImage().getWidth();
+        int surfaceHeight = graphicsSurface.getImage().getHeight();
+        int tx = getTranslateX();
+        int ty = getTranslateY();
 
-        int imageDataStart = y0 * surfaceWidth;
-        int rgbStart = offset + (y0 - y) * scanlength;
-        int rowLen = x1 - x0;
-        int colOffset = x0 - x;
+        int sx0 = Math.max(0, x0 + tx);
+        int sy0 = Math.max(0, y0 + ty);
+        int sx1 = Math.min(surfaceWidth, x1 + tx);
+        int sy1 = Math.min(surfaceHeight, y1 + ty);
+        if (sx0 >= sx1 || sy0 >= sy1) {
+            return;
+        }
 
-        for (int r = y0; r < y1; ++r) {
+        int imageDataStart = sy0 * surfaceWidth;
+        int rgbStart = offset + (sy0 - ty - y) * scanlength;
+        int rowLen = sx1 - sx0;
+        int colOffset = sx0 - tx - x;
+
+        for (int r = sy0; r < sy1; ++r) {
             if (processAlpha) {
                 for (int col = 0; col < rowLen; ++col) {
-                    int dstIdx = imageDataStart + x0 + col;
-                    if (dstIdx < imageData.length) {
-                        blendPixel(imageData, dstIdx, rgbData[rgbStart + colOffset + col]);
-                    }
+                    blendPixel(imageData, imageDataStart + sx0 + col, rgbData[rgbStart + colOffset + col]);
                 }
             } else {
-                System.arraycopy(rgbData, rgbStart + colOffset, imageData, imageDataStart + x0, rowLen);
+                System.arraycopy(rgbData, rgbStart + colOffset, imageData, imageDataStart + sx0, rowLen);
             }
             imageDataStart += surfaceWidth;
             rgbStart += scanlength;

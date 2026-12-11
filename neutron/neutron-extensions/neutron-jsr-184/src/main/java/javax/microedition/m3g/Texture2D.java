@@ -145,6 +145,8 @@ public class Texture2D extends Transformable
 		{
 			M3GLog.log(M3GLog.LOG_WARNING, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "Texture (" + image.getWidth() + "," + image.getHeight() + ") is NPOT! Might cause render issues.");
 			this.isNPOT = true;
+		} else {
+			this.isNPOT = false;
 		}
 
 		removeReference(this.texImage);

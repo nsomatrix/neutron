@@ -90,11 +90,19 @@ public class SwingErrorMessageDialogPanel extends SwingDialogPanel implements Me
 	/* (non-Javadoc)
 	 * @see org.neutron.app.ui.MessageListener#showMessage(int, java.lang.String, java.lang.String, java.lang.Throwable)
 	 */
-	public void showMessage(int level, String title, String text, Throwable throwable) {
+	public void showMessage(final int level, final String title, final String text, final Throwable throwable) {
 		if (java.awt.GraphicsEnvironment.isHeadless()
 				|| Boolean.getBoolean("java.awt.headless")
 				|| Boolean.getBoolean("neutron.test.mode")
 				|| System.getProperty("org.gradle.test.worker") != null) {
+			return;
+		}
+		if (!javax.swing.SwingUtilities.isEventDispatchThread()) {
+			javax.swing.SwingUtilities.invokeLater(new Runnable() {
+				public void run() {
+					showMessage(level, title, text, throwable);
+				}
+			});
 			return;
 		}
 

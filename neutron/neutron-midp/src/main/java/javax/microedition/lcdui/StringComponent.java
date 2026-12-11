@@ -154,7 +154,7 @@ class StringComponent {
 				g.setColor(bg);
 				g.fillRect(0, y, width, f.getHeight());
 				g.setColor(fg);
-				g.drawSubstring(text, prevIndex, breaks[i] - prevIndex, 0, y, 0);
+				g.drawSubstring(text, prevIndex, breaks[i] - prevIndex, 0, y, Graphics.LEFT | Graphics.TOP);
 				prevIndex = breaks[i];
 				y += f.getHeight();
 			}
@@ -165,7 +165,7 @@ class StringComponent {
 				g.setColor(bg);
 				g.fillRect(0, y, width, f.getHeight());
 				g.setColor(fg);
-				g.drawSubstring(text, prevIndex, text.length() - prevIndex, 0, y, 0);
+				g.drawSubstring(text, prevIndex, text.length() - prevIndex, 0, y, Graphics.LEFT | Graphics.TOP);
 				y += f.getHeight();
 			}
 		}

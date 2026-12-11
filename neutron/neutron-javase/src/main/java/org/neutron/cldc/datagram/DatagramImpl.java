@@ -153,11 +153,15 @@ public class DatagramImpl implements Datagram {
 	public void reset() {
 		try {
 			os.reset();
-			dis = new DataInputStream(new ByteArrayInputStream(packet.getData(), packet.getOffset(), packet.getData().length - packet.getOffset()));
+			resetInputStream();
 		} catch (Exception e) {
 			// just print it
 			e.printStackTrace();
 		}
+	}
+
+	void resetInputStream() {
+		dis = new DataInputStream(new ByteArrayInputStream(packet.getData(), packet.getOffset(), packet.getLength()));
 	}
 
 	public void setAddress(String address) throws IOException {

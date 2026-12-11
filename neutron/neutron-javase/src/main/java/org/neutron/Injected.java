@@ -93,6 +93,11 @@ public final class Injected implements Serializable {
 	public static String getProperty(String key) {
 		return MIDletSystemProperties.getProperty(key);
 	}
+
+	public static String getProperty(String key, String def) {
+		String val = MIDletSystemProperties.getProperty(key);
+		return val != null ? val : def;
+	}
 	
 	/**
 	 * 

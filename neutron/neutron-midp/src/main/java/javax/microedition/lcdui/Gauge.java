@@ -196,6 +196,9 @@ public class Gauge extends Item
   int paint(Graphics g)
   {    
     super.paintContent(g);
+    if (owner == null) {
+      return getHeight();
+    }
     
 	g.translate(0, super.getHeight());
 
@@ -221,8 +224,8 @@ public class Gauge extends Item
         		g.fillRect(4, 4, width2, HEIGHT - 8);
     		}
     	}
-    } else {
-	    int width = (owner.getWidth() - 8) * value / maxValue; 
+    } else if (maxValue > 0) {
+	    int width = (int) ((long) (owner.getWidth() - 8) * value / maxValue); 
 	    g.fillRect(4, 4, width, HEIGHT - 8);
     }
     

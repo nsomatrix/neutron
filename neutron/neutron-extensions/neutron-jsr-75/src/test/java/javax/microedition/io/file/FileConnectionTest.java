@@ -276,4 +276,30 @@ public class FileConnectionTest extends TestCase {
 			fconn.close();
 		}
 	}
+
+	public void testRenameRejectsTraversal() throws Exception {
+		FileConnection fconn = (FileConnection) Connector.open("file:///test/rename_src.txt", Connector.READ_WRITE);
+		try {
+			if (!fconn.exists()) {
+				fconn.create();
+			}
+			try {
+				fconn.rename("..");
+				fail("IllegalArgumentException expected for '..'");
+			} catch (IllegalArgumentException e) {
+				// Expected
+			}
+			try {
+				fconn.rename("sub/evil.txt");
+				fail("IllegalArgumentException expected for path separator");
+			} catch (IllegalArgumentException e) {
+				// Expected
+			}
+			fconn.rename("rename_dst.txt");
+			assertTrue("Renamed file should exist", fconn.exists());
+			fconn.delete();
+		} finally {
+			fconn.close();
+		}
+	}
 }

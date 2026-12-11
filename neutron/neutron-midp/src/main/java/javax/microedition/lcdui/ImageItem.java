@@ -107,13 +107,12 @@ public class ImageItem extends Item {
 	int paint(Graphics g) {
 		super.paintContent(g);
 
-		if (img != null) {
+		if (img != null && owner != null) {
 			g.translate(0, super.getHeight());
-			if (layout == LAYOUT_DEFAULT || layout == LAYOUT_LEFT) {
-				g.drawImage(img, 0, 0, Graphics.LEFT | Graphics.TOP);
-			} else if (layout == LAYOUT_RIGHT) {
+			int hLayout = layout & (LAYOUT_LEFT | LAYOUT_RIGHT | LAYOUT_CENTER);
+			if (hLayout == LAYOUT_RIGHT) {
 				g.drawImage(img, owner.getWidth(), 0, Graphics.RIGHT | Graphics.TOP);
-			} else if (layout == LAYOUT_CENTER) {
+			} else if (hLayout == LAYOUT_CENTER) {
 				g.drawImage(img, owner.getWidth() / 2, 0, Graphics.HCENTER | Graphics.TOP);
 			} else {
 				g.drawImage(img, 0, 0, Graphics.LEFT | Graphics.TOP);

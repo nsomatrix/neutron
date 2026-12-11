@@ -162,5 +162,19 @@ public class J2SEDisplayGraphicsTest {
         assertArrayEquals("drawImage and drawRegion output must match with VCENTER | HCENTER",
                 s3.getImageData(), s4.getImageData());
     }
+
+    @Test
+    public void testDrawRGBRespectsTranslate() {
+        J2SEGraphicsSurface surface = new J2SEGraphicsSurface(10, 10, false, 0);
+        J2SEDisplayGraphics g = new J2SEDisplayGraphics(surface);
+        g.translate(4, 3);
+        int[] rgb = new int[] { 0xFF112233 };
+        g.drawRGB(rgb, 0, 1, 1, 2, 1, 1, false);
+        int[] data = surface.getImageData();
+        // Surface coordinate should be (4+1, 3+2) = (5, 5)
+        assertEquals(0xFF112233, data[5 * 10 + 5]);
+        // Untranslated (1, 2) must remain 0 (black)
+        assertEquals(0xFF000000, data[2 * 10 + 1]);
+    }
 }
 

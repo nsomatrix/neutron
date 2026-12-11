@@ -18,8 +18,11 @@ public class Registry {
 
         if (invocation.getURL() != null) {
             try {
-                if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                    Desktop.getDesktop().browse(new URI(invocation.getURL()));
+                URI uri = new URI(invocation.getURL());
+                String scheme = uri.getScheme();
+                if (scheme != null && ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+                        && Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                    Desktop.getDesktop().browse(uri);
                 }
             } catch (Throwable ignored) {
             }

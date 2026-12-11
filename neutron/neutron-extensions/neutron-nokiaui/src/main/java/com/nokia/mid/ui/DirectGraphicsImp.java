@@ -40,6 +40,9 @@ public class DirectGraphicsImp implements DirectGraphics{
      * @param g
      */
     public DirectGraphicsImp(Graphics g) {
+        if (g == null) {
+            throw new NullPointerException("Graphics cannot be null");
+        }
         graphics = g;
     }
     
@@ -462,7 +465,7 @@ public class DirectGraphicsImp implements DirectGraphics{
                 int b=((s)&0x000F);
                 
                 //System.out.println("t"+a+" "+r+" "+g+" "+b);
-                s=((a*15)<<24)|((r*15)<<16)|((g*15)<<8)|(b*15);
+                s=((a*17)<<24)|((r*17)<<16)|((g*17)<<8)|(b*17);
                 break;
             }
             case TYPE_USHORT_444_RGB: {
@@ -471,7 +474,7 @@ public class DirectGraphicsImp implements DirectGraphics{
                 int b=((s)&0x000F);
                 
                 //System.out.println("t"+a+" "+r+" "+g+" "+b);
-                s=((r*15)<<16)|((g*15)<<8)|(b*15);
+                s=((r*17)<<16)|((g*17)<<8)|(b*17);
                 break;
             }
         }

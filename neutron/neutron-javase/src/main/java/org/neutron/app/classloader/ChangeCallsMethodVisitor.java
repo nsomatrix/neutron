@@ -99,25 +99,25 @@ public class ChangeCallsMethodVisitor extends MethodAdapter implements Opcodes {
 		switch (opcode) {
 		case INVOKESTATIC:
 			//System.out.println("Method owner " + owner + " name " + name + " desc " + desc);
-			if ((name.equals("getProperty")) && (owner.equals("java/lang/System"))) {
-				// INVOKESTATIC
-                // java/lang/System.getProperty(Ljava/lang/String;)Ljava/lang/String;
+			if ((name.equals("getProperty")) && (owner.equals("java/lang/System"))
+					&& (desc.equals("(Ljava/lang/String;)Ljava/lang/String;")
+							|| desc.equals("(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"))) {
 				mv.visitMethodInsn(opcode, NEW_SYSTEM_PROPERTIES_CLASS, name, desc);
 				return;
 			}
-			if (name.equals("sleep") && owner.equals("java/lang/Thread")) {
+			if (name.equals("sleep") && owner.equals("java/lang/Thread")
+					&& (desc.equals("(J)V") || desc.equals("(JI)V"))) {
 				mv.visitMethodInsn(opcode, codeName(MIDletThread.class), name, desc);
 				return;
 			}
 			break;
 		case INVOKEVIRTUAL:
-			if ((name.equals("getResourceAsStream")) && (owner.equals("java/lang/Class"))) {
-				// INVOKEVIRTUAL
-		        // java/lang/Class.getResourceAsStream(Ljava/lang/String;)Ljava/io/InputStream;
-				// "org/neutron/ResourceLoader", "getResourceAsStream", "(Ljava/lang/Class;Ljava/lang/String;)Ljava/io/InputStream;");
+			if ((name.equals("getResourceAsStream")) && (owner.equals("java/lang/Class"))
+					&& desc.equals("(Ljava/lang/String;)Ljava/io/InputStream;")) {
 				mv.visitMethodInsn(INVOKESTATIC, NEW_RESOURCE_LOADER_CLASS, name, "(Ljava/lang/Class;Ljava/lang/String;)Ljava/io/InputStream;");
 				return;
-			} else if ((name.equals("printStackTrace")) && (owner.equals("java/lang/Throwable"))) {
+			} else if ((name.equals("printStackTrace")) && (owner.equals("java/lang/Throwable"))
+					&& desc.equals("()V")) {
 				// INVOKEVIRTUAL java/lang/Throwable.printStackTrace()V
 				mv.visitMethodInsn(INVOKESTATIC, INJECTED_CLASS, name, "(Ljava/lang/Throwable;)V");
 				return;
@@ -161,6 +161,9 @@ public class ChangeCallsMethodVisitor extends MethodAdapter implements Opcodes {
     		if (newHandler == null) {
     			newHandler = new CatchInformation(type);
     			catchInfo.put(handler, newHandler);
+    		} else if (!type.equals(newHandler.type)) {
+    			// Multiple catch types sharing one handler: widen checkcast to java/lang/Throwable
+    			newHandler.type = "java/lang/Throwable";
     		}
     		mv.visitTryCatchBlock(start, end, newHandler.label, type);
     	} else {

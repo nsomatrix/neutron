@@ -327,7 +327,8 @@ public class Main extends JFrame {
 		}
 
 		public InputStream getResourceAsStream(Class origClass, String name) {
-            return MIDletBridge.getCurrentMIDlet().getClass().getResourceAsStream(name);
+			javax.microedition.midlet.MIDlet current = MIDletBridge.getCurrentMIDlet();
+			return current != null ? current.getClass().getResourceAsStream(name) : null;
 		}
 		
 		public boolean platformRequest(final String URL) {
@@ -335,10 +336,13 @@ public class Main extends JFrame {
 				public void run() {
 					boolean opened = false;
 					try {
-						if (java.awt.Desktop.isDesktopSupported()) {
+						java.net.URI uri = new java.net.URI(URL);
+						String scheme = uri.getScheme();
+						if (scheme != null && ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+								&& java.awt.Desktop.isDesktopSupported()) {
 							java.awt.Desktop desktop = java.awt.Desktop.getDesktop();
 							if (desktop.isSupported(java.awt.Desktop.Action.BROWSE)) {
-								desktop.browse(new java.net.URI(URL));
+								desktop.browse(uri);
 								opened = true;
 							}
 						}

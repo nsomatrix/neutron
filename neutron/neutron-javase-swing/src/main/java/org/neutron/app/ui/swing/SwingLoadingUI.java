@@ -134,7 +134,7 @@ public class SwingLoadingUI {
                 return;
             }
 
-            JarFile jar = new JarFile(file);
+            try (JarFile jar = new JarFile(file)) {
             Manifest manifest = jar.getManifest();
             if (manifest != null) {
                 Attributes attr = manifest.getMainAttributes();
@@ -185,8 +185,13 @@ public class SwingLoadingUI {
                     JarEntry iconEntry = jar.getJarEntry(cleanPath);
                     if (iconEntry != null) {
                         try (InputStream is = jar.getInputStream(iconEntry)) {
-                            byte[] bytes = is.readAllBytes();
-                            ImageIcon imgIcon = new ImageIcon(bytes);
+                            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                            byte[] buf = new byte[4096];
+                            int n;
+                            while ((n = is.read(buf)) != -1) {
+                                baos.write(buf, 0, n);
+                            }
+                            ImageIcon imgIcon = new ImageIcon(baos.toByteArray());
                             if (imgIcon.getIconWidth() > 0) {
                                 gameIcon = imgIcon.getImage();
                             }
@@ -194,7 +199,7 @@ public class SwingLoadingUI {
                     }
                 }
             }
-            jar.close();
+            }
 
             // Refresh playtime in case key normalized
             long playtimeSec = PlaytimeTracker.getPlaytimeSeconds(urlString);

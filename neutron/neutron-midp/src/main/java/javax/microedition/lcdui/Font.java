@@ -92,13 +92,15 @@ public final class Font
 	
 	public static Font getFont(int face, int style, int size)
 	{
-		Integer key = new Integer((face << 8) | (size << 4) | style);
-		Font result = (Font) fonts.get(key);
-		if (result == null) {
-			result = new Font(face, style, size);
-			fonts.put(key, result);
+		Integer key = Integer.valueOf((face << 8) | (size << 4) | style);
+		synchronized (fonts) {
+			Font result = (Font) fonts.get(key);
+			if (result == null) {
+				result = new Font(face, style, size);
+				fonts.put(key, result);
+			}
+			return result;
 		}
-		return result;
 	}
 
 	

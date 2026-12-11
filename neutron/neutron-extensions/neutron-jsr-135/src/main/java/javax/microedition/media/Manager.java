@@ -104,8 +104,10 @@ public final class Manager
     		return new VideoCapturePlayer(locator);
     	}
         if (locator.startsWith("http:") || locator.startsWith("https:") || locator.startsWith("file:") || locator.startsWith("jar:")) {
+            InputStream is = null;
+            boolean success = false;
             try {
-                InputStream is = Connector.openInputStream(locator);
+                is = Connector.openInputStream(locator);
                 String type = null;
                 String lower = locator.toLowerCase();
                 if (lower.endsWith(".amr") || lower.endsWith(".amr-nb")) {
@@ -119,13 +121,22 @@ public final class Manager
                 } else if (lower.endsWith(".mmf")) {
                     type = "audio/x-smaf";
                 }
-                return createPlayer(is, type);
+                Player player = createPlayer(is, type);
+                success = true;
+                return player;
             } catch (IOException e) {
                 throw e;
             } catch (MediaException e) {
                 throw e;
             } catch (Exception e) {
                 throw new MediaException("Failed to open locator: " + locator + " (" + e.getMessage() + ")");
+            } finally {
+                if (!success && is != null) {
+                    try {
+                        is.close();
+                    } catch (IOException ignored) {
+                    }
+                }
             }
         }
         throw new MediaException("Unsupported or unrecognized locator: " + locator);

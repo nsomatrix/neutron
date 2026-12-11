@@ -715,53 +715,54 @@ public class Graphics3D
 					hasTexture = true;
 
 					// joint-increment ACTIVE_TEXTURE_UNITS alongside assignment.
-					textures[ACTIVE_TEXTURE_UNITS++] = t;
-					texRepeatS[i] = (t.getWrappingS() == Texture2D.WRAP_REPEAT);
-					texRepeatT[i] = (t.getWrappingT() == Texture2D.WRAP_REPEAT);
+					final int unit = ACTIVE_TEXTURE_UNITS++;
+					textures[unit] = t;
+					texRepeatS[unit] = (t.getWrappingS() == Texture2D.WRAP_REPEAT);
+					texRepeatT[unit] = (t.getWrappingT() == Texture2D.WRAP_REPEAT);
 
-					textr[i].setIdentity();
+					textr[unit].setIdentity();
 					if (t.getImage() != null)
 					{
-						textr[i].postScale(t.getImage().getWidth(), t.getImage().getHeight(), 1.0f);
+						textr[unit].postScale(t.getImage().getWidth(), t.getImage().getHeight(), 1.0f);
 					}
 
 					texcomptr.setIdentity();
 					t.getCompositeTransform(texcomptr);
-					textr[i].postMultiply(texcomptr);
+					textr[unit].postMultiply(texcomptr);
 
-					textr[i].postTranslate(texScaleBias[1], texScaleBias[2], texScaleBias[3]);
-					textr[i].postScale(texScaleBias[0], texScaleBias[0], texScaleBias[0]);
+					textr[unit].postTranslate(texScaleBias[1], texScaleBias[2], texScaleBias[3]);
+					textr[unit].postScale(texScaleBias[0], texScaleBias[0], texScaleBias[0]);
 
-					if (texVerts[i] == null || vertLen > texVerts[i].length)
-						{ texVerts[i] = new float[vertLen]; }
+					if (texVerts[unit] == null || vertLen > texVerts[unit].length)
+						{ texVerts[unit] = new float[vertLen]; }
 
 					// Transform texture coordinates into NDC
-					textr[i].transform(texCoords, texVerts[i], true);
+					textr[unit].transform(texCoords, texVerts[unit], true);
 
 					switch(0)
 					{
 						case MODE_FORCE_DISABLE:
-							mipModes[i] = getMipmapMode(Texture2D.FILTER_BASE_LEVEL);
+							mipModes[unit] = getMipmapMode(Texture2D.FILTER_BASE_LEVEL);
 							break;
 						case MODE_APP_CONTROLLED:
-							mipModes[i] = getMipmapMode(textures[i].getLevelFilter());
+							mipModes[unit] = getMipmapMode(textures[unit].getLevelFilter());
 							break;
 						case MODE_FORCE_ENABLE: // FORCE_NEAREST
-							mipModes[i] = getMipmapMode(Texture2D.FILTER_NEAREST);
+							mipModes[unit] = getMipmapMode(Texture2D.FILTER_NEAREST);
 							break;
 						case 3: // FORCE_LINEAR
-							mipModes[i] = getMipmapMode(Texture2D.FILTER_LINEAR);
+							mipModes[unit] = getMipmapMode(Texture2D.FILTER_LINEAR);
 							break;
 					}
 
-					if(forceMipmappingDebugFlag) { mipModes[i] = getMipmapMode(Texture2D.FILTER_LINEAR); }
+					if(forceMipmappingDebugFlag) { mipModes[unit] = getMipmapMode(Texture2D.FILTER_LINEAR); }
 
 					// Cache the texture blend and wrapping mode here as well.
-					texBlenders[i] = getTextureBlender(((textures[i].getBlending() & 7) << 3) |
-						(textures[i].getImage().getFormat() & 7));
+					texBlenders[unit] = getTextureBlender(((textures[unit].getBlending() & 7) << 3) |
+						(textures[unit].getImage().getFormat() & 7));
 
-					texWrappers[i] = getCoordWrapper(t.getImage().getWidth(), t.getImage().getHeight(),
-						texRepeatS[i], texRepeatT[i], t.isNPOT());
+					texWrappers[unit] = getCoordWrapper(t.getImage().getWidth(), t.getImage().getHeight(),
+						texRepeatS[unit], texRepeatT[unit], t.isNPOT());
 				}
 				else
 				{

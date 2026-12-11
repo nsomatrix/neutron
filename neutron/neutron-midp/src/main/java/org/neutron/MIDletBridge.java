@@ -75,6 +75,12 @@ public class MIDletBridge {
 	}
 	
 	public static void registerMIDletAccess(MIDletAccess accessor) {
+		if (threadMIDletContexts == null) {
+			threadMIDletContexts = new ThreadLocal();
+		}
+		if (midletContexts == null) {
+			midletContexts = java.util.Collections.synchronizedMap(new WeakHashMap());
+		}
 		MIDletContext c = (MIDletContext)threadMIDletContexts.get();
 		if (c == null) {
 			//throw new Error("setThreadMIDletContext should be called");
@@ -234,7 +240,7 @@ public class MIDletBridge {
 		return null;
 	}
 	
-	static Map /*<GameCanvas, GameCanvasKeyAccess>*/ gameCanvasAccesses = new WeakHashMap();	
+	static final Map /*<GameCanvas, GameCanvasKeyAccess>*/ gameCanvasAccesses = java.util.Collections.synchronizedMap(new WeakHashMap());	
 
 	public static GameCanvasKeyAccess getGameCanvasKeyAccess(GameCanvas gameCanvas) {
 		return (GameCanvasKeyAccess) gameCanvasAccesses.get(gameCanvas);

@@ -59,11 +59,6 @@ public class GLContextManager {
     public static synchronized void makeCurrent() {
         if (available && window != 0) {
             GLFW.glfwMakeContextCurrent(window);
-            try {
-                GL.createCapabilities();
-            } catch (Throwable t) {
-                // Ignore if already initialized or failed
-            }
         }
     }
 
@@ -76,6 +71,7 @@ public class GLContextManager {
             GLFW.glfwTerminate();
             available = false;
         }
+        initialized = false;
     }
 }
 

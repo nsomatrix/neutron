@@ -45,9 +45,8 @@ public class Sprite3D extends Node
 		Sprite3D copy = (Sprite3D) super.duplicateImpl();
 
 		copy.scaled = this.scaled;
-		copy.setCrop(this.cropx, this.cropy, this.cropw, this.croph);
-
 		copy.setImage(this.image);
+		copy.setCrop(this.cropx, this.cropy, this.cropw, this.croph);
 		copy.setAppearance(this.getAppearance());
 		return copy;
 	}
@@ -105,7 +104,7 @@ public class Sprite3D extends Node
 		switch (property)
 		{
 			case AnimationTrack.CROP:
-				if (value.length > 2)
+				if (value.length >= 4)
 				{
 					setCrop((int)value[0], (int)value[1], (int) M3GMath.max(-Graphics3D.MAX_TEXTURE_DIMENSION, M3GMath.min(Graphics3D.MAX_TEXTURE_DIMENSION, value[2])),
 							(int) M3GMath.max(-Graphics3D.MAX_TEXTURE_DIMENSION, M3GMath.min(Graphics3D.MAX_TEXTURE_DIMENSION, value[3])));

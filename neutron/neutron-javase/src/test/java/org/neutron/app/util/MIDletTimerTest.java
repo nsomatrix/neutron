@@ -70,5 +70,21 @@ public class MIDletTimerTest {
         Thread.sleep(150);
         assertEquals("Task must not continue executing after cancel()", countAtCancel, runCount.get());
     }
+
+    @Test
+    public void testNamedAndDaemonConstructors() throws Exception {
+        MIDletTimer daemonTimer = new MIDletTimer("TestDaemonTimer", true);
+        final CountDownLatch executed = new CountDownLatch(1);
+        try {
+            daemonTimer.schedule(new MIDletTimerTask() {
+                public void run() {
+                    executed.countDown();
+                }
+            }, 10);
+            assertTrue("Named daemon timer should execute task", executed.await(2, TimeUnit.SECONDS));
+        } finally {
+            daemonTimer.cancel();
+        }
+    }
 }
 

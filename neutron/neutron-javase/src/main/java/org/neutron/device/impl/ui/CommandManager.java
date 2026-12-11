@@ -140,6 +140,8 @@ public class CommandManager
 							commandsTable.setElementAt(commandsTable.elementAt(j - 1), j);
 						}
 					}
+					commandsTable.setElementAt(commandToSort, i);
+					break;
 				}
 			}			
 		}
@@ -155,8 +157,8 @@ public class CommandManager
 		while (menuList.size() > 0) {
 	        menuList.delete(0);
 	    }
+		menuCommands = commandsTable;
 		for (int i = 0; i < commandsTable.size(); i++) {
-			menuCommands = commandsTable;
 			menuList.append(((Command) commandsTable.elementAt(i)).getLabel(), null);
 		}
 	}

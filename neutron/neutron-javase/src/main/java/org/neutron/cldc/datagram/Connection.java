@@ -54,10 +54,15 @@ public class Connection implements DatagramConnection, UDPDatagramConnection, Co
 	private String address;
 
 	public void close() throws IOException {
-		socket.close();
+		if (socket != null) {
+			socket.close();
+		}
 	}
 
 	public int getMaximumLength() throws IOException {
+		if (socket == null) {
+			throw new IOException("Datagram connection is closed");
+		}
 		return Math.min(socket.getReceiveBufferSize(), socket.getSendBufferSize());
 	}
 
@@ -66,6 +71,9 @@ public class Connection implements DatagramConnection, UDPDatagramConnection, Co
 	}
 
 	public void send(Datagram dgram) throws IOException {
+		if (socket == null) {
+			throw new IOException("Datagram connection is closed");
+		}
 		if (!org.neutron.cldc.http.Connection.isAllowNetworkConnection()) {
 			throw new IOException("No network");
 		}
@@ -74,11 +82,14 @@ public class Connection implements DatagramConnection, UDPDatagramConnection, Co
 	}
 
 	public void receive(Datagram dgram) throws IOException {
+		if (socket == null) {
+			throw new IOException("Datagram connection is closed");
+		}
 		if (!org.neutron.cldc.http.Connection.isAllowNetworkConnection()) {
 			throw new IOException("No network");
 		}
 		socket.receive(((DatagramImpl) dgram).getDatagramPacket());
-		((DatagramImpl) dgram).reset();
+		((DatagramImpl) dgram).resetInputStream();
 		org.neutron.device.ui.NetworkActivityTracker.trackRead(dgram.getLength());
 	}
 

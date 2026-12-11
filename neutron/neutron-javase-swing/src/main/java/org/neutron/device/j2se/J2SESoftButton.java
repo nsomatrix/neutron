@@ -224,7 +224,7 @@ public class J2SESoftButton extends J2SEButton implements SoftButton {
 	}
 
 	public void addCommandType(int commandType) {
-		commandTypes.addElement(new Integer(commandType));
+		commandTypes.addElement(Integer.valueOf(commandType));
 	}
 
 }

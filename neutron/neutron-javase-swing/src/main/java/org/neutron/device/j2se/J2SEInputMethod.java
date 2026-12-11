@@ -350,7 +350,7 @@ public class J2SEInputMethod extends InputMethodImpl {
 		eventAlreadyConsumed = false;
 		ignoreButtonRelease = null;
 		if (DeviceFactory.getDevice().hasRepeatEvents()) {
-			if (repeatModeKeyCodes.contains(new Integer(keyCode))) {
+			if (repeatModeKeyCodes.contains(Integer.valueOf(keyCode))) {
 				MIDletAccess ma = MIDletBridge.getMIDletAccess();
 				if (ma == null) {
 					return;
@@ -363,7 +363,7 @@ public class J2SEInputMethod extends InputMethodImpl {
 				eventAlreadyConsumed = true;
 				return;
 			} else {
-				repeatModeKeyCodes.add(new Integer(keyCode));
+				repeatModeKeyCodes.add(Integer.valueOf(keyCode));
 			}
 		}
 
@@ -406,7 +406,7 @@ public class J2SEInputMethod extends InputMethodImpl {
 			keyCode = button.getKeyCode();
 		}
 		if (DeviceFactory.getDevice().hasRepeatEvents()) {
-			repeatModeKeyCodes.remove(new Integer(keyCode));
+			repeatModeKeyCodes.remove(Integer.valueOf(keyCode));
 			synchronized (this) {
 				if (keyReleasedDelayTimer == null) {
 					keyReleasedDelayTimer = org.neutron.util.ThreadUtils.createTimer("InputKeyReleasedDelayTimer");

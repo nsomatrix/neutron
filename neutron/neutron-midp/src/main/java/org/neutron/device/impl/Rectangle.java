@@ -55,7 +55,7 @@ public class Rectangle extends Shape {
 		this.width = rect.width;
 		this.height = rect.height;
 		
-		this.initialized = false;
+		this.initialized = rect.initialized;
 	}
 	
 	public void add(int newx, int newy) {

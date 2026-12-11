@@ -60,13 +60,13 @@ public class PlaytimeTracker {
 
         try (FileInputStream fis = new FileInputStream(f)) {
             XMLElement xml = new XMLElement();
-            StringBuilder sb = new StringBuilder();
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[4096];
             int n;
             while ((n = fis.read(buf)) != -1) {
-                sb.append(new String(buf, 0, n, "UTF-8"));
+                baos.write(buf, 0, n);
             }
-            xml.parseString(sb.toString());
+            xml.parseString(new String(baos.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
             for (Enumeration e = xml.enumerateChildren(); e.hasMoreElements();) {
                 XMLElement gameXml = (XMLElement) e.nextElement();
                 String key = gameXml.getStringAttribute("key");

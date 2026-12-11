@@ -25,6 +25,7 @@
 package org.neutron.app.util;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -46,7 +47,7 @@ import org.neutron.log.Logger;
  */
 public class MIDletTimer extends Timer implements Runnable {
 
-	private static Map midlets = new WeakHashMap();
+	private static final Map midlets = Collections.synchronizedMap(new WeakHashMap());
 
 	private String name;
 
@@ -55,17 +56,38 @@ public class MIDletTimer extends Timer implements Runnable {
 	// TODO use better data structure
 	List tasks;
 	
-	private boolean cancelled;
+	private volatile boolean cancelled;
 
 	private MIDletThread thread;
 	
 	public MIDletTimer() {
-		super();
+		this(false);
+	}
+
+	public MIDletTimer(boolean isDaemon) {
+		super(true);
+		super.cancel();
 		StackTraceElement[] ste = new Throwable().getStackTrace();
-		name = ste[1].getClassName() + "." + ste[1].getMethodName();
+		name = (ste.length > 1) ? (ste[1].getClassName() + "." + ste[1].getMethodName()) : "MIDletTimer";
+		initTimer(isDaemon);
+	}
+
+	public MIDletTimer(String name) {
+		this(name, false);
+	}
+
+	public MIDletTimer(String name, boolean isDaemon) {
+		super(true);
+		super.cancel();
+		this.name = name != null ? name : "MIDletTimer";
+		initTimer(isDaemon);
+	}
+
+	private void initTimer(boolean isDaemon) {
 		tasks = new ArrayList();
 		cancelled = false;
 		thread = new MIDletThread(this);
+		thread.setDaemon(isDaemon);
 		thread.start();
 	}
 
@@ -209,14 +231,16 @@ public class MIDletTimer extends Timer implements Runnable {
 			Logger.error("Creating Timer with no MIDlet context", new Throwable());
 			return;
 		}
-		Map timers = (Map) midlets.get(timer.midletContext);
-		if (timers == null) {
-			// Can't use WeakHashMap Timers are disposed by JVM
-			timers = new HashMap();
-			midlets.put(timer.midletContext, timers);
+		synchronized (midlets) {
+			Map timers = (Map) midlets.get(timer.midletContext);
+			if (timers == null) {
+				// Can't use WeakHashMap Timers are disposed by JVM
+				timers = Collections.synchronizedMap(new HashMap());
+				midlets.put(timer.midletContext, timers);
+			}
+			// Logger.debug("Register timer created from [" + timer.name + "]");
+			timers.put(timer, Boolean.TRUE);
 		}
-		// Logger.debug("Register timer created from [" + timer.name + "]");
-		timers.put(timer, Boolean.TRUE);
 	}
 
 	private static void unregister(MIDletTimer timer) {
@@ -239,10 +263,9 @@ public class MIDletTimer extends Timer implements Runnable {
 		if (midletContext == null) {
 			return;
 		}
-		Map timers = (Map) midlets.get(midletContext);
+		Map timers = (Map) midlets.remove(midletContext);
 		if (timers != null) {
 			terminateTimers(timers);
-			midlets.remove(midletContext);
 		}
 	}
 

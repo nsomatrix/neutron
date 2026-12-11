@@ -440,7 +440,7 @@ public class ChoiceGroup extends Item implements Choice
 				throw new NullPointerException();
 			}
 			if (selectedArray.length < numOfItems) {
-				throw new NullPointerException();
+				throw new IllegalArgumentException();
 			}
 
 			if (numOfItems == 0) {
@@ -538,7 +538,10 @@ public class ChoiceGroup extends Item implements Choice
 	 */
 	int getItemIndexAt(int x, int y)
 	{
-		x -= super.getHeight();
+		y -= super.getHeight();
+		if (y < 0) {
+			return -1;
+		}
 		int testY = 0;
 		for (int i = 0; i < numOfItems; i++) {
 			testY += items[i].getHeight();

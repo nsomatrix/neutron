@@ -24,6 +24,7 @@
  */
 package org.neutron.app.util;
 
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -46,9 +47,9 @@ public class MIDletThread extends Thread {
 	
     static boolean debug = false;
 
-	private static boolean terminator = false;
+	private static volatile boolean terminator = false;
 	
-	private static Map midlets = new WeakHashMap();
+	private static final Map midlets = Collections.synchronizedMap(new WeakHashMap());
 	
     private static int threadInitNumber;
     
@@ -109,13 +110,15 @@ public class MIDletThread extends Thread {
 			Logger.error("Creating thread with no MIDlet context", new Throwable());
 			return;
 		}
-		thread.callLocation  = ThreadUtils.getCallLocation(MIDletThread.class.getName());
-		Map threads = (Map)midlets.get(midletContext);
-		if (threads == null) {
-			threads = new WeakHashMap();
-			midlets.put(midletContext, threads);
+		thread.callLocation = ThreadUtils.getCallLocation(MIDletThread.class.getName());
+		synchronized (midlets) {
+			Map threads = (Map) midlets.get(midletContext);
+			if (threads == null) {
+				threads = Collections.synchronizedMap(new WeakHashMap());
+				midlets.put(midletContext, threads);
+			}
+			threads.put(thread, Boolean.TRUE);
 		}
-		threads.put(thread, Boolean.TRUE);
 	}
 	
 	//TODO overrite run() in user Threads using ASM

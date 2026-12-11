@@ -35,14 +35,21 @@ public class Connection implements ClosedConnection {
 			throw new IOException("No network");
 		}
 
+		if (name == null || !name.startsWith("socket://")) {
+			throw new IllegalArgumentException("Invalid socket URL: " + name);
+		}
 		int port = -1;
 		int portSepIndex = name.lastIndexOf(':');
-		if (portSepIndex == -1) {
+		if (portSepIndex < "socket://".length()) {
 			throw new IllegalArgumentException("Port missing");
 		}
 		String portToParse = name.substring(portSepIndex + 1);
 		if (portToParse.length() > 0) {
-			port = Integer.parseInt(portToParse);
+			try {
+				port = Integer.parseInt(portToParse);
+			} catch (NumberFormatException e) {
+				throw new IllegalArgumentException("Invalid port: " + portToParse);
+			}
 		}
 		String host = name.substring("socket://".length(), portSepIndex);
 

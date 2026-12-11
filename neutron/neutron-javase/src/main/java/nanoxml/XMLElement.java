@@ -1026,7 +1026,7 @@ public class XMLElement {
 		for (Enumeration en = this.children.elements(); en.hasMoreElements();) {
 			XMLElement el = (XMLElement) en.nextElement();
 			String elAttrValue = el.getStringAttribute("name");
-			if ((el.getName().equals(name)) && ((attrValue == elAttrValue) || attrValue.equals(elAttrValue))) {
+			if ((el.getName().equals(name)) && ((attrValue == elAttrValue) || (attrValue != null && attrValue.equals(elAttrValue)))) {
 				return el;
 			}
 		}
@@ -3247,7 +3247,13 @@ public class XMLElement {
 
 		String key = keyBuf.toString();
 
+		if (key.length() == 0) {
+			throw this.unknownEntity(key);
+		}
 		if (key.charAt(0) == '#') {
+			if (key.length() < 2) {
+				throw this.unknownEntity(key);
+			}
 			try {
 				if (key.charAt(1) == 'x') {
 					ch = (char) Integer.parseInt(key.substring(2), 16);

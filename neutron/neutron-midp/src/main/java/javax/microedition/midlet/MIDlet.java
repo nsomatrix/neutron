@@ -34,7 +34,7 @@ import org.neutron.MIDletBridge;
 
 public abstract class MIDlet {
 
-	private boolean destroyed;
+	private volatile boolean destroyed;
 
 	class MIDletAccessor extends MIDletAccess {
 
@@ -53,22 +53,26 @@ public abstract class MIDlet {
 		}
 
 		public void destroyApp(boolean unconditional) throws MIDletStateChangeException {
+			boolean shouldDestroy = unconditional;
 			try {
 				if (!midlet.destroyed) {
 					midlet.destroyApp(unconditional);
 				}
+				shouldDestroy = true;
 			} finally {
-				midlet.destroyed = true;
-				DisplayAccess da = getDisplayAccess();
-				if (da != null) {
-					try {
-						da.clean();
-					} catch (Throwable t) {
-						// Ignore to allow context destruction
+				if (shouldDestroy) {
+					midlet.destroyed = true;
+					DisplayAccess da = getDisplayAccess();
+					if (da != null) {
+						try {
+							da.clean();
+						} catch (Throwable t) {
+							// Ignore to allow context destruction
+						}
+						setDisplayAccess(null);
 					}
-					setDisplayAccess(null);
+					MIDletBridge.destroyMIDletContext(MIDletBridge.getMIDletContext(midlet));
 				}
-				MIDletBridge.destroyMIDletContext(MIDletBridge.getMIDletContext(midlet));
 			}
 		}
 	}

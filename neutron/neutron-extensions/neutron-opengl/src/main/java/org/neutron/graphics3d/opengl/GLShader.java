@@ -14,7 +14,13 @@ public class GLShader {
         String fSource = loadResource(fragmentResource);
 
         int vShader = compileShader(GL20.GL_VERTEX_SHADER, vSource);
-        int fShader = compileShader(GL20.GL_FRAGMENT_SHADER, fSource);
+        int fShader;
+        try {
+            fShader = compileShader(GL20.GL_FRAGMENT_SHADER, fSource);
+        } catch (RuntimeException e) {
+            GL20.glDeleteShader(vShader);
+            throw e;
+        }
 
         programId = GL20.glCreateProgram();
         GL20.glAttachShader(programId, vShader);
@@ -26,6 +32,7 @@ public class GLShader {
             Logger.error("Failed to link GLSL program (" + vertexResource + "): " + log);
             GL20.glDeleteShader(vShader);
             GL20.glDeleteShader(fShader);
+            GL20.glDeleteProgram(programId);
             throw new RuntimeException("Failed to link GLSL program (" + vertexResource + "): " + log);
         }
 

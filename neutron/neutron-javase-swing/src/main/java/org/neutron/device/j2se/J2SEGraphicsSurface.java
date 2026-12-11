@@ -48,11 +48,11 @@ public class J2SEGraphicsSurface implements DirectFrameSurface {
     private static final DirectColorModel NO_ALPHA_COLOR_MODEL = 
         new DirectColorModel(24, 0xff0000, 0x00ff00, 0x0000ff);
     
-    private int[] imageData;
+    private final int[] imageData;
 	
-	private BufferedImage image;
+	private final BufferedImage image;
 	
-	private Graphics2D graphics;
+	private final Graphics2D graphics;
 
 	public J2SEGraphicsSurface(int width, int height, boolean withAlpha, int fillColor) {
         this.imageData = new int[width * height];
@@ -61,16 +61,25 @@ public class J2SEGraphicsSurface implements DirectFrameSurface {
             SampleModel sampleModel = new SinglePixelPackedSampleModel(
                     DataBuffer.TYPE_INT, width, height, new int[] { 0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000 });             
             WritableRaster raster = Raster.createWritableRaster(sampleModel, dataBuffer, new Point(0,0));  
-            this.image = new BufferedImage(ALPHA_COLOR_MODEL, raster, true, new Hashtable());
+            this.image = new BufferedImage(ALPHA_COLOR_MODEL, raster, true, null);
         } else {
             SampleModel sampleModel = new SinglePixelPackedSampleModel(
                     DataBuffer.TYPE_INT, width, height, new int[] { 0xff0000, 0x00ff00, 0x0000ff });             
             WritableRaster raster = Raster.createWritableRaster(sampleModel, dataBuffer, new Point(0,0));  
-            this.image = new BufferedImage(NO_ALPHA_COLOR_MODEL, raster, false, new Hashtable());
+            this.image = new BufferedImage(NO_ALPHA_COLOR_MODEL, raster, false, null);
         }
 		this.graphics = this.image.createGraphics();
-		this.graphics.setColor(new Color(fillColor));
+		this.graphics.setColor(new Color(fillColor, withAlpha));
 		this.graphics.fillRect(0, 0, width, height);
+	}
+
+	public void dispose() {
+		if (graphics != null) {
+			graphics.dispose();
+		}
+		if (image != null) {
+			image.flush();
+		}
 	}
 
 	public Graphics2D getGraphics() {

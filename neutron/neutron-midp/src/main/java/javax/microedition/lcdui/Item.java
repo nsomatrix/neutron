@@ -175,13 +175,13 @@ public abstract class Item
     }
 	
     public void setDefaultCommand(Command cmd) {
-    	ui.setDefaultCommand(cmd);
+    	if (ui != null) {
+    		ui.setDefaultCommand(cmd);
+    	}
     	
         this.defaultCommand = cmd;
         if (cmd != null) {
-            // we should repaint even if the command was added
-            // because the command layout could become different
-            if (commands.contains(cmd))
+            if (!commands.contains(cmd))
             	addCommand(cmd);
             else 
             	repaintOwner();
@@ -196,7 +196,9 @@ public abstract class Item
     
     public void setLabel(String label)	
 	{
-    	ui.setLabel(label);
+    	if (ui != null) {
+    		ui.setLabel(label);
+    	}
     	
 		labelComponent.setText(label);
 		repaint();

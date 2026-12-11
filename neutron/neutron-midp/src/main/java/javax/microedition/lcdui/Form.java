@@ -114,6 +114,7 @@ public class Form extends Screen
 		items[itemNum].setOwner(null);
 		System.arraycopy(items, itemNum + 1, items, itemNum, numOfItems - itemNum - 1);
 		numOfItems--;
+		items[numOfItems] = null;
 		
 		if (focusItemIndex == itemNum) {
 			focusItemIndex = -1;
@@ -197,6 +198,9 @@ public class Form extends Screen
 		items[itemNum] = item;
 		items[itemNum].setOwner(this);
 		numOfItems++;
+		if (focusItemIndex >= itemNum) {
+			focusItemIndex++;
+		}
 		
 		repaint();
 	}

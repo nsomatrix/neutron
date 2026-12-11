@@ -63,7 +63,7 @@ public class RecordStoreImpl extends RecordStore
 	
 	private long lastModified = 0;
 	
-	private transient boolean open;
+	private transient volatile boolean open;
 
 	private transient RecordStoreManager recordStoreManager;
 
@@ -119,9 +119,13 @@ public class RecordStoreImpl extends RecordStore
 			lastRecordId = recordId;
 		}
 		dis.readInt(); // TODO Tag
-		byte[] data = new byte[dis.readInt()];
-		dis.read(data, 0, data.length);
-		this.records.put(new Integer(recordId), data);
+		int len = dis.readInt();
+		if (len < 0) {
+			throw new IOException("Invalid negative record length: " + len);
+		}
+		byte[] data = new byte[len];
+		dis.readFully(data);
+		this.records.put(Integer.valueOf(recordId), data);
 	}
 	
 	
@@ -156,7 +160,7 @@ public class RecordStoreImpl extends RecordStore
 				dos.write(data);
 			}
 		} catch (RecordStoreException e) {
-			throw new IOException();
+			throw new IOException("Failed to write record " + recordId, e);
 		}
 	}
 
@@ -351,13 +355,13 @@ public class RecordStoreImpl extends RecordStore
 		    System.arraycopy(data, offset, recordData, 0, numBytes);
 		}
 		
-		int nextRecordID = getNextRecordID();
+		int nextRecordID;
 		synchronized (this) {
-		    records.put(new Integer(nextRecordID), recordData);
-		    version++;
-		    lastModified = System.currentTimeMillis();
-		    lastRecordId++;
-		    size++;
+			nextRecordID = ++lastRecordId;
+			records.put(Integer.valueOf(nextRecordID), recordData);
+			version++;
+			lastModified = System.currentTimeMillis();
+			size++;
 		}
 		
         recordStoreManager.saveRecord(this, nextRecordID);
@@ -458,12 +462,14 @@ public class RecordStoreImpl extends RecordStore
 		}		
 
 		byte[] recordData = new byte[numBytes];
-		System.arraycopy(newData, offset, recordData, 0, numBytes);
+		if (newData != null) {
+			System.arraycopy(newData, offset, recordData, 0, numBytes);
+		}
 		
 		synchronized (this) {
 			// throws InvalidRecordIDException when no record found
 			getRecord(recordId);
-		    records.put(new Integer(recordId), recordData);
+		    records.put(Integer.valueOf(recordId), recordData);
 		    version++;
 		    lastModified = System.currentTimeMillis();
 		}

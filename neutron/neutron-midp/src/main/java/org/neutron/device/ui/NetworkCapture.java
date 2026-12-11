@@ -1,9 +1,11 @@
 package org.neutron.device.ui;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Deque;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class NetworkCapture {
 	public enum Type { HTTP, SOCKET }
@@ -30,9 +32,9 @@ public class NetworkCapture {
 	}
 
 	private static final int MAX_EVENTS = 200;
-	private static final List events = Collections.synchronizedList(new ArrayList());
-	private static final List listeners = Collections.synchronizedList(new ArrayList());
-	private static boolean enabled = true;
+	private static final Deque<NetworkEvent> events = new ArrayDeque<NetworkEvent>();
+	private static final List<NetworkCaptureListener> listeners = new CopyOnWriteArrayList<NetworkCaptureListener>();
+	private static volatile boolean enabled = true;
 
 	public static boolean isEnabled() {
 		return enabled;
@@ -43,7 +45,9 @@ public class NetworkCapture {
 	}
 
 	public static void addListener(NetworkCaptureListener listener) {
-		listeners.add(listener);
+		if (listener != null && !listeners.contains(listener)) {
+			listeners.add(listener);
+		}
 	}
 
 	public static void removeListener(NetworkCaptureListener listener) {
@@ -56,35 +60,33 @@ public class NetworkCapture {
 		}
 		NetworkEvent event = new NetworkEvent(type, urlOrHost, methodOrPort, status);
 		synchronized (events) {
-			events.add(event);
+			events.addLast(event);
 			if (events.size() > MAX_EVENTS) {
-				events.remove(0);
+				events.removeFirst();
 			}
 		}
-		synchronized (listeners) {
-			for (int i = 0; i < listeners.size(); i++) {
-				try {
-					((NetworkCaptureListener) listeners.get(i)).onNetworkEvent(event);
-				} catch (Exception e) {
-				}
+		for (NetworkCaptureListener listener : listeners) {
+			try {
+				listener.onNetworkEvent(event);
+			} catch (Exception ignored) {
 			}
 		}
 	}
 
-	public static List getEvents() {
+	public static List<NetworkEvent> getEvents() {
 		synchronized (events) {
-			return new ArrayList(events);
+			return new ArrayList<NetworkEvent>(events);
 		}
 	}
 
 	public static void clear() {
-		events.clear();
-		synchronized (listeners) {
-			for (int i = 0; i < listeners.size(); i++) {
-				try {
-					((NetworkCaptureListener) listeners.get(i)).onCleared();
-				} catch (Exception e) {
-				}
+		synchronized (events) {
+			events.clear();
+		}
+		for (NetworkCaptureListener listener : listeners) {
+			try {
+				listener.onCleared();
+			} catch (Exception ignored) {
 			}
 		}
 	}

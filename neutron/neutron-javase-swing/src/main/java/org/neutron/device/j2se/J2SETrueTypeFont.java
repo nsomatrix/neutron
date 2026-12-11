@@ -124,8 +124,8 @@ public class J2SETrueTypeFont implements J2SEFont {
 				graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
 			}
 
-			try {
-				Font baseFont = Font.createFont(Font.TRUETYPE_FONT, url.openStream());
+			try (java.io.InputStream is = url.openStream()) {
+				Font baseFont = Font.createFont(Font.TRUETYPE_FONT, is);
 				fontMetrics = graphics.getFontMetrics(baseFont.deriveFont(awtStyle, size));
 				initialized = true;
 			} catch (FontFormatException ex) {

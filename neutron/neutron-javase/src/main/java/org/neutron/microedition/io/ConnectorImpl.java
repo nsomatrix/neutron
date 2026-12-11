@@ -111,7 +111,7 @@ public class ConnectorImpl extends ConnectorAdapter {
 			if (Connection.class.isAssignableFrom(interfaces[i])) {
 				connectionClass = interfaces[i];
 				break;
-			} else if (interfaces[i].getClass().getName().equals(Connection.class.getName())) {
+			} else if (interfaces[i].getName().equals(Connection.class.getName())) {
 				Logger.debugClassLoader("ME2 Connection.class", Connection.class);
 				Logger.debugClassLoader(name + " Connection.class", interfaces[i]);
 				Logger.error("Connection interface loaded by different ClassLoader");

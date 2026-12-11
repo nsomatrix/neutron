@@ -237,6 +237,9 @@ public class FileRecordStoreManager implements RecordStoreManager {
 
 	public void deleteStores() {
 		String[] stores = listRecordStores();
+		if (stores == null) {
+			return;
+		}
 		for (int i = 0; i < stores.length; i++) {
 			String store = stores[i];
 			try {
@@ -277,6 +280,9 @@ public class FileRecordStoreManager implements RecordStoreManager {
 			throw e;
 		} catch (IOException e) {
 			Logger.error("RecordStore.loadFromDisk: ERROR reading " + recordStoreFile.getName(), e);
+			FileNotFoundException fnfe = new FileNotFoundException("Corrupted record store: " + recordStoreFile.getName());
+			fnfe.initCause(e);
+			throw fnfe;
 		}
 		return store;
 	}

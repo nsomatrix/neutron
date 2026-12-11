@@ -1088,9 +1088,13 @@ public class Common implements Neutron, CommonInterface {
                 } else if (arg.equals("-Xautotest")) {
                     autoTests = true;
                 } else if (arg.equals("--propertiesjad")) {
-                    File file = new File((String) argsIterator.next());
+                    if (!argsIterator.hasNext()) {
+                        throw new ConfigurationException(I18n.get("error.midlet.wrong_args"));
+                    }
+                    String jadArg = (String) argsIterator.next();
                     argsIterator.remove();
-                    propertiesJad = file.exists() ? IOUtils.getCanonicalFileURL(file) : arg;
+                    File file = new File(jadArg);
+                    propertiesJad = file.exists() ? IOUtils.getCanonicalFileURL(file) : jadArg;
                 } else if (arg.equals("--appclassloader")) {
                     if (clConfig == null) {
                         Message.error(I18n.get("common.error"), I18n.get("error.midlet.wrong_args"));
@@ -1140,7 +1144,10 @@ public class Common implements Neutron, CommonInterface {
                 } else if (arg.equals("--quit")) {
                     exitOnMIDletDestroy = true;
                 } else if (arg.equals("--logCallLocation")) {
-                    Logger.setLocationEnabled(Boolean.valueOf((String) argsIterator.next()).booleanValue());
+                    if (argsIterator.hasNext()) {
+                        Logger.setLocationEnabled(Boolean.valueOf((String) argsIterator.next()).booleanValue());
+                        argsIterator.remove();
+                    }
                 } else if (arg.equals("--traceClassLoading")) {
                     MIDletClassLoader.traceClassLoading = true;
                 } else if (arg.equals("--traceSystemClassLoading")) {

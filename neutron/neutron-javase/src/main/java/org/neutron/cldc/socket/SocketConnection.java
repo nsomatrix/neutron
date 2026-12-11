@@ -111,7 +111,7 @@ public class SocketConnection implements javax.microedition.io.SocketConnection 
 
 	public int getSocketOption(byte option) throws IllegalArgumentException,
 			IOException {
-		if (socket != null && socket.isClosed()) {
+		if (socket == null || socket.isClosed()) {
 			throw new IOException();
 		}
 		switch (option) {
@@ -145,7 +145,7 @@ public class SocketConnection implements javax.microedition.io.SocketConnection 
 
 	public void setSocketOption(byte option, int value)
 			throws IllegalArgumentException, IOException {
-		if (socket.isClosed()) {
+		if (socket == null || socket.isClosed()) {
 			throw new IOException();
 		}
 		switch (option) {

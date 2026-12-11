@@ -118,4 +118,23 @@ public class FileRecordStoreManagerTest {
             }
         }
     }
+
+    @Test
+    public void testDeleteStoresWhenEmptyDoesNotThrowNpe() {
+        manager.deleteStores();
+    }
+
+    @Test(expected = java.io.IOException.class)
+    public void testReadRecordRejectsNegativeLength() throws Exception {
+        org.neutron.util.RecordStoreImpl store = new org.neutron.util.RecordStoreImpl(manager, "CorruptTest");
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        java.io.DataOutputStream dos = new java.io.DataOutputStream(baos);
+        dos.writeInt(1); // recordId
+        dos.writeInt(0); // tag
+        dos.writeInt(-5); // negative length
+        dos.flush();
+
+        java.io.DataInputStream dis = new java.io.DataInputStream(new java.io.ByteArrayInputStream(baos.toByteArray()));
+        store.readRecord(dis);
+    }
 }
