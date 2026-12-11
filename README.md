@@ -72,8 +72,8 @@ Neutron is published as two self-contained executable JARs with identical J2ME A
 
 | Edition | File | Size | SHA-256 Checksum | Notes |
 |---------|------|------|------------------|-------|
-| **Express Edition** | `neutron-1.6.0.jar` | ~782 KB | `420790937a337e77913fc873531a078967ca80de2cf43a37f6ece740010b18d0` | Full desktop edition with FlatLaf themes, multi-language support, Library Explorer, and graphical menus. |
-| **Cloud Edition** | `neutron-core-1.6.0.jar` | ~529 KB | `d519298fef039f4af77bf63b1da99fb1bbe06369862e86d80b7ac4a4e2d88e83` | Streamlined edition built for VPS environments and memory-constrained systems, delivering rapid startup and responsive performance. |
+| **Express Edition** | `neutron-1.6.0.jar` | ~783 KB | `8711274dd0682e5111768be4d506de6072d85a0006b7b07f32d12af9e8070134` | Full desktop edition with FlatLaf themes, multi-language support, Library Explorer, and graphical menus. |
+| **Cloud Edition** | `neutron-core-1.6.0.jar` | ~530 KB | `37c69a74f26c961a39db0dc43fa0b048d61a74ce387227ad4cab83971381f93d` | Streamlined edition built for VPS environments and memory-constrained systems, delivering rapid startup and responsive performance. |
 
 ---
 

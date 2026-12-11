@@ -84,7 +84,11 @@ public class J2SEDeviceButtonsHelper {
 	}
 
 	public static J2SEButton getButton(KeyEvent ev) {
-		DeviceInformation inf = getDeviceInformation();
+		return getButton(DeviceFactory.getDevice(), ev);
+	}
+
+	static J2SEButton getButton(Device dev, KeyEvent ev) {
+		DeviceInformation inf = getDeviceInformation(dev);
 		J2SEButton button = (J2SEButton) inf.keyboardCharCodes.get(Integer.valueOf(ev.getKeyChar()));
 		if (button != null) {
 			return button;
@@ -93,12 +97,15 @@ public class J2SEDeviceButtonsHelper {
 	}
 
 	public static J2SEButton getButton(ButtonName functionalName) {
-		DeviceInformation inf = getDeviceInformation();
+		return getButton(DeviceFactory.getDevice(), functionalName);
+	}
+
+	static J2SEButton getButton(Device dev, ButtonName functionalName) {
+		DeviceInformation inf = getDeviceInformation(dev);
 		return (J2SEButton) inf.functions.get(functionalName);
 	}
 
-	private static DeviceInformation getDeviceInformation() {
-		Device dev = DeviceFactory.getDevice();
+	private static DeviceInformation getDeviceInformation(Device dev) {
 		DeviceInformation inf;
 		synchronized (J2SEDeviceButtonsHelper.class) {
 			inf = (DeviceInformation) devices.get(dev);
@@ -110,20 +117,28 @@ public class J2SEDeviceButtonsHelper {
 		return inf;
 	}
 
+	private static void indexButton(DeviceInformation inf, J2SEButton button) {
+		int keyCodes[] = button.getKeyboardKeyCodes();
+		if (keyCodes != null) {
+			for (int i = 0; i < keyCodes.length; i++) {
+				inf.keyboardKeyCodes.put(Integer.valueOf(keyCodes[i]), button);
+			}
+		}
+		char charCodes[] = button.getKeyboardCharCodes();
+		if (charCodes != null) {
+			for (int i = 0; i < charCodes.length; i++) {
+				inf.keyboardCharCodes.put(Integer.valueOf(charCodes[i]), button);
+			}
+		}
+		inf.functions.put(button.getFunctionalName(), button);
+	}
+
 	private static DeviceInformation createDeviceInformation(Device dev) {
 		DeviceInformation inf = new DeviceInformation();
 		boolean hasModeChange = false;
 		for (Enumeration en = dev.getButtons().elements(); en.hasMoreElements();) {
 			J2SEButton button = (J2SEButton) en.nextElement();
-			int keyCodes[] = button.getKeyboardKeyCodes();
-			for (int i = 0; i < keyCodes.length; i++) {
-				inf.keyboardKeyCodes.put(Integer.valueOf(keyCodes[i]), button);
-			}
-			char charCodes[] = button.getKeyboardCharCodes();
-			for (int i = 0; i < charCodes.length; i++) {
-				inf.keyboardCharCodes.put(Integer.valueOf(charCodes[i]), button);
-			}
-			inf.functions.put(button.getFunctionalName(), button);
+			indexButton(inf, button);
 			if (button.isModeChange()) {
 				hasModeChange = true;
 			}
@@ -140,10 +155,14 @@ public class J2SEDeviceButtonsHelper {
 		}
 
 		if (inf.functions.get(ButtonName.DELETE) == null) {
-			dev.getButtons().add(new J2SEButton(ButtonName.DELETE));
+			J2SEButton deleteBtn = new J2SEButton(ButtonName.DELETE);
+			dev.getButtons().add(deleteBtn);
+			indexButton(inf, deleteBtn);
 		}
 		if (inf.functions.get(ButtonName.BACK_SPACE) == null) {
-			dev.getButtons().add(new J2SEButton(ButtonName.BACK_SPACE));
+			J2SEButton backSpaceBtn = new J2SEButton(ButtonName.BACK_SPACE);
+			dev.getButtons().add(backSpaceBtn);
+			indexButton(inf, backSpaceBtn);
 		}
 		return inf;
 	}
