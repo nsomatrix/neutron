@@ -48,10 +48,10 @@ Instead of interpreting mobile instructions step-by-step, Neutron adapts MIDlet 
 - **Flexible Launch Options:** Drag-and-drop `.jar` or `.jad` files, load from a URL, launch from the command line, or organize local collections with the built-in Library Explorer.
 
 ### Display, Scaling & Themes
-- **Image Scaling:** Nearest Neighbor, Scale2x, Bilinear, Bicubic, and xBRZ (`2x` to `6x`) filters.
+- **Image Scaling:** Nearest Neighbor, Bilinear, and xBRZ (`2x`, `4x`) filters with optional CRT scanline and LCD grid overlays.
 - **Retro Filters & Color Controls:** Optional CRT scanlines and LCD grid overlays, plus live sliders for brightness, contrast, gamma, saturation, sharpness, ghosting, and color inversion.
 - **Window Modes:** Borderless fullscreen (**Controls → Fullscreen**) and preset or custom screen resolutions (`--resizableDevice`).
-- **Desktop Themes (Express):** Light, Dark, IntelliJ, Dracula, macOS Light, macOS Dark, and System UI themes.
+- **Desktop Themes:** Light, Dark, and System look-and-feel themes.
 
 ### 3D, Audio & Mobile Extensions
 - **3D Mobile Graphics:** Pure-Java software rasterizers for JSR-184 (M3G) and MascotCapsule Micro3D v3.

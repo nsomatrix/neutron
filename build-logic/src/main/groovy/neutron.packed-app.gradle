@@ -13,12 +13,14 @@ interface NeutronPackedAppExtension {
     Property<String> getAppBaseName()
     RegularFileProperty getProguardConfig()
     ListProperty<String> getPayloadExcludes()
+    ListProperty<String> getLauncherIncludes()
     Property<Boolean> getVerifyFlatLaf()
 }
 
 def neutronApp = extensions.create('neutronApp', NeutronPackedAppExtension)
 neutronApp.proguardConfig.convention(layout.projectDirectory.file('proguard.pro'))
 neutronApp.payloadExcludes.convention([])
+neutronApp.launcherIncludes.convention([])
 neutronApp.verifyFlatLaf.convention(false)
 
 def buildType = providers.gradleProperty('buildType').getOrElse('dev').toLowerCase()
@@ -215,11 +217,14 @@ afterEvaluate {
     }
 
     def launcherClassPattern = neutronApp.launcherMainClass.get().replace('.', '/') + '*.class'
+    def launcherIncludes = neutronApp.launcherIncludes.get()
     rawLauncherJar.configure {
         from(sourceSets.main.output.classesDirs) {
             include(launcherClassPattern)
+            launcherIncludes.each { include(it) }
         }
         include(launcherClassPattern)
+        launcherIncludes.each { include(it) }
     }
 
     proguardLauncher.configure {

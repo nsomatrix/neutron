@@ -31,7 +31,7 @@ import org.neutron.app.util.PlaytimeTracker;
  * 
  * Design Principles:
  *  - 100% Native Theme Adaptive: dynamically derives all backgrounds, text, surfaces,
- *    borders, and accents from UIManager (FlatLaf Dark/Light, Mac, Dracula, System).
+ *    borders, and accents from UIManager (Light, Dark, System).
  *  - Modern, Clean Minimalist UI: replaces segmented XP-style blocks with a smooth continuous
  *    progress track, elevated card layout, and anti-aliased geometry.
  *  - Clear & Human Status: simplified labels with zero low-level jargon and no ellipsis.

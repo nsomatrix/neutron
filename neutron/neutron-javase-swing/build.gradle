@@ -5,6 +5,7 @@ plugins {
 neutronApp {
     launcherMainClass = 'org.neutron.app.SwingLauncher'
     appBaseName = 'neutron-javase-swing'
+    launcherIncludes = ['org/neutron/app/PayloadLauncher*.class']
     verifyFlatLaf = true
     payloadExcludes = [
         'com/formdev/flatlaf/natives/**',

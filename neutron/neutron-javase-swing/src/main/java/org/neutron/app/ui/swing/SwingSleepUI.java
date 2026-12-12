@@ -7,7 +7,6 @@ package org.neutron.app.ui.swing;
 
 import java.awt.AlphaComposite;
 import java.awt.Color;
-import java.awt.Composite;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -42,8 +41,22 @@ public class SwingSleepUI {
     private static final long FADE_OUT_DURATION = 350; // 350ms smooth fade-out
     private static volatile float currentAlpha = 0.0f;
     private static final Color DOT_GREEN = new Color(46, 204, 113); // Industry standard emerald green matching statusbar and network overlay ping
+    private static final Color BACKDROP_TINT = new Color(0, 0, 0, 45);
+    private static final float[] VIGNETTE_DISTANCES = { 0.0f, 0.65f, 1.0f };
+    private static final Color[] VIGNETTE_COLORS = {
+        new Color(5, 8, 15, 20),   // Center clear
+        new Color(4, 6, 12, 80),   // Mid soft shade
+        new Color(2, 3, 6, 150)    // Edge gentle vignette
+    };
     private static final String LOGO_RESOURCE = "/org/neutron/icon.png";
     private static final BufferedImage LOGO_IMAGE = loadLogoImage();
+
+    private static RadialGradientPaint cachedVignettePaint;
+    private static int cachedVignetteWidth = -1;
+    private static int cachedVignetteHeight = -1;
+
+    private static long cachedUptimeSeconds = -1L;
+    private static String cachedUptimeText = "00m 00s";
 
     private static String cachedFontFamily = null;
     private static Font cachedTitleFont = null;
@@ -307,62 +320,74 @@ public class SwingSleepUI {
 
         if (currentAlpha <= 0.001f) return;
 
-        Graphics2D g2 = (Graphics2D) g;
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+        Graphics2D g2 = (Graphics2D) g.create();
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
 
-        Composite oldComp = g2.getComposite();
-        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, currentAlpha));
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, currentAlpha));
 
-        // 1. Draw Crisp Light Blurred Game Snapshot
-        if (cachedBlurredSnapshot != null) {
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            g2.drawImage(cachedBlurredSnapshot, 0, 0, width, height, null);
-        } else {
-            Color panelBg = UIManager.getColor("Panel.background");
-            if (panelBg == null) panelBg = new Color(20, 24, 32);
-            g2.setColor(panelBg);
+            // 1. Draw Crisp Light Blurred Game Snapshot
+            if (cachedBlurredSnapshot != null) {
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                g2.drawImage(cachedBlurredSnapshot, 0, 0, width, height, null);
+            } else {
+                Color panelBg = UIManager.getColor("Panel.background");
+                if (panelBg == null) panelBg = new Color(20, 24, 32);
+                g2.setColor(panelBg);
+                g2.fillRect(0, 0, width, height);
+            }
+
+            // 2. Ultra-Light Dark Tint Layer (keeps game frame vibrant & clear)
+            g2.setColor(BACKDROP_TINT);
             g2.fillRect(0, 0, width, height);
+
+            // 3. Soft Radial Vignette Overlay
+            g2.setPaint(getVignettePaint(width, height));
+            g2.fillRect(0, 0, width, height);
+
+            // 4. Center Content (Branding Title, System Uptime & Pulsing Wake Prompt)
+            drawSleepCenterContent(g2, width, height);
+        } finally {
+            g2.dispose();
         }
+    }
 
-        // 2. Ultra-Light Dark Tint Layer (keeps game frame vibrant & clear)
-        g2.setColor(new Color(0, 0, 0, 45));
-        g2.fillRect(0, 0, width, height);
-
-        // 3. Soft Radial Vignette Overlay
-        Point2D center = new Point2D.Float(width / 2.0f, height / 2.0f);
-        float radius = Math.max(width, height) * 0.75f;
-        float[] dist = {0.0f, 0.65f, 1.0f};
-        Color[] colors = {
-            new Color(5, 8, 15, 20),   // Center clear
-            new Color(4, 6, 12, 80),   // Mid soft shade
-            new Color(2, 3, 6, 150)    // Edge gentle vignette
-        };
-        g2.setPaint(new RadialGradientPaint(center, radius, dist, colors));
-        g2.fillRect(0, 0, width, height);
-
-        // 4. Center Content (Branding Title, System Uptime & Pulsing Wake Prompt)
-        drawSleepCenterContent(g2, width, height);
-
-        g2.setComposite(oldComp);
+    private static synchronized RadialGradientPaint getVignettePaint(int width, int height) {
+        if (cachedVignettePaint == null || cachedVignetteWidth != width || cachedVignetteHeight != height) {
+            float radius = Math.max(width, height) * 0.75f;
+            Point2D center = new Point2D.Float(width / 2.0f, height / 2.0f);
+            cachedVignettePaint = new RadialGradientPaint(center, radius, VIGNETTE_DISTANCES, VIGNETTE_COLORS);
+            cachedVignetteWidth = width;
+            cachedVignetteHeight = height;
+        }
+        return cachedVignettePaint;
     }
 
     private static String getFormattedUptime() {
         try {
-            long uptimeMs = java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime();
-            long seconds = uptimeMs / 1000;
+            long uptimeSeconds = java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime() / 1000L;
+            if (uptimeSeconds == cachedUptimeSeconds) {
+                return cachedUptimeText;
+            }
+
+            long seconds = uptimeSeconds;
             long minutes = seconds / 60;
             long hours = minutes / 60;
             long days = hours / 24;
 
+            String formatted;
             if (days > 0) {
-                return String.format("%dd %02dh %02dm", days, hours % 24, minutes % 60);
+                formatted = String.format("%dd %02dh %02dm", days, hours % 24, minutes % 60);
             } else if (hours > 0) {
-                return String.format("%02dh %02dm %02ds", hours, minutes % 60, seconds % 60);
+                formatted = String.format("%02dh %02dm %02ds", hours, minutes % 60, seconds % 60);
             } else {
-                return String.format("%02dm %02ds", minutes, seconds % 60);
+                formatted = String.format("%02dm %02ds", minutes, seconds % 60);
             }
+            cachedUptimeSeconds = uptimeSeconds;
+            cachedUptimeText = formatted;
+            return formatted;
         } catch (Throwable t) {
             return "00m 00s";
         }

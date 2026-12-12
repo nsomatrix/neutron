@@ -43,9 +43,10 @@ public class LauncherCanvas extends Canvas {
     // 3D wireframe background animation state (active only in empty idle state)
     private final WireframeCoreRenderer wireframeCore = new WireframeCoreRenderer();
     private Timer animTimer;
-    private long lastFrameNanos;
+    private volatile long lastFrameNanos;
     private int lastDragX;
     private int lastDragY;
+    private boolean shown;
 
     public LauncherCanvas(Launcher launcher) {
         this.launcher = launcher;
@@ -70,12 +71,23 @@ public class LauncherCanvas extends Canvas {
     }
 
     protected void showNotify() {
+        shown = true;
         startAnimationLoop();
         repaint();
     }
 
     protected void hideNotify() {
+        shown = false;
         stopAnimationLoop();
+    }
+
+    private void updateAnimationLoop() {
+        Vector entries = Launcher.midletEntries;
+        if (shown && (entries == null || entries.size() == 0)) {
+            startAnimationLoop();
+        } else {
+            stopAnimationLoop();
+        }
     }
 
     private synchronized void startAnimationLoop() {
@@ -88,7 +100,7 @@ public class LauncherCanvas extends Canvas {
         }
         lastFrameNanos = System.nanoTime();
         animTimer = new Timer("NeutronLauncherAnim", true);
-        animTimer.scheduleAtFixedRate(new TimerTask() {
+        animTimer.schedule(new TimerTask() {
             public void run() {
                 Vector currentEntries = Launcher.midletEntries;
                 if (currentEntries != null && currentEntries.size() > 0) {
@@ -149,6 +161,7 @@ public class LauncherCanvas extends Canvas {
         g.fillRect(0, 0, w, h);
 
         // Draw Content Area
+        updateAnimationLoop();
         Vector entries = Launcher.midletEntries;
         if (entries == null || entries.size() == 0) {
             drawEmptyState(g, w, h, bgColor, fgColor, isDark);
@@ -256,8 +269,8 @@ public class LauncherCanvas extends Canvas {
         int gap = LIST_ITEM_GAP;
         int padding = LIST_PADDING;
         
-        int availableHeight = h - listStartY - 56;
-        int maxVisibleItems = availableHeight / (itemH + gap);
+        int availableHeight = Math.max(0, h - listStartY - 56);
+        int maxVisibleItems = Math.max(1, availableHeight / (itemH + gap));
 
         // Scroll logic
         if (selectedIndex >= scrollOffset + maxVisibleItems) {
@@ -412,8 +425,8 @@ public class LauncherCanvas extends Canvas {
         }
 
         // 2. Check if a card is clicked
-        int availableHeight = h - listStartY - 56;
-        int maxVisibleItems = availableHeight / (itemH + gap);
+        int availableHeight = Math.max(0, h - listStartY - 56);
+        int maxVisibleItems = Math.max(1, availableHeight / (itemH + gap));
         int drawCount = Math.min(entries.size() - scrollOffset, maxVisibleItems);
 
         for (int i = 0; i < drawCount; i++) {

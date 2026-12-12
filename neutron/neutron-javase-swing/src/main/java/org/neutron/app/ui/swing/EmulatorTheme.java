@@ -62,6 +62,9 @@ public enum EmulatorTheme {
 	private static Method flatLafIsDarkMethod;
 	private static Method flatLafUpdateUIMethod;
 
+	private static volatile javax.swing.LookAndFeel cachedLookAndFeel;
+	private static volatile boolean cachedDark;
+
 	private static void ensureFlatLafLoaded() {
 		if (flatLafChecked) {
 			return;
@@ -97,19 +100,35 @@ public enum EmulatorTheme {
 		try {
 			Class<?> lafClass = Class.forName(lafClassName);
 			Method setupMethod = lafClass.getMethod("setup");
-			setupMethod.invoke(null);
+			Object applied = setupMethod.invoke(null);
+			if (applied instanceof Boolean && !((Boolean) applied).booleanValue()) {
+				return false;
+			}
 			flatLafUpdateUIMethod.invoke(null);
 			return true;
-		} catch (Exception e) {
+		} catch (Exception | LinkageError e) {
 			return false;
 		}
 	}
 
 	public static boolean isDark() {
+		javax.swing.LookAndFeel currentLookAndFeel = UIManager.getLookAndFeel();
+		if (currentLookAndFeel != cachedLookAndFeel) {
+			synchronized (EmulatorTheme.class) {
+				if (currentLookAndFeel != cachedLookAndFeel) {
+					cachedDark = detectDark();
+					cachedLookAndFeel = currentLookAndFeel;
+				}
+			}
+		}
+		return cachedDark;
+	}
+
+	private static boolean detectDark() {
 		if (isFlatLafAvailable() && flatLafIsDarkMethod != null) {
 			try {
 				return ((Boolean) flatLafIsDarkMethod.invoke(null)).booleanValue();
-			} catch (Exception ignored) {
+			} catch (Exception | LinkageError ignored) {
 				// Fall back to UIManager luminance check below
 			}
 		}

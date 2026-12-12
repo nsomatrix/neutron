@@ -32,6 +32,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -1078,25 +1080,15 @@ public class Config {
 			return DEFAULT_THEME;
 		}
 		try {
-			java.io.InputStream is = new java.io.BufferedInputStream(new java.io.FileInputStream(configFile));
-			String xml = "";
-			try {
-				while (is.available() > 0) {
-					byte[] b = new byte[is.available()];
-					is.read(b);
-					xml += new String(b);
-				}
-				XMLElement xmlRoot = new XMLElement();
-				xmlRoot.parseString(xml);
-				XMLElement optionsXml = xmlRoot.getChild("options");
-				if (optionsXml != null) {
-					return optionsXml.getChildString("theme", DEFAULT_THEME);
-				}
-			} finally {
-				is.close();
+			String xml = new String(Files.readAllBytes(configFile.toPath()), StandardCharsets.UTF_8);
+			XMLElement xmlRoot = new XMLElement();
+			xmlRoot.parseString(xml);
+			XMLElement optionsXml = xmlRoot.getChild("options");
+			if (optionsXml != null) {
+				return optionsXml.getChildString("theme", DEFAULT_THEME);
 			}
 		} catch (Exception ex) {
-			// ignore, fallback to default
+			// Ignore unreadable or malformed configuration and use the default theme.
 		}
 		return DEFAULT_THEME;
 	}

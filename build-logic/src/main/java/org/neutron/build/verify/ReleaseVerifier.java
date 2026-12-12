@@ -151,6 +151,8 @@ public final class ReleaseVerifier {
 
         try {
             String[] lafClasses = {
+                "com.formdev.flatlaf.FlatLightLaf",
+                "com.formdev.flatlaf.FlatDarkLaf",
                 "com.formdev.flatlaf.themes.FlatMacLightLaf",
                 "com.formdev.flatlaf.themes.FlatMacDarkLaf"
             };

@@ -153,6 +153,16 @@
     public static boolean isLafDark();
     public static void updateUI();
 }
+# macOS themes extend these parents; their class names must survive ProGuard
+# repackaging so FlatLaf can locate FlatLightLaf.properties/FlatDarkLaf.properties.
+-keep class com.formdev.flatlaf.FlatLightLaf {
+    public static boolean setup();
+    <init>();
+}
+-keep class com.formdev.flatlaf.FlatDarkLaf {
+    public static boolean setup();
+    <init>();
+}
 -keep class com.formdev.flatlaf.themes.FlatMacDarkLaf {
     public static boolean setup();
     <init>();

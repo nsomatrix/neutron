@@ -5,6 +5,7 @@ plugins {
 neutronApp {
     launcherMainClass = 'org.neutron.app.CoreLauncher'
     appBaseName = 'neutron-core'
+    launcherIncludes = ['org/neutron/app/PayloadLauncher*.class']
 }
 
 sourceSets {
