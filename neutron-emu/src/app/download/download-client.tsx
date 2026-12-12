@@ -26,10 +26,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import logoImg from "@/assets/ntn.png";
 
-const EXPRESS_JAR_SHA256 = "e9a39f550a18a09dd6d83a94570e2808ff88999e2bff73924343eca7723d598d";
+const EXPRESS_JAR_SHA256 = "7389ce0b751180b555ad075e76e5c514418f7c0a8dcad6abf81c3fe61978ea63";
 const EXPRESS_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-1.5.0.jar";
 
-const CORE_JAR_SHA256 = "0f9aee290cd3df1c3a0b451f53fc9b55899997e2c70f06235f4555e1b6e91d6c";
+const CORE_JAR_SHA256 = "b0b9ebfe7ecce624a545410901e045cd65ccbbf2b5c7886e920fc947eac29c64";
 const CORE_DOWNLOAD_URL = "https://github.com/nsomatrix/neutron/releases/download/1.5.0/neutron-core-1.5.0.jar";
 
 interface DownloadButtonProps {
@@ -338,7 +338,7 @@ export default function DownloadPageClient() {
                 <div className="grid grid-cols-3 gap-4 border-y border-border py-4 text-center lg:text-left">
                   <div>
                     <div className="text-xs text-muted-foreground">File Size</div>
-                    <div className="text-sm font-semibold mt-1">758 KB</div>
+                    <div className="text-sm font-semibold mt-1">759 KB</div>
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">Requirement</div>
@@ -438,7 +438,7 @@ export default function DownloadPageClient() {
                 <div className="grid grid-cols-3 gap-4 border-y border-border py-4 text-center lg:text-left">
                   <div>
                     <div className="text-xs text-muted-foreground">File Size</div>
-                    <div className="text-sm font-semibold mt-1">506 KB</div>
+                    <div className="text-sm font-semibold mt-1">507 KB</div>
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground">Requirement</div>
