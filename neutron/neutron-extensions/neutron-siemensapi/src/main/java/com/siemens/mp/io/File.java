@@ -23,6 +23,7 @@
 package com.siemens.mp.io;
 
 import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.Hashtable;
 import java.util.Vector;
@@ -51,11 +52,13 @@ public class File {
     }
     
     public int close(int fileDescriptor) {
-        if (fileDescriptor >= 0 && fileDescriptor < files.size() && files.elementAt(fileDescriptor) != null) {
-            files.setElementAt(null, fileDescriptor);
-            return 1;
+        synchronized (File.class) {
+            if (fileDescriptor >= 0 && fileDescriptor < files.size() && files.elementAt(fileDescriptor) != null) {
+                files.setElementAt(null, fileDescriptor);
+                return 1;
+            }
+            return -1;
         }
-        return -1;
     }
     
     public static int copy(java.lang.String source, java.lang.String dest) {
@@ -68,16 +71,20 @@ public class File {
     
     public static int delete(java.lang.String fileName) {
         if (fileName != null) {
-            data.remove(fileName.intern());
-            data.remove(fileName);
+            synchronized (File.class) {
+                data.remove(fileName.intern());
+                data.remove(fileName);
+            }
         }
         return 1;
     }
     
     public static int exists(java.lang.String fileName) {
         if (fileName == null) return -1;
-        if (data.containsKey(fileName.intern()) || data.containsKey(fileName)) {
-            return 1;
+        synchronized (File.class) {
+            if (data.containsKey(fileName.intern()) || data.containsKey(fileName)) {
+                return 1;
+            }
         }
         MIDlet current = MIDletBridge.getCurrentMIDlet();
         if (current != null) {
@@ -96,12 +103,14 @@ public class File {
     }
     
     public int length(int fileDescriptor) {
-        if (fileDescriptor < 0 || fileDescriptor >= files.size()) return -1;
-        OpenFileHandle handle = (OpenFileHandle) files.elementAt(fileDescriptor);
-        if (handle == null) return -1;
-        byte[] bytes = (byte[]) data.get(handle.fileName);
-        if (bytes == null) return 0;
-        return bytes.length;
+        synchronized (File.class) {
+            if (fileDescriptor < 0 || fileDescriptor >= files.size()) return -1;
+            OpenFileHandle handle = (OpenFileHandle) files.elementAt(fileDescriptor);
+            if (handle == null) return -1;
+            byte[] bytes = (byte[]) data.get(handle.fileName);
+            if (bytes == null) return 0;
+            return bytes.length;
+        }
     }
     
     public static java.lang.String[] list(java.lang.String pathName) {
@@ -111,67 +120,70 @@ public class File {
     public int open(java.lang.String fileName) {
         if (fileName == null) return -1;
         String key = fileName.intern();
-        if (!data.containsKey(key)) {
-            byte[] s = new byte[0];
-            MIDlet current = MIDletBridge.getCurrentMIDlet();
-            if (current != null) {
-                try (InputStream is = current.getClass().getResourceAsStream(fileName)) {
-                    if (is != null) {
-                        try (BufferedInputStream bis = new BufferedInputStream(is)) {
-                            int l;
-                            byte[] b = new byte[1024];
-                            while ((l = bis.read(b)) != -1) {
-                                byte[] t = new byte[l + s.length];
-                                System.arraycopy(s, 0, t, 0, s.length);
-                                System.arraycopy(b, 0, t, s.length, l);
-                                s = t;
+        synchronized (File.class) {
+            if (!data.containsKey(key)) {
+                byte[] s = new byte[0];
+                MIDlet current = MIDletBridge.getCurrentMIDlet();
+                if (current != null) {
+                    try (InputStream is = current.getClass().getResourceAsStream(fileName)) {
+                        if (is != null) {
+                            try (BufferedInputStream bis = new BufferedInputStream(is)) {
+                                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                                int l;
+                                byte[] b = new byte[4096];
+                                while ((l = bis.read(b)) != -1) {
+                                    baos.write(b, 0, l);
+                                }
+                                s = baos.toByteArray();
                             }
                         }
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
-                } catch (Exception e) {
-                    e.printStackTrace();
+                }
+                data.put(key, s);
+            }
+
+            OpenFileHandle handle = new OpenFileHandle(key);
+            int fd = -1;
+            for (int i = 0; i < files.size(); i++) {
+                if (files.elementAt(i) == null) {
+                    fd = i;
+                    files.setElementAt(handle, i);
+                    break;
                 }
             }
-            data.put(key, s);
-        }
-
-        OpenFileHandle handle = new OpenFileHandle(key);
-        int fd = -1;
-        for (int i = 0; i < files.size(); i++) {
-            if (files.elementAt(i) == null) {
-                fd = i;
-                files.setElementAt(handle, i);
-                break;
+            if (fd == -1) {
+                fd = files.size();
+                files.addElement(handle);
             }
+            return fd;
         }
-        if (fd == -1) {
-            fd = files.size();
-            files.addElement(handle);
-        }
-        return fd;
     }
     
     public int read(int fileDescriptor, byte[] buf, int offset, int numBytes) {
-        if (fileDescriptor < 0 || fileDescriptor >= files.size() || buf == null || offset < 0 || numBytes < 0) {
+        if (fileDescriptor < 0 || buf == null || offset < 0 || numBytes < 0 || offset + numBytes > buf.length) {
             return -1;
         }
-        OpenFileHandle handle = (OpenFileHandle) files.elementAt(fileDescriptor);
-        if (handle == null) {
-            return -1;
+        synchronized (File.class) {
+            if (fileDescriptor >= files.size()) {
+                return -1;
+            }
+            OpenFileHandle handle = (OpenFileHandle) files.elementAt(fileDescriptor);
+            if (handle == null) {
+                return -1;
+            }
+            byte[] fileBytes = (byte[]) data.get(handle.fileName);
+            if (fileBytes == null || handle.seek >= fileBytes.length) {
+                return 0;
+            }
+            if (numBytes > (fileBytes.length - handle.seek)) {
+                numBytes = fileBytes.length - handle.seek;
+            }
+            System.arraycopy(fileBytes, handle.seek, buf, offset, numBytes);
+            handle.seek += numBytes;
+            return numBytes;
         }
-        byte[] fileBytes = (byte[]) data.get(handle.fileName);
-        if (fileBytes == null) {
-            return 0;
-        }
-        if (handle.seek >= fileBytes.length) {
-            return 0;
-        }
-        if (numBytes > (fileBytes.length - handle.seek)) {
-            numBytes = fileBytes.length - handle.seek;
-        }
-        System.arraycopy(fileBytes, handle.seek, buf, offset, numBytes);
-        handle.seek += numBytes;
-        return numBytes;
     }
     
     public static int rename(java.lang.String source, java.lang.String dest) {
@@ -179,15 +191,20 @@ public class File {
     }
     
     public int seek(int fileDescriptor, int seekpos) {
-        if (fileDescriptor < 0 || fileDescriptor >= files.size() || seekpos < 0) {
+        if (fileDescriptor < 0 || seekpos < 0) {
             return -1;
         }
-        OpenFileHandle handle = (OpenFileHandle) files.elementAt(fileDescriptor);
-        if (handle == null) {
-            return -1;
+        synchronized (File.class) {
+            if (fileDescriptor >= files.size()) {
+                return -1;
+            }
+            OpenFileHandle handle = (OpenFileHandle) files.elementAt(fileDescriptor);
+            if (handle == null) {
+                return -1;
+            }
+            handle.seek = seekpos;
+            return 1;
         }
-        handle.seek = seekpos;
-        return 1;
     }
     
     public static int spaceAvailable() {
@@ -198,25 +215,30 @@ public class File {
     }
     
     public int write(int fileDescriptor, byte[] buf, int offset, int numBytes) {
-        if (fileDescriptor < 0 || fileDescriptor >= files.size() || buf == null || offset < 0 || numBytes < 0) {
+        if (fileDescriptor < 0 || buf == null || offset < 0 || numBytes < 0 || offset + numBytes > buf.length) {
             return -1;
         }
-        OpenFileHandle handle = (OpenFileHandle) files.elementAt(fileDescriptor);
-        if (handle == null) {
-            return -1;
+        synchronized (File.class) {
+            if (fileDescriptor >= files.size()) {
+                return -1;
+            }
+            OpenFileHandle handle = (OpenFileHandle) files.elementAt(fileDescriptor);
+            if (handle == null) {
+                return -1;
+            }
+            byte[] fileBytes = (byte[]) data.get(handle.fileName);
+            if (fileBytes == null) {
+                fileBytes = new byte[0];
+            }
+            if ((handle.seek + numBytes) > fileBytes.length) {
+                byte[] t = new byte[handle.seek + numBytes];
+                System.arraycopy(fileBytes, 0, t, 0, fileBytes.length);
+                fileBytes = t;
+            }
+            System.arraycopy(buf, offset, fileBytes, handle.seek, numBytes);
+            handle.seek += numBytes;
+            data.put(handle.fileName, fileBytes);
+            return 1;
         }
-        byte[] fileBytes = (byte[]) data.get(handle.fileName);
-        if (fileBytes == null) {
-            fileBytes = new byte[0];
-        }
-        if ((handle.seek + numBytes) > fileBytes.length) {
-            byte[] t = new byte[handle.seek + numBytes];
-            System.arraycopy(fileBytes, 0, t, 0, fileBytes.length);
-            fileBytes = t;
-        }
-        System.arraycopy(buf, offset, fileBytes, handle.seek, numBytes);
-        handle.seek += numBytes;
-        data.put(handle.fileName, fileBytes);
-        return 1;
     }
 }

@@ -365,6 +365,9 @@ public class GLM3GBackend implements M3GBackend {
         int[] indices = new int[indexCount];
         triangles.getIndices(indices);
 
+        if (indexBuffer.capacity() < indexCount) {
+            indexBuffer = BufferUtils.createIntBuffer(indexCount);
+        }
         indexBuffer.clear();
         indexBuffer.put(indices).flip();
 
@@ -373,7 +376,7 @@ public class GLM3GBackend implements M3GBackend {
 
         int uMatrix = shader.getUniformLocation("uMatrix");
         if (uMatrix >= 0) {
-            GL20.glUniformMatrix4fv(uMatrix, false, mvpBuffer);
+            GL20.glUniformMatrix4fv(uMatrix, true, mvpBuffer);
         }
 
         int uDiffuseColor = shader.getUniformLocation("uDiffuseColor");
@@ -398,7 +401,7 @@ public class GLM3GBackend implements M3GBackend {
             if (uTexMatrix >= 0) {
                 texMatBuffer.clear();
                 texMatBuffer.put(texMat).flip();
-                GL20.glUniformMatrix4fv(uTexMatrix, false, texMatBuffer);
+                GL20.glUniformMatrix4fv(uTexMatrix, true, texMatBuffer);
             }
         }
 

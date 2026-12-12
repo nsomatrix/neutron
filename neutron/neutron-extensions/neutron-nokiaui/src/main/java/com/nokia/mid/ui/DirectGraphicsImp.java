@@ -169,6 +169,9 @@ public class DirectGraphicsImp implements DirectGraphics{
         if (xPoints == null || yPoints == null) {
             throw new NullPointerException();
         }
+        if (nPoints < 0 || xOffset < 0 || yOffset < 0 || xOffset + nPoints > xPoints.length || yOffset + nPoints > yPoints.length) {
+            throw new ArrayIndexOutOfBoundsException();
+        }
         if (nPoints < 3) {
             return;
         }
@@ -265,7 +268,12 @@ public class DirectGraphicsImp implements DirectGraphics{
      * @param format
      */
     public void drawPixels(short pix[], boolean trans, int off, int scanlen, int x, int y, int width, int height, int manipulation, int format) {
-        //        System.out.println("public void drawPixels(short pix[], boolean trans, int off, int scanlen, int x, int y, int width, int height, int manipulation, int format)");
+        if (pix == null) {
+            throw new NullPointerException();
+        }
+        if (width < 0 || height < 0 || off < 0) {
+            throw new IllegalArgumentException();
+        }
         if (format != TYPE_USHORT_4444_ARGB) {
             throw new IllegalArgumentException("Illegal format: " + format);
         }

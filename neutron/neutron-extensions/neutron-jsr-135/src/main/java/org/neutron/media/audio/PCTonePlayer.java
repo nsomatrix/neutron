@@ -169,22 +169,16 @@ public class PCTonePlayer extends BasicPlayer
             }
             else
             {
-            double noteDelta = (currentByte-69);
-            double power = noteDelta/12.0;
-            double d_frequency = 440 * Math.pow(2.0, power);
-            
-            //LogUtil.put(new Log("Note: " + currentByte + " Power: " + power, this, "playBlock"));
-            
-            toneInfo.setFrequency((int) d_frequency);
-            
-            //LogUtil.put(new Log(toneInfo.toString(), this, "playBlock"));
+            int note = currentByte & 0x7F;
+            toneInfo.setFrequency(note);
+            int durationMs = toneInfo.getLengthOfTime() > 0 ? toneInfo.getLengthOfTime() : 250;
             
             Manager.playTone(
-               toneInfo.getFrequency(),
-               toneInfo.getLengthOfTime(),
+               note,
+               durationMs,
                toneInfo.getVolume());
             
-            Thread.sleep(toneInfo.getLengthOfTime() + 20);
+            Thread.sleep(durationMs + 20);
             }
       }
       

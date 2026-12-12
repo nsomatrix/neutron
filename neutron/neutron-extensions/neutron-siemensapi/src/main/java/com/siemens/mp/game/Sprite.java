@@ -97,8 +97,8 @@ public class Sprite extends GraphicObject{
     
     public boolean isCollidingWithPos(int xpos, int ypos) {
         //System.out.println("public boolean isCollidingWithPos(int xpos, int ypos)");
-        return  (xpos>=x+collx)&&(xpos<x+collw)&&
-                (ypos>=y+colly)&&(ypos<y+collh);
+        return  (xpos >= x + collx) && (xpos < x + collx + collw) &&
+                (ypos >= y + colly) && (ypos < y + colly + collh);
     }
     
     public void setCollisionRectangle(int x, int y, int width, int height) {

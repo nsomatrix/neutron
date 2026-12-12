@@ -2019,7 +2019,7 @@ public class XMLElement {
 
 		BufferedReader dis;
 		if (encoding == null) {
-			dis = new BufferedReader(new InputStreamReader(in));
+			dis = new BufferedReader(new InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
 		} else {
 			dis = new BufferedReader(new InputStreamReader(in, encoding));
 		}

@@ -1580,6 +1580,13 @@ public class Graphics3D {
 			int[] commandList
 	) {
 		if (disposed) return;
+		if (layout == null || effect == null || commandList == null) {
+			throw new NullPointerException();
+		}
+		if (boundGraphics == null) throw new IllegalStateException();
+		if (commandList.length == 0) {
+			throw new IllegalArgumentException("Command list is empty");
+		}
 		if (activeGlBackend != null) {
 			activeGlBackend.drawCommandList(textures, x, y, layout, effect, commandList);
 			return;
@@ -1598,6 +1605,13 @@ public class Graphics3D {
 			int[] commandList
 	) {
 		if (disposed) return;
+		if (layout == null || effect == null || commandList == null) {
+			throw new NullPointerException();
+		}
+		if (boundGraphics == null) throw new IllegalStateException();
+		if (commandList.length == 0) {
+			throw new IllegalArgumentException("Command list is empty");
+		}
 		if (activeGlBackend != null) {
 			activeGlBackend.drawCommandList(texture, x, y, layout, effect, commandList);
 			return;
@@ -1617,6 +1631,9 @@ public class Graphics3D {
 			throw new NullPointerException();
 		}
 		if (boundGraphics == null) throw new IllegalStateException();
+		if (commandList.length == 0) {
+			throw new IllegalArgumentException("Command list is empty");
+		}
 
 		int idx = 0;
 

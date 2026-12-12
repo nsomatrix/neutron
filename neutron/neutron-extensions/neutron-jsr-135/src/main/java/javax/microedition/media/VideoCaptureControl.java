@@ -147,7 +147,7 @@ public class VideoCaptureControl implements VideoControl {
 	 * @see javax.microedition.media.control.VideoControl#getSnapshot(java.lang.String)
 	 */
 	public byte[] getSnapshot(String s) throws MediaException {
-		BufferedImage image = new BufferedImage(m_sourceWidth, m_sourceHeight, BufferedImage.TYPE_INT_ARGB);
+		BufferedImage image = new BufferedImage(m_sourceWidth, m_sourceHeight, BufferedImage.TYPE_INT_RGB);
 		Image captureImage = Image.createImage(m_sourceWidth, m_sourceHeight);
 		// paint the simulated video frame onto a bitmap
 		doPaint(captureImage.getGraphics(), 0, 0, m_sourceWidth, 
@@ -308,14 +308,17 @@ public class VideoCaptureControl implements VideoControl {
 		}
 		public void run() {
 			while (!m_stopped) {
-				m_canvas.repaint(m_displayX, m_displayY, m_displayWidth, m_displayHeight);
+				Canvas canvas = m_canvas;
+				if (canvas != null) {
+					canvas.repaint(m_displayX, m_displayY, m_displayWidth, m_displayHeight);
+				}
 				try {
 					if (!m_stopped) {
 						sleep(100);
 					}
 				} catch (InterruptedException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
+					Thread.currentThread().interrupt();
+					break;
 				}
 			}
 		}

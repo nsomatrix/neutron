@@ -231,7 +231,10 @@ public class TextField extends Item
 	
 	public void insert(char[] data, int offset, int length, int position) 
 	{
-		if (offset + length > data.length) {
+		if (data == null) {
+			throw new NullPointerException();
+		}
+		if (offset < 0 || length < 0 || offset + length > data.length) {
 			throw new ArrayIndexOutOfBoundsException();
 		}
 		insert(new String(data, offset, length), position);
@@ -240,7 +243,7 @@ public class TextField extends Item
 	
 	public void delete(int offset, int length) 
 	{
-		if (offset + length > field.length()) {
+		if (offset < 0 || length < 0 || offset + length > field.length()) {
 			throw new StringIndexOutOfBoundsException();
 		}
 		String newtext = "";

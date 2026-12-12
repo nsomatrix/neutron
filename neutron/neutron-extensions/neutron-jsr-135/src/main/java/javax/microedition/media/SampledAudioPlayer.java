@@ -49,6 +49,7 @@ class SampledAudioPlayer implements Player, LineListener
 	private Vector vListeners = null;           // All PlayerListeners for this audio
 	private String strType = null;
 	private boolean lineListenerAdded = false;
+	private volatile boolean stopping = false;
 	private int state = UNREALIZED;
 	
 	public boolean open( InputStream stream, String type ) 
@@ -106,6 +107,7 @@ class SampledAudioPlayer implements Player, LineListener
 	public synchronized void close() 
 	{
 		Manager.mediaDone( this );
+		stopping = true;
 		state = CLOSED;
 		volumeControl.setAudioLine(null);
 		if( clip != null )
@@ -235,6 +237,7 @@ class SampledAudioPlayer implements Player, LineListener
 		}
 		if( clip != null )
 		{
+			stopping = false;
 			if (!lineListenerAdded) {
 				clip.addLineListener( this );
 				lineListenerAdded = true;
@@ -248,6 +251,7 @@ class SampledAudioPlayer implements Player, LineListener
 		if (state == CLOSED) {
 			throw new IllegalStateException("Player is closed");
 		}
+		stopping = true;
 		if( clip != null )
 			clip.stop();
 		if (state == STARTED) {
@@ -272,12 +276,16 @@ class SampledAudioPlayer implements Player, LineListener
 	{
 		if (event.getType().equals(LineEvent.Type.STOP))
 		{
-			state = PREFETCHED;
-			if (clip != null) {
-				clip.setMicrosecondPosition(0);
-			}
 			java.util.List copy = null;
 			synchronized (this) {
+				if (stopping || state == CLOSED) {
+					stopping = false;
+					return;
+				}
+				state = PREFETCHED;
+				if (clip != null) {
+					clip.setMicrosecondPosition(0);
+				}
 				if (vListeners != null && !vListeners.isEmpty()) {
 					copy = new java.util.ArrayList(vListeners);
 				}

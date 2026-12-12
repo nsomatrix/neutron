@@ -72,45 +72,49 @@ public class PCTone
    {
    }
 
-   public byte[] generateTone(double frequency, double duration, double volume)
+   public synchronized byte[] generateTone(double frequency, double duration, double volume)
    {
       double amplify = volume / 100.0;
       if (amplify > 1.0) amplify = 1.0;
       if (amplify < 0.0) amplify = 0.0;
 
-      Arrays.fill(audioData, (byte) 0);
-      ByteBuffer byteBuffer = ByteBuffer.wrap(audioData);
+      int size = (int) (sampleRate * (duration / 1000.0));
+      if (size < 1) {
+         size = 1;
+      }
+      int maxSamples = audioData.length / 2;
+      if (size > maxSamples) {
+         size = maxSamples;
+      }
+      byte[] pcm = new byte[size * 2];
+      ByteBuffer byteBuffer = ByteBuffer.wrap(pcm);
       ShortBuffer shortBuffer = byteBuffer.asShortBuffer();
       
       final double d_sampleRate = sampleRate;
       
-      int size = (int) (sampleRate * (duration / 1000.0));
-      if (size > audioData.length / 2) {
-         size = audioData.length / 2;
-      }
       for (int index = 0; index < size; index++)
       {
          double currentTime = index / d_sampleRate;
          double sinValue = Math.sin(2 * Math.PI * frequency * currentTime);
          shortBuffer.put((short) (amplify * 32767.0 * sinValue));
       }
-      return audioData;
+      return pcm;
    }
    
    public void play(double frequency, double duration, double volume)
    {
       try
       {
-         generateTone(frequency, duration, volume);
+         byte[] pcm = generateTone(frequency, duration, volume);
 
          InputStream byteArrayInputStream =
-            new ByteArrayInputStream(audioData);
+            new ByteArrayInputStream(pcm);
          
          AudioInputStream audioInputStream =
             new AudioInputStream(
             byteArrayInputStream,
             audioFormat,
-            audioData.length / audioFormat.getFrameSize());
+            pcm.length / audioFormat.getFrameSize());
 
          SourceDataLine sourceDataLine =
             (SourceDataLine) AudioSystem.getLine(dataLineInfo);

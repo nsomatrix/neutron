@@ -202,8 +202,10 @@ public class RecordEnumerationImpl implements RecordEnumeration
         synchronized (recordStoreImpl) {
 			try {
 				int recordId = 1;
+				int maxRecordId = recordStoreImpl.getMaxRecordId();
+				int maxScanId = maxRecordId > 0 ? maxRecordId : recordStoreImpl.getNumRecords();
 				int i = 0;
-				while (i < recordStoreImpl.getNumRecords()) {
+				while (i < recordStoreImpl.getNumRecords() && recordId <= maxScanId) {
 					try {
 			            byte[] data = recordStoreImpl.getRecord(recordId);
 			            i++;

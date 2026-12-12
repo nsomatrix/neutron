@@ -113,9 +113,22 @@ public class Texture {
 			throw new RuntimeException("Unsupported BMP version = " + dibHeaderSize);
 		}
 
+		if (width <= 0 || height <= 0 || width > 4096 || height > 4096) {
+			throw new RuntimeException("Invalid BMP dimensions: " + width + "x" + height);
+		}
+		if (numColors < 0 || numColors > 256) {
+			throw new RuntimeException("Invalid BMP palette size: " + numColors);
+		}
+
 		int paletteOffset = BMP_FILE_HEADER_SIZE + dibHeaderSize;
 		//Fix for broken bmp files
 		if (rasterOffset < paletteOffset + numColors * 4) rasterOffset = paletteOffset + numColors * 4;
+		int remainderCheck = width & 3;
+		int rowStride = remainderCheck == 0 ? width : width + 4 - remainderCheck;
+		if (paletteOffset + numColors * 4 > data.length
+				|| (long) rasterOffset + (long) (height - 1) * rowStride + width > data.length) {
+			throw new RuntimeException("Truncated BMP data");
+		}
 		
 		palette = new int[256];
 		for (int i = 0; i < numColors; i++) {

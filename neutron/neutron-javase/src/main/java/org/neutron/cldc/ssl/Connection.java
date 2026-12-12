@@ -65,6 +65,9 @@ public class Connection extends org.neutron.cldc.socket.SocketConnection impleme
 		} catch (NumberFormatException e) {
 			throw new IllegalArgumentException("Invalid port in SSL URL: " + name);
 		}
+		if (port < 1 || port > 65535) {
+			throw new IllegalArgumentException("SSL port out of range: " + port);
+		}
 		String host = name.substring("ssl://".length(), portSepIndex);
 		
 		try {
@@ -86,7 +89,11 @@ public class Connection extends org.neutron.cldc.socket.SocketConnection impleme
 
 	public void close() throws IOException {
 		if (socket != null) {
-			socket.close();
+			try {
+				socket.close();
+			} finally {
+				socket = null;
+			}
 		}
 	}
 

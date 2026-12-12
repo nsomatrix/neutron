@@ -103,5 +103,23 @@ public class TextFieldTest {
         TextField tf = new TextField("Label", "hello", 5, TextField.ANY);
         tf.insert("X", 2);
     }
+
+    @Test(expected = ArrayIndexOutOfBoundsException.class)
+    public void testInsertCharArrayNegativeOffsetThrows() {
+        TextField tf = new TextField("Label", "hello", 10, TextField.ANY);
+        tf.insert(new char[] { 'a', 'b' }, -1, 1, 0);
+    }
+
+    @Test(expected = StringIndexOutOfBoundsException.class)
+    public void testDeleteNegativeOffsetThrows() {
+        TextField tf = new TextField("Label", "hello", 10, TextField.ANY);
+        tf.delete(-1, 2);
+    }
+
+    @Test(expected = StringIndexOutOfBoundsException.class)
+    public void testDeleteExceedingLengthThrows() {
+        TextField tf = new TextField("Label", "hello", 10, TextField.ANY);
+        tf.delete(3, 5);
+    }
 }
 

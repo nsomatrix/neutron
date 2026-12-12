@@ -4,12 +4,13 @@ plugins {
 
 dependencies {
     api project(':neutron:neutron-cldc')
+    testImplementation libs.junit
 }
 
 sourceSets {
     test {
         java {
-            setSrcDirs([])
+            exclude '**/*DeclarationsTest.java'
         }
     }
 }

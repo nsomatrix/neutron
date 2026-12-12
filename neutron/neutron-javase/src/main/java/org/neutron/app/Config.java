@@ -323,6 +323,9 @@ public class Config {
 	}
 
 	public static Rectangle getDeviceEntryDisplaySize(DeviceEntry entry) {
+		if (entry == null) {
+			return null;
+		}
 		XMLElement devicesXml = configXml.getChild("devices");
 
 		if (devicesXml != null) {
@@ -330,7 +333,7 @@ public class Config {
 				XMLElement tmp_device = (XMLElement) e_device.nextElement();
 				if (tmp_device.getName().equals("device")) {
 					String testDescriptor = tmp_device.getChildString("descriptor", null);
-					if (testDescriptor.equals(entry.getDescriptorLocation())) {
+					if (testDescriptor != null && testDescriptor.equals(entry.getDescriptorLocation())) {
 						XMLElement rectangleXml = tmp_device.getChild("rectangle");
 						if (rectangleXml != null) {
 							Rectangle result = new Rectangle();

@@ -488,7 +488,7 @@ public class Graphics3D
 	public synchronized Light getLight(int index, Transform transform)
 	{
 		/* As per JSR-184, throw IndexOutOfBoundsException if the requested light index is out of bounds. */
-		if (index < 0 || index > this.currLights.size()) { throw new IndexOutOfBoundsException("The received light index is out of bounds."); }
+		if (index < 0 || index >= this.currLights.size()) { throw new IndexOutOfBoundsException("The received light index is out of bounds."); }
 
 		/* If a transform variable is received, use it to store the requested light's transform. */
 		if (transform != null) { transform.set(this.currLightTrans.get(index)); }
@@ -1295,14 +1295,14 @@ public class Graphics3D
 		/* As per JSR-184, throw IndexOutOfBoundsException if index < 0 or index > CurrentAmountOfLights. */
 		if (index < 0 || index >= MAX_LIGHTS) { throw new IndexOutOfBoundsException("Tried to modify a Light on an out-of-bounds index."); }
 
-		/* If no transform is received, use the identity matrix. */
-		if (transform == null) { transform = new Transform(); }
+		/* If no transform is received, use the identity matrix; otherwise clone to avoid external aliasing. */
+		Transform safeTransform = (transform == null) ? new Transform() : new Transform(transform);
 
 		// Indices are NOT supposed to change here,
 		// so we're simply updating the arrays at the index,
 		// even if any new value is null.
 		this.currLights.set(index, light);
-		this.currLightTrans.set(index, transform);
+		this.currLightTrans.set(index, safeTransform);
 	}
 
 	public synchronized void setViewport(int x, int y, int width, int height)

@@ -47,32 +47,14 @@ public final class MathUtil {
         return (int) Math.round(Math.sqrt(x));
     }
 
-    public static void multiplyMM(float[] m, float[] pm, float[] mvm) {
-        float l00 = pm[0], l01 = pm[4], l02 = pm[ 8], l03 = pm[12];
-        float l10 = pm[1], l11 = pm[5], l12 = pm[ 9], l13 = pm[13];
-        float l20 = pm[2], l21 = pm[6], l22 = pm[10], l23 = pm[14];
-        float l30 = pm[3], l31 = pm[7], l32 = pm[11], l33 = pm[15];
-
-        float r00 = mvm[0], r01 = mvm[3], r02 = mvm[6], r03 = mvm[ 9];
-        float r10 = mvm[1], r11 = mvm[4], r12 = mvm[7], r13 = mvm[10];
-        float r20 = mvm[2], r21 = mvm[5], r22 = mvm[8], r23 = mvm[11];
-
-        m[ 0] = l00 * r00 + l01 * r10 + l02 * r20;
-        m[ 1] = l10 * r00 + l11 * r10 + l12 * r20;
-        m[ 2] = l20 * r00 + l21 * r10 + l22 * r20;
-        m[ 3] = l30 * r00 + l31 * r10 + l32 * r20;
-        m[ 4] = l00 * r01 + l01 * r11 + l02 * r21;
-        m[ 5] = l10 * r01 + l11 * r11 + l12 * r21;
-        m[ 6] = l20 * r01 + l21 * r11 + l22 * r21;
-        m[ 7] = l30 * r01 + l31 * r11 + l32 * r21;
-        m[ 8] = l00 * r02 + l01 * r12 + l02 * r22;
-        m[ 9] = l10 * r02 + l11 * r12 + l12 * r22;
-        m[10] = l20 * r02 + l21 * r12 + l22 * r22;
-        m[11] = l30 * r02 + l31 * r12 + l32 * r22;
-        m[12] = l00 * r03 + l01 * r13 + l02 * r23 + l03;
-        m[13] = l10 * r03 + l11 * r13 + l12 * r23 + l13;
-        m[14] = l20 * r03 + l21 * r13 + l22 * r23 + l23;
-        m[15] = l30 * r03 + l31 * r13 + l32 * r23 + l33;
+    public static void multiplyMM(float[] m, float[] a, float[] b) {
+        for (int r = 0; r < 16; r += 4) {
+            float a0 = a[r], a1 = a[r + 1], a2 = a[r + 2], a3 = a[r + 3];
+            m[r]     = a0 * b[0] + a1 * b[4] + a2 * b[8]  + a3 * b[12];
+            m[r + 1] = a0 * b[1] + a1 * b[5] + a2 * b[9]  + a3 * b[13];
+            m[r + 2] = a0 * b[2] + a1 * b[6] + a2 * b[10] + a3 * b[14];
+            m[r + 3] = a0 * b[3] + a1 * b[7] + a2 * b[11] + a3 * b[15];
+        }
     }
 
     public static float vectorLength(float x, float y, float z) {

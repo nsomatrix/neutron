@@ -431,7 +431,7 @@ export default function DownloadPageClient() {
                   <span className="text-xs font-bold tracking-widest text-cyan-accent uppercase">Cloud Release File</span>
                   <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Cloud Edition</h2>
                   <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                    Built for VPS environments and memory-constrained systems, delivering rapid startup, responsive performance, and a minimal disk trace. Includes the complete emulator core alongside headless (`--headless`) execution support.
+                    Built for VPS environments and memory-constrained systems, delivering rapid startup, responsive performance, and a minimal disk trace. Includes the complete emulator core alongside headless (<code className="px-1 py-0.5 rounded bg-muted font-mono text-xs">--headless</code>) execution support.
                   </p>
                 </div>
 

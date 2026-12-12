@@ -1077,4 +1077,45 @@ public class M3GTest {
 		assertEquals(24, copy.getCropWidth());
 		assertEquals(32, copy.getCropHeight());
 	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testLoaderRejectsNegativeOffset() throws Exception {
+		Loader.load(new byte[16], -1);
+	}
+
+	@Test(expected = IndexOutOfBoundsException.class)
+	public void testGraphics3DGetLightRejectsOutOfBoundsIndex() {
+		Graphics3D g3d = Graphics3D.getInstance();
+		g3d.getLight(g3d.getLightCount(), new Transform());
+	}
+
+	@Test
+	public void testGraphics3DSetLightDefensivelyClonesTransform() {
+		Graphics3D g3d = Graphics3D.getInstance();
+		g3d.resetLights();
+		Transform t = new Transform();
+		t.postTranslate(1.0f, 2.0f, 3.0f);
+		Light light = new Light();
+		g3d.addLight(light, t);
+		t.setIdentity();
+
+		Transform out = new Transform();
+		g3d.getLight(0, out);
+		float[] m = new float[16];
+		out.get(m);
+		assertEquals(1.0f, m[3], 1e-5f);
+		assertEquals(2.0f, m[7], 1e-5f);
+		assertEquals(3.0f, m[11], 1e-5f);
+		g3d.resetLights();
+	}
+
+	@Test
+	public void testDecalRgbaBlendingNoCrossChannelBorrow() {
+		int actualOpaqueBlue = Graphics3DPipelines.TextureBlenders.DECAL_RGBA.blend(0xFF000000, 0xFF0000FF, 0);
+		assertEquals(0xFF0000FE, actualOpaqueBlue);
+
+		// Mixed red destination + opaque blue half-alpha foreground: must not borrow/corrupt channels
+		int actualMixed = Graphics3DPipelines.TextureBlenders.DECAL_RGBA.blend(0xFFFF0000, 0x800000FF, 0);
+		assertEquals(0xFF7E007F, actualMixed);
+	}
 }

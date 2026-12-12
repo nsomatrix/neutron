@@ -32,21 +32,23 @@ import org.neutron.device.impl.Color;
 public class RGBImageFilter extends java.awt.image.RGBImageFilter
 {
 
-  private double Rr, Rg, Rb;
-  private Color backgroundColor;
-  private Color foregroundColor;
+  private final double Rr, Rg, Rb;
+  private final int bgR, bgG, bgB;
+  private final int fgR, fgG, fgB;
   
 
   public RGBImageFilter(Color backgroundColor, Color foregroundColor)
   {
     canFilterIndexColorModel = true;
-    this.backgroundColor = backgroundColor;
-    this.foregroundColor = foregroundColor;
-    if (backgroundColor != null && foregroundColor != null) {
-      Rr = foregroundColor.getRed() - backgroundColor.getRed();
-      Rg = foregroundColor.getGreen() - backgroundColor.getGreen();
-      Rb = foregroundColor.getBlue() - backgroundColor.getBlue();
-    }
+    this.bgR = backgroundColor != null ? backgroundColor.getRed() : 255;
+    this.bgG = backgroundColor != null ? backgroundColor.getGreen() : 255;
+    this.bgB = backgroundColor != null ? backgroundColor.getBlue() : 255;
+    this.fgR = foregroundColor != null ? foregroundColor.getRed() : 0;
+    this.fgG = foregroundColor != null ? foregroundColor.getGreen() : 0;
+    this.fgB = foregroundColor != null ? foregroundColor.getBlue() : 0;
+    this.Rr = fgR - bgR;
+    this.Rg = fgG - bgG;
+    this.Rb = fgB - bgB;
   }
 
   public RGBImageFilter()
@@ -66,19 +68,19 @@ public class RGBImageFilter extends java.awt.image.RGBImageFilter
     int b = (rgb & 0x000000FF);
 
     if (Rr > 0) {
-      r = (int) (r * Rr) / 255 + backgroundColor.getRed();
+      r = (int) (r * Rr) / 255 + bgR;
     } else {
-      r = (int) (r * -Rr) / 255 + foregroundColor.getRed();
+      r = (int) (r * -Rr) / 255 + fgR;
     }
     if (Rg > 0) {
-      g = (int) (g * Rg) / 255 + backgroundColor.getGreen();
+      g = (int) (g * Rg) / 255 + bgG;
     } else {
-      g = (int) (g * -Rg) / 255 + foregroundColor.getGreen();
+      g = (int) (g * -Rg) / 255 + fgG;
     }
     if (Rb > 0) {
-      b = (int) (b * Rb) / 255 + backgroundColor.getBlue();
+      b = (int) (b * Rb) / 255 + bgB;
     } else {
-      b = (int) (b * -Rb) / 255 + foregroundColor.getBlue();
+      b = (int) (b * -Rb) / 255 + fgB;
     }
 
     return a | (r << 16) | (g << 8) | b;

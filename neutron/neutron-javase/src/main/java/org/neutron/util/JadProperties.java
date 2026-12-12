@@ -31,6 +31,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.Vector;
 import java.util.jar.Attributes;
@@ -103,11 +104,14 @@ public class JadProperties extends Manifest {
 					try {
 						Integer.parseInt(key.toString().substring(MIDLET_PREFIX.length()));
 						String test = getProperty(key.toString());
-						pos = test.indexOf(',');
-						name = test.substring(0, pos).trim();
-						icon = test.substring(pos + 1, test.indexOf(',', pos + 1)).trim();
-						className = test.substring(test.indexOf(',', pos + 1) + 1).trim();
-						midletEntries.addElement(new JadMidletEntry(name, icon, className));
+						pos = test != null ? test.indexOf(',') : -1;
+						int pos2 = pos > 0 ? test.indexOf(',', pos + 1) : -1;
+						if (pos > 0 && pos2 > pos) {
+							name = test.substring(0, pos).trim();
+							icon = test.substring(pos + 1, pos2).trim();
+							className = test.substring(pos2 + 1).trim();
+							midletEntries.addElement(new JadMidletEntry(name, icon, className));
+						}
 					} catch (NumberFormatException ex) {
 					}
 				}
@@ -175,25 +179,17 @@ public class JadProperties extends Manifest {
      * @throws IOException 
      */
     private void readJad(ByteArrayInputStream bin2) throws IOException {
-        BufferedReader din = null;
-        try {
-            din = new BufferedReader(new InputStreamReader(bin2));
-            String line = "";
+        try (BufferedReader din = new BufferedReader(new InputStreamReader(bin2, StandardCharsets.UTF_8))) {
+            String line;
             while ((line = din.readLine()) != null) {
                 int pos = line.indexOf(':');
-                final String key;
-                final String value;
                 if (pos > 0) {
-                    key = line.substring(0, pos).trim();
-                    value = line.substring(pos + 1).trim();
+                    String key = line.substring(0, pos).trim();
+                    String value = line.substring(pos + 1).trim();
                     Attributes.Name name = new Attributes.Name(key);
                     this.getMainAttributes().put(name, value);
                 }
             }
-        } catch (IOException e) {
-            
-        } finally {
-            din.close();
         }
     }
 

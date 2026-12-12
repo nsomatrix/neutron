@@ -193,4 +193,32 @@ public class SnapshotManagerTest extends TestCase {
 		assertTrue(restoredGameJar.exists());
 		assertEquals("PK3456_DUMMY_GAME_JAR_DATA", new String(Files.readAllBytes(restoredGameJar.toPath())));
 	}
+
+	public void testValidateZipRejectsEmptyAndZipSlip() throws Exception {
+		File emptyZip = new File(tempDir, "empty.zip");
+		try (FileOutputStream fos = new FileOutputStream(emptyZip);
+			 ZipOutputStream zos = new ZipOutputStream(fos)) {
+			// zero entries
+		}
+		try {
+			SnapshotManager.validateZip(emptyZip, new File(tempDir, "dest1"));
+			fail("Empty snapshot zip should be rejected");
+		} catch (IOException expected) {
+			assertTrue(expected.getMessage().contains("empty"));
+		}
+
+		File maliciousZip = new File(tempDir, "evil.zip");
+		try (FileOutputStream fos = new FileOutputStream(maliciousZip);
+			 ZipOutputStream zos = new ZipOutputStream(fos)) {
+			zos.putNextEntry(new ZipEntry("../escape.txt"));
+			zos.write("bad".getBytes());
+			zos.closeEntry();
+		}
+		try {
+			SnapshotManager.validateZip(maliciousZip, new File(tempDir, "dest2"));
+			fail("ZipSlip entry should fail validation");
+		} catch (IOException expected) {
+			assertTrue(expected.getMessage().contains("outside of the target dir"));
+		}
+	}
 }

@@ -51,5 +51,34 @@ public class HttpConnectionTest {
             conn.close();
         }
     }
+
+    @Test(expected = java.io.IOException.class)
+    public void testRejectsNonHttpProtocol() throws Exception {
+        Connection conn = new Connection();
+        try {
+            conn.openConnection("file:///etc/passwd", 0, false);
+        } finally {
+            conn.close();
+        }
+    }
+
+    @Test
+    public void testAllowNetworkConnectionToggleBlocksConnect() throws Exception {
+        Connection conn = new Connection();
+        boolean prev = Connection.isAllowNetworkConnection();
+        try {
+            Connection.setAllowNetworkConnection(false);
+            try {
+                conn.openConnection("http://example.com/blocked", 0, false);
+                conn.getResponseCode();
+                fail("Expected IOException when network connection is disabled");
+            } catch (java.io.IOException expected) {
+                assertTrue(expected.getMessage().contains("No network"));
+            }
+        } finally {
+            Connection.setAllowNetworkConnection(prev);
+            conn.close();
+        }
+    }
 }
 

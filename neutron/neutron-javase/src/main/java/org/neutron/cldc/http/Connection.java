@@ -43,7 +43,7 @@ public class Connection implements HttpConnection, ConnectionImplementation {
 
 	protected boolean connected = false;
 
-	protected static boolean allowNetworkConnection = true;
+	protected static volatile boolean allowNetworkConnection = true;
 
 	public javax.microedition.io.Connection openConnection(String name, int mode, boolean timeouts) throws IOException {
 		if (!isAllowNetworkConnection()) {
@@ -54,6 +54,10 @@ public class Connection implements HttpConnection, ConnectionImplementation {
 			url = new URL(name);
 		} catch (MalformedURLException ex) {
 			throw new IOException(ex.toString());
+		}
+		String protocol = url.getProtocol();
+		if (!"http".equalsIgnoreCase(protocol) && !"https".equalsIgnoreCase(protocol)) {
+			throw new IOException("Unsupported HTTP protocol: " + protocol);
 		}
 		org.neutron.device.ui.NetworkActivityTracker.setLastHostAndPort(
 			url.getHost(), 

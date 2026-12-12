@@ -485,7 +485,7 @@ public class GLMicro3DBackend implements Micro3DBackend {
             normalBuffer.put(0).put(1).put(0);
         }
 
-        texCoordBuffer.put(u / tw).put(v / th);
+        texCoordBuffer.put(u).put(v);
     }
 
     private void appendVertexC(float[] verts, float[] norms, int idx, int color) {
@@ -530,12 +530,14 @@ public class GLMicro3DBackend implements Micro3DBackend {
         pm[3] = 0.0f; pm[7] = 0.0f; pm[11] = 1.0f; pm[15] = 0.0f;
     }
 
+    private final FloatBuffer uniformMatBuf = BufferUtils.createFloatBuffer(16);
+
     private void setUniforms(GLShader shader, float[] mvp, Effect3D effect, float texW, float texH) {
         int uMatrix = shader.getUniformLocation("uMatrix");
         if (uMatrix >= 0) {
-            FloatBuffer matBuf = BufferUtils.createFloatBuffer(16);
-            matBuf.put(mvp).flip();
-            GL20.glUniformMatrix4fv(uMatrix, false, matBuf);
+            uniformMatBuf.clear();
+            uniformMatBuf.put(mvp).flip();
+            GL20.glUniformMatrix4fv(uMatrix, false, uniformMatBuf);
         }
 
         int uTexSize = shader.getUniformLocation("uTexSize");

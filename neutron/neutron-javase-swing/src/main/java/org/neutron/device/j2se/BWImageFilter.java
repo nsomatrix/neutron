@@ -32,7 +32,9 @@ import org.neutron.device.DeviceFactory;
 public class BWImageFilter extends RGBImageFilter
 {
 
-  private double Yr, Yg, Yb;
+  private final double Yr, Yg, Yb;
+  private final int bgRgb;
+  private final int fgRgb;
 
 
   public BWImageFilter ()
@@ -47,6 +49,19 @@ public class BWImageFilter extends RGBImageFilter
     this.Yg = Yg;
     this.Yb = Yb;
     canFilterIndexColorModel = true;
+    int bg = 0xFFFFFF;
+    int fg = 0x000000;
+    if (DeviceFactory.getDevice() != null && DeviceFactory.getDevice().getDeviceDisplay() != null) {
+      J2SEDeviceDisplay disp = (J2SEDeviceDisplay) DeviceFactory.getDevice().getDeviceDisplay();
+      if (disp.getBackgroundColor() != null) {
+        bg = disp.getBackgroundColor().getRGB();
+      }
+      if (disp.getForegroundColor() != null) {
+        fg = disp.getForegroundColor().getRGB();
+      }
+    }
+    this.bgRgb = bg;
+    this.fgRgb = fg;
   }
 
 
@@ -58,11 +73,9 @@ public class BWImageFilter extends RGBImageFilter
     int b = (rgb & 0x000000FF);
     int Y = (int)(Yr * r + Yg * g + Yb * b);
     if (Y > 127) {
-	    return a | 
-          ((J2SEDeviceDisplay) DeviceFactory.getDevice().getDeviceDisplay()).getBackgroundColor().getRGB();
+	    return a | bgRgb;
 		} else {
-	    return a | 
-          ((J2SEDeviceDisplay) DeviceFactory.getDevice().getDeviceDisplay()).getForegroundColor().getRGB();
+	    return a | fgRgb;
 		}
   }
 

@@ -14,6 +14,9 @@ package javax.obex;
  */
 public class PasswordAuthentication {
 
+	private final byte[] userName;
+	private final byte[] password;
+
 	/**
 	 * Creates a new <code>PasswordAuthentication</code> with the user name
 	 * and password provided.
@@ -31,6 +34,8 @@ public class PasswordAuthentication {
 		if (password == null) {
 			throw new NullPointerException("password is null");
 		}
+		this.userName = userName != null ? userName.clone() : null;
+		this.password = password.clone();
 	}
 
 	/**
@@ -40,7 +45,7 @@ public class PasswordAuthentication {
 	 * @return the user name
 	 */
 	public byte[] getUserName() {
-		return null;
+		return userName != null ? userName.clone() : null;
 	}
 
 	/**
@@ -49,6 +54,6 @@ public class PasswordAuthentication {
 	 * @return the password
 	 */
 	public byte[] getPassword() {
-	    return null;
+	    return password.clone();
 	}
 }

@@ -205,4 +205,43 @@ public class Micro3DTest {
 		}
 		Assert.assertTrue("Software rasterizer must render pixels", nonZeroCount > 0);
 	}
+
+	@Test(expected = RuntimeException.class)
+	public void testTextureRejectsCorruptBmpData() {
+		byte[] fakeBmp = new byte[54];
+		fakeBmp[0] = 'B';
+		fakeBmp[1] = 'M';
+		// 24-bit width = -1, height = 10 -> must reject cleanly instead of NegativeArraySizeException/OOM
+		fakeBmp[18] = (byte) 0xFF;
+		fakeBmp[19] = (byte) 0xFF;
+		fakeBmp[20] = (byte) 0xFF;
+		fakeBmp[21] = (byte) 0xFF;
+		fakeBmp[22] = 10;
+		fakeBmp[28] = 24;
+		new Texture(fakeBmp, true);
+	}
+
+	@Test(expected = NullPointerException.class)
+	public void testDrawCommandListRejectsNullList() {
+		Graphics3D g3d = new Graphics3D();
+		g3d.drawCommandList(new Texture[] { }, 0, 0, new FigureLayout(), new Effect3D(), null);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testDrawCommandListRejectsEmptyListWhenBound() {
+		Graphics g = new Graphics() {
+			public int getClipX() { return 0; }
+			public int getClipY() { return 0; }
+			public int getClipWidth() { return 64; }
+			public int getClipHeight() { return 64; }
+		};
+		Graphics3D g3d = new Graphics3D();
+		g3d.bind(g);
+		try {
+			g3d.drawCommandList(new Texture[] { }, 0, 0, new FigureLayout(), new Effect3D(), new int[0]);
+		} finally {
+			g3d.release(g);
+			g3d.dispose();
+		}
+	}
 }

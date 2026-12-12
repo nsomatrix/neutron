@@ -72,15 +72,22 @@ public class Headless {
 		}
 
 		public InputStream getResourceAsStream(Class origClass, String name) {
-            return MIDletBridge.getCurrentMIDlet().getClass().getResourceAsStream(name);
+			javax.microedition.midlet.MIDlet current = MIDletBridge.getCurrentMIDlet();
+			if (current != null) {
+				return current.getClass().getResourceAsStream(name);
+			}
+			return origClass != null ? origClass.getResourceAsStream(name) : null;
 		}
 		
 		public boolean platformRequest(final String URL) {
+			if (URL == null || !org.neutron.cldc.http.Connection.isAllowNetworkConnection()) {
+				return false;
+			}
 			new Thread(new Runnable() {
 				public void run() {
 					boolean opened = false;
 					try {
-						if (java.awt.Desktop.isDesktopSupported()) {
+						if (!java.awt.GraphicsEnvironment.isHeadless() && java.awt.Desktop.isDesktopSupported()) {
 							java.awt.Desktop desktop = java.awt.Desktop.getDesktop();
 							if (desktop.isSupported(java.awt.Desktop.Action.BROWSE)) {
 								desktop.browse(new java.net.URI(URL));

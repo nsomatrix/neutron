@@ -32,7 +32,7 @@ public class Loader
 	private Vector<Object3D> objs;
 	private Vector<String> roots;
 	private String resName;
-	private static String resDir;
+	private String resDir;
 	private int bytesRead = 0;
 
 	private static final byte[] M3G_FILE_IDENTIFIER = { -85, 74, 83, 82, 49, 56, 52, -69, 13, 10, 26, 10 };
@@ -52,7 +52,7 @@ public class Loader
 	private static final int JPEG_SOFn_DELTA = 7;
 	private static final int JPEG_INVALID_COLOUR_FORMAT = -1;
 
-	private static Vector<String> activeRefs = new Vector<String>();
+	private Vector<String> activeRefs = new Vector<String>();
 
 	private Loader(byte[] data, Vector<Object3D> objects, Vector<String> roots, String resDir, Vector<String> activeRefs)
 	{
@@ -66,7 +66,7 @@ public class Loader
 	private Loader(byte[] data, int offset, Vector<String> activeRefs) throws IOException
 	{
 		if (data == null) { throw new NullPointerException("Cannot load M3G object from null data"); }
-		if (offset >= data.length) { throw new IllegalArgumentException("Invalid offset for m3g data"); }
+		if (offset < 0 || offset >= data.length) { throw new IllegalArgumentException("Invalid offset for m3g data"); }
 
 		this.dis = new DataInputStream(new ByteArrayInputStream(data, offset, data.length - offset));
 		this.resDir = "/";
@@ -125,14 +125,17 @@ public class Loader
 
 	public static Object3D[] load(byte[] data, int offset) throws IOException
 	{
+		if (data == null) { throw new NullPointerException("Cannot load M3G object from null data"); }
+		if (offset < 0 || offset >= data.length) { throw new IllegalArgumentException("Invalid offset for m3g data"); }
 		M3GLog.log(M3GLog.LOG_DEBUG, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Jar requested to load M3G object from byte data of size " + data.length + " starting at offset " + offset);
 
 		try { return new Loader(data, offset, new Vector<String>()).load(); }
+		catch (IOException e) { throw e; }
+		catch (IllegalArgumentException | NullPointerException e) { throw e; }
 		catch (Exception e)
 		{
 			M3GLog.log(M3GLog.LOG_ERROR, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Loader(byte[], int) could not load data.");
-			e.printStackTrace();
-			throw new IOException("Invalid M3G data.");
+			throw new IOException("Invalid M3G data.", e);
 		}
 	}
 
@@ -198,6 +201,7 @@ public class Loader
 				}
 				// IDAT
 				if (type == PNG_IDAT) { break; }
+				if (length < 0) { throw new IOException("Invalid PNG chunk length: " + length); }
 				dis.skipBytes(length + 4);
 			}
 		} // EOF
@@ -248,6 +252,7 @@ public class Loader
 					// APP0 (0xe0) marker segments and constrains certain parameters in the frame.
 					case 0xe0:
 						int length = dis.readUnsignedShort();
+						if (length < 6) { throw new IOException("Invalid JPEG APP0 length"); }
 						if (JPEG_JFIF != dis.readInt())
 						{
 							M3GLog.log(M3GLog.LOG_ERROR, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Unknown jpeg format. ");
@@ -257,7 +262,9 @@ public class Loader
 						break;
 					default:
 						// Skip variable data
-						dis.skipBytes(dis.readUnsignedShort() - 2);
+						int segLen = dis.readUnsignedShort();
+						if (segLen < 2) { throw new IOException("Invalid JPEG segment length"); }
+						dis.skipBytes(segLen - 2);
 						break;
 				}
 			}
@@ -475,6 +482,7 @@ public class Loader
 				if (!isMutable)
 				{
 					int paletteSize = readInt();
+					if (paletteSize < 0) { throw new IOException("Negative Image2D palette size: " + paletteSize); }
 					byte[] palette = null;
 					if (paletteSize > 0)
 					{
@@ -484,6 +492,7 @@ public class Loader
 					}
 
 					int pixelSize = readInt();
+					if (pixelSize < 0) { throw new IOException("Negative Image2D pixel size: " + pixelSize); }
 					byte[] pixel = new byte[pixelSize];
 					dis.readFully(pixel);
 					bytesRead += pixelSize;
@@ -918,6 +927,7 @@ public class Loader
 			compressionScheme = readByte();
 			totalSectionLength = readInt();
 			uncompressedLength = readInt();
+			if (uncompressedLength < 0) { throw new IOException("Negative M3G section length: " + uncompressedLength); }
 
 			byte[] uncompressedData = new byte[uncompressedLength];
 			byte[] compressedData = null;
@@ -926,6 +936,7 @@ public class Loader
 			else if (compressionScheme == 1)
 			{
 				int compressedLength = totalSectionLength - 13;
+				if (compressedLength < 0) { throw new IOException("Invalid compressed M3G section length: " + compressedLength); }
 				compressedData = new byte[compressedLength];
 				dis.readFully(compressedData);
 
@@ -1158,9 +1169,9 @@ public class Loader
 		else
 		{
 			if (resDir == null || resDir.length() == 0)
-				{ targetPath = uri.startsWith("/") ? uri : "/" + uri; }
-
-			targetPath = resDir + uri;
+				{ targetPath = "/" + uri; }
+			else
+				{ targetPath = resDir + uri; }
 		}
 
 		M3GLog.log(M3GLog.LOG_DEBUG, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": Loading External Reference from: " + targetPath);

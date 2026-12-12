@@ -55,7 +55,11 @@ public class Connection implements DatagramConnection, UDPDatagramConnection, Co
 
 	public void close() throws IOException {
 		if (socket != null) {
-			socket.close();
+			try {
+				socket.close();
+			} finally {
+				socket = null;
+			}
 		}
 	}
 
@@ -162,7 +166,14 @@ public class Connection implements DatagramConnection, UDPDatagramConnection, Co
 		}
 		String portToParse = rawAddress.substring(index + 1);
 		if (portToParse.length() > 0) {
-			port = Integer.parseInt(portToParse);
+			try {
+				port = Integer.parseInt(portToParse);
+			} catch (NumberFormatException e) {
+				throw new IllegalArgumentException("Invalid port: " + portToParse);
+			}
+			if (port < 0 || port > 65535) {
+				throw new IllegalArgumentException("Port out of range: " + port);
+			}
 		}
 		if (index == 0) {
 			// server mode
@@ -179,8 +190,14 @@ public class Connection implements DatagramConnection, UDPDatagramConnection, Co
 			}
 			this.address = name;
 			String host = rawAddress.substring(0, index);
-			socket = new DatagramSocket();
-			socket.connect(InetAddress.getByName(host), port);
+			DatagramSocket newSocket = new DatagramSocket();
+			try {
+				newSocket.connect(InetAddress.getByName(host), port);
+			} catch (IOException | RuntimeException e) {
+				newSocket.close();
+				throw e;
+			}
+			socket = newSocket;
 		}
 		return this;
 	}

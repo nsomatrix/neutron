@@ -42,11 +42,25 @@ public final class GLTextureCache {
         if (envmap != null && envmap.length >= w * h) {
             System.arraycopy(envmap, 0, argb, 0, w * h);
         } else if (bitmap != null && palette != null) {
-            int len = Math.min(bitmap.length, w * h);
-            for (int i = 0; i < len; i++) {
-                int idx = bitmap[i] & 0xFF;
-                if (idx < palette.length) {
-                    argb[i] = palette[idx];
+            int paddedW = (w <= 1) ? 1 : (Integer.highestOneBit(w - 1) << 1);
+            if (paddedW != w && bitmap.length >= paddedW * h) {
+                for (int y = 0; y < h; y++) {
+                    int srcRow = y * paddedW;
+                    int dstRow = y * w;
+                    for (int x = 0; x < w; x++) {
+                        int idx = bitmap[srcRow + x] & 0xFF;
+                        if (idx < palette.length) {
+                            argb[dstRow + x] = palette[idx];
+                        }
+                    }
+                }
+            } else {
+                int len = Math.min(bitmap.length, w * h);
+                for (int i = 0; i < len; i++) {
+                    int idx = bitmap[i] & 0xFF;
+                    if (idx < palette.length) {
+                        argb[i] = palette[idx];
+                    }
                 }
             }
         } else {

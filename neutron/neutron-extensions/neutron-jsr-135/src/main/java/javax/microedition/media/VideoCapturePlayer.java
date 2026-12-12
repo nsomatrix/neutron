@@ -128,7 +128,7 @@ public class VideoCapturePlayer implements Player {
 
 	public synchronized void start() throws MediaException {
 		ensureNotClosed();
-		if (m_state > PREFETCHED) {
+		if (m_state < PREFETCHED) {
 			prefetch();
 		}
 		if (m_state == STARTED) {

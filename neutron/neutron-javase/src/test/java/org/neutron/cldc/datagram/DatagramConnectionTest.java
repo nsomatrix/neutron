@@ -100,5 +100,25 @@ public class DatagramConnectionTest {
         dgram.readFully(dest, 0, 6);
         assertArrayEquals(original, dest);
     }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testRejectsOutOfRangePort() throws Exception {
+        Connection conn = new Connection();
+        try {
+            conn.openConnection("datagram://127.0.0.1:70000", 0, false);
+        } finally {
+            conn.close();
+        }
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testRejectsNonNumericPort() throws Exception {
+        Connection conn = new Connection();
+        try {
+            conn.openConnection("datagram://127.0.0.1:notaport", 0, false);
+        } finally {
+            conn.close();
+        }
+    }
 }
 

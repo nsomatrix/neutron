@@ -265,5 +265,17 @@ public class DirectGraphicsTest {
         dg.drawPixels(new short[] { (short) 0xFFFF }, true, 0, 1, 0, 0, 1, 1, 0, DirectGraphics.TYPE_USHORT_4444_ARGB);
         assertEquals(0xFFFFFFFF, captured[0]);
     }
+
+    @Test(expected = ArrayIndexOutOfBoundsException.class)
+    public void testFillPolygonRejectsInvalidBounds() {
+        DirectGraphics dg = new DirectGraphicsImp(new RecordingGraphics());
+        dg.fillPolygon(new int[] { 0, 10 }, 0, new int[] { 0, 10 }, 0, 3, 0xFFFFFFFF);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testDrawPixelsRejectsNegativeOffset() {
+        DirectGraphics dg = new DirectGraphicsImp(new RecordingGraphics());
+        dg.drawPixels(new short[] { 0 }, true, -1, 1, 0, 0, 1, 1, 0, DirectGraphics.TYPE_USHORT_4444_ARGB);
+    }
 }
 

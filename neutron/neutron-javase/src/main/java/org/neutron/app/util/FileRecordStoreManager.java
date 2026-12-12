@@ -250,10 +250,10 @@ public class FileRecordStoreManager implements RecordStoreManager {
 		}
 	}
 
-	private RecordStoreImpl loadFromDisk(final File recordStoreFile) throws FileNotFoundException {
+	private RecordStoreImpl loadFromDisk(final File recordStoreFile) throws FileNotFoundException, RecordStoreException {
 		try {
 			return (RecordStoreImpl) AccessController.doPrivileged(new PrivilegedExceptionAction() {
-				public Object run() throws FileNotFoundException {
+				public Object run() throws FileNotFoundException, RecordStoreException {
 					return loadFromDiskSecure(recordStoreFile);
 				}
 			});
@@ -261,12 +261,15 @@ public class FileRecordStoreManager implements RecordStoreManager {
 			if (e.getCause() instanceof FileNotFoundException) {
 				throw (FileNotFoundException) e.getCause();
 			}
+			if (e.getCause() instanceof RecordStoreException) {
+				throw (RecordStoreException) e.getCause();
+			}
 			Logger.error("Unable access file " + recordStoreFile, e);
-			throw new FileNotFoundException();
+			throw new RecordStoreException("Unable to read record store: " + recordStoreFile.getName());
 		}
 	}
 
-	private RecordStoreImpl loadFromDiskSecure(File recordStoreFile) throws FileNotFoundException {
+	private RecordStoreImpl loadFromDiskSecure(File recordStoreFile) throws FileNotFoundException, RecordStoreException {
 		RecordStoreImpl store = null;
 		try {
 			store = new RecordStoreImpl(this);
@@ -280,9 +283,7 @@ public class FileRecordStoreManager implements RecordStoreManager {
 			throw e;
 		} catch (IOException e) {
 			Logger.error("RecordStore.loadFromDisk: ERROR reading " + recordStoreFile.getName(), e);
-			FileNotFoundException fnfe = new FileNotFoundException("Corrupted record store: " + recordStoreFile.getName());
-			fnfe.initCause(e);
-			throw fnfe;
+			throw new RecordStoreException("Corrupted record store: " + recordStoreFile.getName());
 		}
 		return store;
 	}

@@ -435,11 +435,8 @@ public class FileSystemFileConnection implements FileConnection {
 		FilenameFilter filenameFilter = null;
 		if (filter != null) {
 			filenameFilter = new FilenameFilter() {
-				private Pattern pattern;
-				{
-					/* convert simple search pattern to regexp */
-					pattern = Pattern.compile(filter.replaceAll("\\.", "\\\\.").replaceAll("\\*", ".*"));
-				}
+				private final Pattern pattern = compileFilterPattern(filter);
+
 				public boolean accept(File dir, String name) {
 					return pattern.matcher(name).matches();
 				}
@@ -537,6 +534,9 @@ public class FileSystemFileConnection implements FileConnection {
 	}
 
 	public OutputStream openOutputStream(long byteOffset) throws IOException {
+		if (byteOffset < 0) {
+			throw new IllegalArgumentException("Negative byteOffset: " + byteOffset);
+		}
 		throwClosed();
 		throwOpenDirectory();
 		if (this.opendOutputStream != null) {
@@ -563,7 +563,12 @@ public class FileSystemFileConnection implements FileConnection {
         this.opendOutputStream = (OutputStream) doPrivilegedIO(new PrivilegedExceptionAction() {
             public Object run() throws IOException {
                 final RandomAccessFile raf = new RandomAccessFile(file, "rw");
-                raf.seek(byteOffset);
+                try {
+                    raf.seek(byteOffset);
+                } catch (IOException | RuntimeException e) {
+                    raf.close();
+                    throw e;
+                }
                 return new FileOutputStream(raf.getFD()) {
                     public void close() throws IOException {
                         FileSystemFileConnection.this.opendOutputStream = null;
@@ -644,6 +649,9 @@ public class FileSystemFileConnection implements FileConnection {
 	}
 
 	public void truncate(final long byteOffset) throws IOException {
+		if (byteOffset < 0) {
+			throw new IllegalArgumentException("Negative byteOffset: " + byteOffset);
+		}
 		throwClosed();
 		checkWritableMode();
 		doPrivilegedIO(new PrivilegedExceptionAction() {
@@ -676,6 +684,20 @@ public class FileSystemFileConnection implements FileConnection {
 			locationClosedFrom.fillInStackTrace();
 			this.file = null;
 		}
+	}
+
+	private static Pattern compileFilterPattern(String filter) {
+		String[] parts = filter.split("\\*", -1);
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < parts.length; i++) {
+			if (i > 0) {
+				sb.append(".*");
+			}
+			if (!parts[i].isEmpty()) {
+				sb.append(Pattern.quote(parts[i]));
+			}
+		}
+		return Pattern.compile(sb.toString());
 	}
 
 	private void throwClosed() throws ConnectionClosedException {

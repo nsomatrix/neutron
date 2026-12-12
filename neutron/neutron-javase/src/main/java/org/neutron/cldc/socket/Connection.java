@@ -50,6 +50,9 @@ public class Connection implements ClosedConnection {
 			} catch (NumberFormatException e) {
 				throw new IllegalArgumentException("Invalid port: " + portToParse);
 			}
+			if (port < 0 || port > 65535) {
+				throw new IllegalArgumentException("Port out of range: " + port);
+			}
 		}
 		String host = name.substring("socket://".length(), portSepIndex);
 

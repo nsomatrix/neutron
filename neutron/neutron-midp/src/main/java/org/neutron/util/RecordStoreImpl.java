@@ -318,6 +318,10 @@ public class RecordStoreImpl extends RecordStore
     }
 	
 	
+    synchronized int getMaxRecordId() {
+        return lastRecordId;
+    }
+
     public int getNextRecordID() 
 			throws RecordStoreNotOpenException, RecordStoreException
 	{
@@ -382,7 +386,7 @@ public class RecordStoreImpl extends RecordStore
 		synchronized (this) {
 			// throws InvalidRecordIDException when no record found
 			getRecord(recordId);
-		    records.remove(new Integer(recordId));
+		    records.remove(Integer.valueOf(recordId));
 		    version++;
 		    lastModified = System.currentTimeMillis();
 		    size--;
@@ -402,10 +406,10 @@ public class RecordStoreImpl extends RecordStore
 		}
 		
 		synchronized (this) {
-		    byte[] data = (byte[]) records.get(new Integer(recordId));
+		    byte[] data = (byte[]) records.get(Integer.valueOf(recordId));
 		    if (data == null) {
 		    	recordStoreManager.loadRecord(this, recordId);
-		    	data = (byte[]) records.get(new Integer(recordId));
+		    	data = (byte[]) records.get(Integer.valueOf(recordId));
 		    	if (data == null) {
 		    		throw new InvalidRecordIDException();
 		    	}
@@ -422,7 +426,7 @@ public class RecordStoreImpl extends RecordStore
 		int recordSize;
 		synchronized (this) {
 		    recordSize = getRecordSize(recordId);
-		    System.arraycopy(records.get(new Integer(recordId)), 0, buffer, offset, recordSize);
+		    System.arraycopy(records.get(Integer.valueOf(recordId)), 0, buffer, offset, recordSize);
 		}
 		
 		fireRecordListener(ExtendedRecordListener.RECORD_READ, recordId);

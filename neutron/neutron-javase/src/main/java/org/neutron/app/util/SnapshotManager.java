@@ -79,7 +79,7 @@ public class SnapshotManager {
 
 		File targetFile = chooser.getSelectedFile();
 		String path = targetFile.getAbsolutePath();
-		if (!path.toLowerCase().endsWith(".zip") && path.indexOf('.') == -1) {
+		if (!path.toLowerCase().endsWith(".zip") && targetFile.getName().indexOf('.') == -1) {
 			targetFile = new File(path + ".zip");
 		}
 
@@ -199,6 +199,7 @@ public class SnapshotManager {
 			@Override
 			protected Void doInBackground() throws Exception {
 				org.neutron.app.Common.setStatusBar(I18n.get("snapshot.restore.started"));
+				validateZip(backupFile, rootDir);
 				if (rootDir.exists()) {
 					deleteDirectoryExcept(rootDir, backupFile);
 				}
@@ -235,6 +236,26 @@ public class SnapshotManager {
 
 		worker.execute();
 		progressDialog.setVisible(true);
+	}
+
+	static void validateZip(File zipFile, File destFolder) throws IOException {
+		try (FileInputStream fis = new FileInputStream(zipFile);
+			 BufferedInputStream bis = new BufferedInputStream(fis);
+			 ZipInputStream zis = new ZipInputStream(bis)) {
+			ZipEntry zipEntry = zis.getNextEntry();
+			if (zipEntry == null) {
+				throw new IOException("Snapshot archive is empty or invalid: " + zipFile.getName());
+			}
+			byte[] buffer = new byte[8192];
+			while (zipEntry != null) {
+				newFile(destFolder, zipEntry);
+				while (zis.read(buffer) > 0) {
+					// Drain entry to verify stream integrity and CRC before deleting user data
+				}
+				zis.closeEntry();
+				zipEntry = zis.getNextEntry();
+			}
+		}
 	}
 
 	static void unzip(File zipFile, File destFolder) throws IOException {

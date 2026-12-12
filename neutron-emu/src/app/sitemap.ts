@@ -4,12 +4,14 @@ import { getAllDocs } from "@/lib/docs";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const docs = getAllDocs();
-  const docRoutes = docs.map((doc) => ({
-    url: `${siteConfig.url}/docs/${doc.meta.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
+  const docRoutes = docs
+    .filter((doc) => doc.meta.slug.length > 0)
+    .map((doc) => ({
+      url: `${siteConfig.url}/docs/${doc.meta.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    }));
 
   return [
     {

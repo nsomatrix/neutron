@@ -33,8 +33,9 @@ import org.neutron.device.impl.Color;
 public class GrayImageFilter extends RGBImageFilter
 {
 
-  private double Yr, Yg, Yb;
-  private double Rr, Rg, Rb;
+  private final double Yr, Yg, Yb;
+  private final double Rr, Rg, Rb;
+  private final int fgR, fgG, fgB;
 
 
   public GrayImageFilter ()
@@ -49,13 +50,18 @@ public class GrayImageFilter extends RGBImageFilter
     this.Yg = Yg;
     this.Yb = Yb;
     canFilterIndexColorModel = true;
-    Color backgroundColor = 
-        ((J2SEDeviceDisplay) DeviceFactory.getDevice().getDeviceDisplay()).getBackgroundColor();    
-    Color foregroundColor = 
-        ((J2SEDeviceDisplay) DeviceFactory.getDevice().getDeviceDisplay()).getForegroundColor();    
+    Color backgroundColor = (DeviceFactory.getDevice() != null && DeviceFactory.getDevice().getDeviceDisplay() != null)
+        ? ((J2SEDeviceDisplay) DeviceFactory.getDevice().getDeviceDisplay()).getBackgroundColor()
+        : new Color(0xFFFFFF);
+    Color foregroundColor = (DeviceFactory.getDevice() != null && DeviceFactory.getDevice().getDeviceDisplay() != null)
+        ? ((J2SEDeviceDisplay) DeviceFactory.getDevice().getDeviceDisplay()).getForegroundColor()
+        : new Color(0x000000);
     Rr = (backgroundColor.getRed() - foregroundColor.getRed()) / 256d;
     Rg = (backgroundColor.getGreen() - foregroundColor.getGreen()) / 256d;
     Rb = (backgroundColor.getBlue() - foregroundColor.getBlue()) / 256d;
+    fgR = foregroundColor.getRed();
+    fgG = foregroundColor.getGreen();
+    fgB = foregroundColor.getBlue();
   }
 
 
@@ -69,11 +75,9 @@ public class GrayImageFilter extends RGBImageFilter
     if (Y > 255) {
       Y = 255;
     }
-    Color foregroundColor = 
-        ((J2SEDeviceDisplay) DeviceFactory.getDevice().getDeviceDisplay()).getForegroundColor();    
-    r = (int) (Rr * Y) + foregroundColor.getRed();
-    g = (int) (Rg * Y) + foregroundColor.getGreen();
-    b = (int) (Rb * Y) + foregroundColor.getBlue();
+    r = (int) (Rr * Y) + fgR;
+    g = (int) (Rg * Y) + fgG;
+    b = (int) (Rb * Y) + fgB;
 
     return a | (r << 16) | (g << 8) | b;
   }

@@ -17,7 +17,13 @@ public class SensorManager {
     }
 
     public static SensorInfo[] findSensors(String url) {
-        return new SensorInfo[] { ACCELEROMETER_INFO };
+        if (url == null) {
+            throw new NullPointerException("Sensor URL cannot be null");
+        }
+        if ("sensor:acceleration".equalsIgnoreCase(url) || url.toLowerCase().startsWith("sensor:acceleration;")) {
+            return new SensorInfo[] { ACCELEROMETER_INFO };
+        }
+        return new SensorInfo[0];
     }
 
     public static void removeSensorListener(SensorListener listener) {

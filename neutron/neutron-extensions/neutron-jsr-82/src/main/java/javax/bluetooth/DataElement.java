@@ -725,7 +725,21 @@ public class DataElement {
 	 */
 
 	public Object getValue() {
-		return null;
+		switch (valueType) {
+		case URL:
+		case UUID:
+		case STRING:
+			return value;
+		case DATSEQ:
+		case DATALT:
+			return ((Vector) value).elements();
+		case U_INT_8:
+		case U_INT_16:
+		case INT_16:
+			return ((byte[]) value).clone();
+		default:
+			throw new ClassCastException();
+		}
 	}
 
 }

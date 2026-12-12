@@ -17,14 +17,19 @@ export interface Doc {
 }
 
 export function getDocBySlug(slugParts: string[]): Doc | null {
-  const filePath = path.join(contentDir, ...slugParts) + ".mdx";
-  const indexPath = path.join(contentDir, ...slugParts, "index.mdx");
+  const resolvedRoot = path.resolve(contentDir);
+  const filePath = path.resolve(resolvedRoot, ...slugParts) + ".mdx";
+  const indexPath = path.resolve(resolvedRoot, ...slugParts, "index.mdx");
 
   let fullPath: string;
 
-  if (fs.existsSync(filePath)) {
+  if (filePath.startsWith(resolvedRoot + path.sep) && fs.existsSync(filePath)) {
     fullPath = filePath;
-  } else if (fs.existsSync(indexPath)) {
+  } else if (
+    (indexPath === resolvedRoot + path.sep + "index.mdx" ||
+      indexPath.startsWith(resolvedRoot + path.sep)) &&
+    fs.existsSync(indexPath)
+  ) {
     fullPath = indexPath;
   } else {
     return null;

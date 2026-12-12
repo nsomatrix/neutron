@@ -137,4 +137,47 @@ public class FileRecordStoreManagerTest {
         java.io.DataInputStream dis = new java.io.DataInputStream(new java.io.ByteArrayInputStream(baos.toByteArray()));
         store.readRecord(dis);
     }
+
+    @Test
+    public void testCorruptStoreThrowsRecordStoreExceptionInsteadOfNotFound() throws Exception {
+        File preExisting = new File(manager.getSuiteFolder(), FileRecordStoreManager.recordStoreName2FileName("CorruptOnDisk"));
+        preExisting.delete();
+
+        manager.openRecordStore("CorruptOnDisk", true).closeRecordStore();
+        File suiteFolder = manager.getSuiteFolder();
+        File[] files = suiteFolder.listFiles();
+        assertNotNull(files);
+        File targetFile = null;
+        for (File f : files) {
+            if (f.getName().contains("CorruptOnDisk")) {
+                targetFile = f;
+                break;
+            }
+        }
+        assertNotNull("Expected backing record store file on disk", targetFile);
+        java.nio.file.Files.write(targetFile.toPath(), new byte[] { 0x00, 0x01, 0x02 });
+
+        FileRecordStoreManager fresh = new FileRecordStoreManager();
+        fresh.init(new Neutron() {
+            public RecordStoreManager getRecordStoreManager() { return fresh; }
+            public Launcher getLauncher() { return null; }
+            public String getAppProperty(String key) { return null; }
+            public InputStream getResourceAsStream(Class origClass, String name) { return null; }
+            public void notifyDestroyed(MIDletContext midletContext) {}
+            public void destroyMIDletContext(MIDletContext midletContext) {}
+            public int checkPermission(String permission) { return 1; }
+            public boolean platformRequest(String URL) { return false; }
+            public String getSuiteName() { return "TestGameSuite"; }
+        });
+        try {
+            fresh.openRecordStore("CorruptOnDisk", false);
+            fail("Expected RecordStoreException on corrupt store file");
+        } catch (javax.microedition.rms.RecordStoreNotFoundException e) {
+            fail("Corrupt store must not be masked as RecordStoreNotFoundException");
+        } catch (javax.microedition.rms.RecordStoreException expected) {
+            assertTrue(targetFile.exists());
+        } finally {
+            targetFile.delete();
+        }
+    }
 }

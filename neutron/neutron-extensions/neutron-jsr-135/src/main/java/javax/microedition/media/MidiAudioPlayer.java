@@ -244,40 +244,49 @@ class MidiAudioPlayer implements Player, MetaEventListener
     {
         if (event.getType() == 47) //End of Track type
         {
-            if (iLoopCount > 0) 
-            {
-                iLoopCount--;
+            boolean restart = false;
+            java.util.List copy = null;
+            synchronized (this) {
+                if (state == CLOSED) {
+                    return;
+                }
+                if (iLoopCount > 0) 
+                {
+                    iLoopCount--;
+                }
+                if ((iLoopCount > 0 || iLoopCount == -1) && sequencer != null)
+                {
+                    sequencer.setMicrosecondPosition( 0 );
+                    restart = true;
+                }
+                else
+                {
+                    state = PREFETCHED;
+                    if (sequencer != null) {
+                        sequencer.stop();
+                        sequencer.setMicrosecondPosition(0);
+                    }
+                    iLoopCount = 1;
+                    if (vListeners != null && !vListeners.isEmpty()) {
+                        copy = new java.util.ArrayList(vListeners);
+                    }
+                }
             }
-            if( iLoopCount > 0 || iLoopCount == -1)
-        	{
-        		sequencer.setMicrosecondPosition( 0 );
-        		try{ start(); } 
-        		catch( MediaException e ) { e.printStackTrace(); }
-        	}
-        	else
-        	{
-    			state = PREFETCHED;
-    			if (sequencer != null) {
-    				sequencer.stop();
-    				sequencer.setMicrosecondPosition(0);
-    			}
-    			iLoopCount = 1;
-    			java.util.List copy = null;
-    			synchronized (this) {
-    				if (vListeners != null && !vListeners.isEmpty()) {
-    					copy = new java.util.ArrayList(vListeners);
-    				}
-    			}
-    			if (copy != null) {
-    				for (int i = 0; i < copy.size(); i++) {
-    					PlayerListener listener = (PlayerListener) copy.get(i);
-    					try {
-    						listener.playerUpdate(this, PlayerListener.END_OF_MEDIA, null);
-    					} catch (Throwable t) {
-    					}
-    				}
-    			}
-        	}
+            if (restart) {
+                try {
+                    start();
+                } catch (MediaException e) {
+                    e.printStackTrace();
+                }
+            } else if (copy != null) {
+                for (int i = 0; i < copy.size(); i++) {
+                    PlayerListener listener = (PlayerListener) copy.get(i);
+                    try {
+                        listener.playerUpdate(this, PlayerListener.END_OF_MEDIA, null);
+                    } catch (Throwable t) {
+                    }
+                }
+            }
         }
     }
 

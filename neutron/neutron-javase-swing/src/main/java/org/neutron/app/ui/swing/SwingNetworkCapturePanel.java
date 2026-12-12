@@ -111,6 +111,18 @@ public class SwingNetworkCapturePanel extends SwingDialogPanel implements Networ
 		});
 	}
 
+	@Override
+	public void addNotify() {
+		super.addNotify();
+		NetworkCapture.addListener(this);
+	}
+
+	@Override
+	public void removeNotify() {
+		super.removeNotify();
+		NetworkCapture.removeListener(this);
+	}
+
 	public void dispose() {
 		NetworkCapture.removeListener(this);
 	}

@@ -241,14 +241,15 @@ class Graphics3DPipelines
 			public int blend(int bg, int fg, int texBlendColor)
 			{
 				int tA = fg >>> 24;
+				int invA = 255 - tA;
 
 				int fRB = bg & 0x00FF00FF, tRB = fg & 0x00FF00FF;
-				int outRB = (fRB + ((((tRB - fRB) * tA) >> 8) & 0x00FF00FF)) & 0x00FF00FF;
+				int outRB = ((fRB * invA + tRB * tA) >> 8) & 0x00FF00FF;
 
-				int fAG = (bg >>> 8) & 0x00FF00FF, tAG = (fg >>> 8) & 0x00FF00FF;
-				int outAG = (fAG + ((((tAG - fAG) * tA) >> 8) & 0x00FF00FF)) & 0x00FF00FF;
+				int fG = (bg >> 8) & 0xFF, tG = (fg >> 8) & 0xFF;
+				int outG = ((fG * invA + tG * tA) >> 8) & 0xFF;
 
-				return (bg & 0xFF000000) | ((outRB | (outAG << 8)) & 0x00FFFFFF);
+				return (bg & 0xFF000000) | outRB | (outG << 8);
 			}
 		};
 
