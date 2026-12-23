@@ -142,9 +142,9 @@ export function Footer() {
             <Image
               src={matrixImg}
               alt="NSOMatrix Logo"
-              width={28}
-              height={28}
-              className="h-6 w-auto object-contain shrink-0"
+              width={36}
+              height={36}
+              className="h-8 w-auto object-contain shrink-0"
             />
             <span aria-hidden="true" className="h-4 w-px bg-border shrink-0" />
             <span className="text-xs text-muted-foreground">
