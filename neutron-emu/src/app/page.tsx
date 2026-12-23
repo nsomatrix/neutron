@@ -194,12 +194,7 @@ export default function HomePage() {
               variants={fadeUp}
               transition={{ duration: 0.35 }}
             >
-              {/* Subtle Ambient Frame Glow */}
-              <div className="absolute -inset-2 rounded-2xl bg-gradient-to-r from-blue-accent/25 via-cyan-accent/20 to-purple-accent/25 opacity-70 blur-lg pointer-events-none" />
-
-              <div className="relative">
-                <CinematicTerminal />
-              </div>
+              <CinematicTerminal />
             </motion.div>
           </div>
         </div>

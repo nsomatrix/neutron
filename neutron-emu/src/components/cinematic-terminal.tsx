@@ -40,6 +40,14 @@ const gameDurations: Record<string, number> = {
   rollercoaster: 6800,
 };
 
+const ambientGlows: Record<string, string> = {
+  terminal: "from-cyan-500/25 via-blue-500/20 to-indigo-500/25",
+  ninja_offline: "from-cyan-400/30 via-blue-500/25 to-indigo-500/25",
+  bounce_tales: "from-emerald-400/30 via-teal-500/25 to-lime-400/20",
+  gokart: "from-amber-400/30 via-orange-500/25 to-rose-500/25",
+  rollercoaster: "from-violet-500/30 via-fuchsia-500/25 to-purple-500/25",
+};
+
 const jarFiles = [
   { id: "ninja_offline", filename: "ninja_school_offline.jar", size: "354 KB" },
   { id: "bounce_tales", filename: "bounce_tales.jar", size: "612 KB" },
@@ -471,11 +479,22 @@ export function CinematicTerminal() {
   }, [appState, autoKeypadEnabled, flashOsd, flashStatusNotice]);
 
   const isBooted = appState === "launcher" || appState === "gameplay";
+  const activeGlowKey = !isBooted ? "terminal" : selectedAppId;
 
   return (
     <div className="w-full flex flex-col items-center">
       {/* Unified Showcase Stage: Terminal and Emulator share identical grid cell & base geometry */}
       <div className="relative w-full grid grid-cols-1 items-start">
+        {/* Dynamic Ambient Glow synced to active game / terminal state */}
+        {Object.entries(ambientGlows).map(([key, gradient]) => (
+          <div
+            key={key}
+            aria-hidden="true"
+            className={`absolute -inset-2.5 rounded-2xl bg-gradient-to-r ${gradient} blur-lg pointer-events-none transition-opacity duration-1000 ease-in-out ${
+              activeGlowKey === key ? "opacity-80" : "opacity-0"
+            }`}
+          />
+        ))}
         <AnimatePresence initial={false}>
           {/* 1. Terminal Window (Typing / Booting Phase) */}
           {!isBooted ? (
@@ -485,7 +504,7 @@ export function CinematicTerminal() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.985 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className={`col-start-1 row-start-1 w-full rounded-xl border overflow-hidden font-mono flex flex-col shadow-2xl transition-colors duration-300 ${
+              className={`relative z-10 col-start-1 row-start-1 w-full rounded-xl border overflow-hidden font-mono flex flex-col shadow-2xl transition-colors duration-300 ${
                 isLight
                   ? "border-slate-300 bg-slate-50 text-slate-800"
                   : "border-neutral-800 bg-[#0c0d10] text-neutral-200"
@@ -599,7 +618,7 @@ export function CinematicTerminal() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.985 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className={`col-start-1 row-start-1 w-full rounded-xl border ${activeTheme.borderColor} ${activeTheme.windowBg} ${activeTheme.textColor} shadow-2xl flex flex-col relative select-none overflow-hidden`}
+              className={`relative z-10 col-start-1 row-start-1 w-full rounded-xl border ${activeTheme.borderColor} ${activeTheme.windowBg} ${activeTheme.textColor} shadow-2xl flex flex-col select-none overflow-hidden`}
             >
               {/* A. JFrame Window Title Bar (30px) */}
               <div
