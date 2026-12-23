@@ -102,8 +102,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-border pt-6 flex flex-col items-center justify-center gap-3 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <div className="mt-12 border-t border-border pt-6 flex flex-col items-center justify-center gap-3.5 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
             <Link
               href="/"
               className="flex items-center gap-2 transition-opacity hover:opacity-90"
@@ -111,11 +111,11 @@ export function Footer() {
               <Image
                 src={logoImg}
                 alt="Neutron Logo"
-                width={20}
-                height={20}
-                className="h-5 w-5 object-contain shrink-0"
+                width={24}
+                height={24}
+                className="h-6 w-6 object-contain shrink-0"
               />
-              <span className="text-xs font-semibold text-foreground">
+              <span className="text-sm font-semibold text-foreground">
                 {siteConfig.name}
               </span>
             </Link>
@@ -136,10 +136,10 @@ export function Footer() {
                 alt="NSOMatrix Logo"
                 width={24}
                 height={24}
-                className="h-5 w-auto object-contain shrink-0"
+                className="h-6 w-auto object-contain shrink-0"
               />
-              <span className="text-xs text-muted-foreground">
-                Powered by <span className="font-semibold text-foreground">NSOMatrix™</span>
+              <span className="text-sm font-semibold text-foreground">
+                NSOMatrix™
               </span>
             </a>
           </div>
