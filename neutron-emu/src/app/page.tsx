@@ -186,7 +186,7 @@ export default function HomePage() {
           </motion.div>
 
           {/* Cinematic Terminal Experience (fixed min-height prevents page reflow when keypad opens) */}
-          <div className="mt-14 mx-auto w-full max-w-[360px] sm:max-w-[440px] min-h-[600px] flex items-start justify-center">
+          <div className="mt-14 mx-auto w-full max-w-[360px] sm:max-w-[440px] min-h-[545px] flex items-start justify-center">
             <motion.div
               className="w-full relative"
               initial="initial"

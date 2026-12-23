@@ -8,7 +8,6 @@ import logoImg from "@/assets/ntn.png";
 import { useTheme } from "next-themes";
 import {
   Terminal as TerminalIcon,
-  RotateCcw,
   Cpu,
   X,
   Minimize2,
@@ -33,13 +32,6 @@ const gameNames: Record<string, string> = {
   gokart: "3D Go-Kart Racing",
   rollercoaster: "Rollercoaster Rush",
 };
-
-const gameTabs = [
-  { id: "ninja_offline", label: "Ninja School" },
-  { id: "bounce_tales", label: "Bounce Tales" },
-  { id: "gokart", label: "Go-Kart 3D" },
-  { id: "rollercoaster", label: "Rollercoaster" },
-] as const;
 
 const gameDurations: Record<string, number> = {
   ninja_offline: 4600,
@@ -300,14 +292,6 @@ export function CinematicTerminal() {
     },
     [flashStatusNotice]
   );
-
-  const selectGame = useCallback((gameId: string) => {
-    if (logTimerRef.current) clearTimeout(logTimerRef.current);
-    setSelectedAppId(gameId);
-    setActiveMenu(null);
-    setIsFileChooserOpen(false);
-    setAppState("gameplay");
-  }, []);
 
   const replayIntro = useCallback(() => {
     if (logTimerRef.current) clearTimeout(logTimerRef.current);
@@ -1172,60 +1156,6 @@ export function CinematicTerminal() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
-
-      {/* Studio Showcase Dock: instant game switching, keypad toggle & replay */}
-      <div className="mt-3.5 w-full flex flex-wrap items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl border border-border bg-card/85 shadow-sm">
-        <div className="flex flex-wrap items-center justify-center gap-1">
-          {gameTabs.map((tab) => {
-            const isActive = appState === "gameplay" && selectedAppId === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => selectGame(tab.id)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="h-4 w-px bg-border mx-0.5 hidden sm:block" />
-
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => {
-              if (!isBooted) setAppState("gameplay");
-              toggleVirtualKeypad(!showVirtualKeypad, true);
-            }}
-            className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-              showVirtualKeypad
-                ? "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-transparent"
-            }`}
-            title="Toggle Virtual Buttons (Ctrl+B)"
-          >
-            <Gamepad2 className="h-3 w-3" />
-            <span>Keypad</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={replayIntro}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
-            title="Replay Terminal Boot"
-            aria-label="Replay Terminal Boot"
-          >
-            <RotateCcw className="h-3 w-3" />
-          </button>
-        </div>
       </div>
     </div>
   );
