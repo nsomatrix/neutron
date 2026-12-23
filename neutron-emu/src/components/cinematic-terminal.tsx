@@ -547,19 +547,10 @@ export function CinematicTerminal() {
           {!isBooted ? (
             <motion.div
               key="terminal-window"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{
-                opacity: 1,
-                scale: appState === "typing" ? 1.035 : 1,
-              }}
-              exit={{ opacity: 0, scale: 0.94 }}
-              transition={{
-                opacity: { duration: 0.25, ease: [0.22, 1, 0.36, 1] },
-                scale: {
-                  duration: appState === "typing" ? 1.8 : 0.45,
-                  ease: [0.22, 1, 0.36, 1],
-                },
-              }}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               className={`col-start-1 row-start-1 w-full h-[320px] rounded-xl border overflow-hidden font-mono flex flex-col justify-between transition-colors duration-300 origin-center ${
                 isLight
                   ? "border-slate-300 bg-slate-50 text-slate-800 shadow-md"
@@ -591,12 +582,29 @@ export function CinematicTerminal() {
                 />
               </div>
 
-              {/* Terminal Body */}
+              {/* Terminal Body (Screen-Studio style camera magnify on prompt while typing) */}
               <div
-                className={`p-3 flex-1 overflow-y-auto text-[10px] leading-relaxed select-none flex flex-col justify-start transition-colors duration-300 ${
+                className={`flex-1 overflow-hidden relative select-none transition-colors duration-300 ${
                   isLight ? "text-slate-700" : "text-neutral-300"
                 }`}
               >
+                <motion.div
+                  animate={
+                    appState === "typing"
+                      ? { scale: 1.32, x: -6, y: -2 }
+                      : { scale: 1, x: 0, y: 0 }
+                  }
+                  transition={{
+                    duration: appState === "typing" ? 0.65 : 0.55,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  style={{
+                    transformOrigin: "8% 8%",
+                    willChange: "transform",
+                    backfaceVisibility: "hidden",
+                  }}
+                  className="p-3 h-full overflow-y-auto text-[10px] leading-relaxed flex flex-col justify-start"
+                >
                 <div className="flex items-center gap-1 mb-1.5">
                   <span
                     className={`font-bold transition-colors duration-300 ${
@@ -658,6 +666,7 @@ export function CinematicTerminal() {
                     );
                   })}
                 </div>
+                </motion.div>
               </div>
             </motion.div>
           ) : (
