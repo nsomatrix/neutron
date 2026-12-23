@@ -8,7 +8,7 @@ import logoImg from "@/assets/ntn.png";
 import { useTheme } from "next-themes";
 import {
   Terminal as TerminalIcon,
-  RefreshCw,
+  RotateCcw,
   Cpu,
   X,
   Minimize2,
@@ -34,11 +34,18 @@ const gameNames: Record<string, string> = {
   rollercoaster: "Rollercoaster Rush",
 };
 
+const gameTabs = [
+  { id: "ninja_offline", label: "Ninja School" },
+  { id: "bounce_tales", label: "Bounce Tales" },
+  { id: "gokart", label: "Go-Kart 3D" },
+  { id: "rollercoaster", label: "Rollercoaster" },
+] as const;
+
 const gameDurations: Record<string, number> = {
-  ninja_offline: 4310, // 4910ms total - 600ms transition
-  bounce_tales: 15600, // 16200ms total - 600ms transition
-  gokart: 4000, // 4600ms total - 600ms transition
-  rollercoaster: 6600, // 7200ms total - 600ms transition
+  ninja_offline: 4600,
+  bounce_tales: 15800,
+  gokart: 4300,
+  rollercoaster: 6800,
 };
 
 const jarFiles = [
@@ -140,7 +147,7 @@ function VirtualKeypadPanel({
   onClose,
 }: VirtualKeypadPanelProps) {
   const keyClass = (keyId: string) =>
-    `flex items-center justify-center rounded-[5px] border text-[9px] font-bold font-sans leading-none select-none cursor-pointer transition-[transform,background-color,border-color,color] duration-150 ease-out ${
+    `flex items-center justify-center rounded-[5px] border text-[10px] font-bold font-sans leading-none select-none cursor-pointer transition-[transform,background-color,border-color,color] duration-150 ease-out ${
       activeKey === keyId
         ? `${theme.keypadBtnPressed} translate-y-[1px] scale-[0.96] shadow-inner`
         : `${theme.keypadBtnBg} ${theme.keypadBorder} ${theme.keypadBtnHover} shadow-[0_1px_0_rgba(0,0,0,0.18)]`
@@ -148,11 +155,11 @@ function VirtualKeypadPanel({
 
   return (
     <div
-      className={`h-[136px] px-1.5 py-1.5 flex flex-col gap-1 border-t ${theme.borderColor} ${theme.keypadPanelBg}`}
+      className={`h-[136px] px-2 py-1.5 flex flex-col gap-1.5 border-t ${theme.borderColor} ${theme.keypadPanelBg}`}
       aria-label="Virtual Keypad"
     >
       {/* Top Bar: Menu (SOFT1), Close, Back (SOFT2) */}
-      <div className="grid grid-cols-3 gap-1 h-[22px] shrink-0">
+      <div className="grid grid-cols-3 gap-1.5 h-[24px] shrink-0">
         <button
           type="button"
           onClick={() => onPressKey("SOFT1", "Menu (SOFT1)")}
@@ -178,8 +185,8 @@ function VirtualKeypadPanel({
       </div>
 
       {/* Main Split: 3x4 Numeric Keypad (Left) + 3x3 8-Way D-Pad (Right) */}
-      <div className="grid grid-cols-2 gap-1.5 flex-1 min-h-0">
-        <div className="grid grid-cols-3 grid-rows-4 gap-[2px]">
+      <div className="grid grid-cols-2 gap-2 flex-1 min-h-0">
+        <div className="grid grid-cols-3 grid-rows-4 gap-[3px]">
           {keypadDigits.map((digit) => {
             const keyId = `KEY_${digit}`;
             return (
@@ -195,14 +202,14 @@ function VirtualKeypadPanel({
           })}
         </div>
 
-        <div className="grid grid-cols-3 grid-rows-3 gap-[2px]">
+        <div className="grid grid-cols-3 grid-rows-3 gap-[3px]">
           {dpadButtons.map((btn) => (
             <button
               key={btn.id}
               type="button"
               title={btn.title}
               onClick={() => onPressKey(btn.id, btn.title)}
-              className={`${keyClass(btn.id)} ${btn.id === "OK" ? "text-[8.5px] tracking-tight" : "text-[9px]"}`}
+              className={`${keyClass(btn.id)} ${btn.id === "OK" ? "text-[9px] tracking-tight" : "text-[10px]"}`}
             >
               {btn.label}
             </button>
@@ -222,7 +229,7 @@ export function CinematicTerminal() {
   );
 
   const isLight = mounted && resolvedTheme === "light";
-  const [appState, setAppState] = useState<AppState>("gameplay");
+  const [appState, setAppState] = useState<AppState>("typing");
   const [terminalText, setTerminalText] = useState("");
   const [bootLogs, setBootLogs] = useState<string[]>([]);
   const [selectedAppId, setSelectedAppId] = useState("ninja_offline");
@@ -238,7 +245,6 @@ export function CinematicTerminal() {
   const [isSystemInfoOpen, setIsSystemInfoOpen] = useState(false);
   const [isFileChooserOpen, setIsFileChooserOpen] = useState(false);
 
-  // Virtual Buttons demonstration state
   const [showVirtualKeypad, setShowVirtualKeypad] = useState(false);
   const [activeVirtualKey, setActiveVirtualKey] = useState<string | null>(null);
   const [keypadOsdLabel, setKeypadOsdLabel] = useState<string | null>(null);
@@ -295,7 +301,15 @@ export function CinematicTerminal() {
     [flashStatusNotice]
   );
 
-  const resetWorkstation = useCallback(() => {
+  const selectGame = useCallback((gameId: string) => {
+    if (logTimerRef.current) clearTimeout(logTimerRef.current);
+    setSelectedAppId(gameId);
+    setActiveMenu(null);
+    setIsFileChooserOpen(false);
+    setAppState("gameplay");
+  }, []);
+
+  const replayIntro = useCallback(() => {
     if (logTimerRef.current) clearTimeout(logTimerRef.current);
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     if (osdTimerRef.current) clearTimeout(osdTimerRef.current);
@@ -314,7 +328,7 @@ export function CinematicTerminal() {
     setAutoKeypadEnabled(true);
   }, []);
 
-  // Close JMenuBar dropdowns when clicking outside (only active while a menu is open)
+  // Close JMenuBar dropdowns when clicking outside
   useEffect(() => {
     if (!activeMenu) return;
     const handleClickOutside = (event: MouseEvent) => {
@@ -326,7 +340,7 @@ export function CinematicTerminal() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [activeMenu]);
 
-  // Typing phase
+  // Phase 1: Snappy terminal typing (~0.7s)
   useEffect(() => {
     if (appState !== "typing") return;
 
@@ -343,9 +357,9 @@ export function CinematicTerminal() {
         clearInterval(interval);
         bootDelayTimer = setTimeout(() => {
           setAppState("booting");
-        }, 700);
+        }, 260);
       }
-    }, 75);
+    }, 32);
 
     return () => {
       clearInterval(interval);
@@ -353,22 +367,15 @@ export function CinematicTerminal() {
     };
   }, [appState]);
 
-  // Boot logs phase
+  // Phase 2: Concise, high-signal boot sequence (~1.0s) -> straight into gameplay
   useEffect(() => {
     if (appState !== "booting") return;
 
     const logs = [
-      "Starting JVM Runtime Environment",
-      "Loading Neutron Emulator Core v1.5.0",
-      "Configuring execution subsystems",
-      "  - Display: Canvas 320x240 @ 60 FPS",
-      "  - Input: System keyboard + Virtual Keypad",
-      "  - Audio: JSR-135 Player (PCM 44.1kHz)",
-      "  - Storage: JSR-75 FileConnection (/sdcard)",
-      "Mounting application catalogue: './games/'",
-      "Scanning MIDlet Suite jar files",
-      "Found 4 verified Java ME Midlets.",
-      "Launching J2ME Suite Selector Menu",
+      "Neutron Core v1.5.0 · Java 17 LTS",
+      "Display: 320×240 @ 60 FPS · JSR-135 Audio",
+      "Mounted 4 verified MIDlet suites",
+      "Launching Neutron Emulator...",
     ];
 
     let logIndex = 0;
@@ -377,12 +384,11 @@ export function CinematicTerminal() {
       if (logIndex < logs.length) {
         setBootLogs((prev) => [...prev, logs[logIndex]]);
         logIndex++;
-        const nextDelay = logIndex > 4 ? 180 : 320;
-        logTimerRef.current = setTimeout(addLog, nextDelay);
+        logTimerRef.current = setTimeout(addLog, 190);
       } else {
         logTimerRef.current = setTimeout(() => {
-          setAppState("launcher");
-        }, 850);
+          setAppState("gameplay");
+        }, 380);
       }
     };
 
@@ -393,37 +399,7 @@ export function CinematicTerminal() {
     };
   }, [appState]);
 
-  // Launcher autopilot phase
-  useEffect(() => {
-    if (appState !== "launcher") return;
-
-    const timer0 = setTimeout(() => {
-      setSelectedAppId("ninja_offline");
-    }, 0);
-
-    const timer1 = setTimeout(() => {
-      setActiveMenu("run");
-    }, 900);
-
-    const timer2 = setTimeout(() => {
-      setActiveMenu(null);
-      setIsFileChooserOpen(true);
-    }, 1900);
-
-    const timer3 = setTimeout(() => {
-      setIsFileChooserOpen(false);
-      setAppState("gameplay");
-    }, 3400);
-
-    return () => {
-      clearTimeout(timer0);
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      clearTimeout(timer3);
-    };
-  }, [appState]);
-
-  // Attract Mode: cycle through showcase GIFs cleanly
+  // Attract Mode: cycle through showcase videos cleanly
   useEffect(() => {
     if (appState !== "gameplay") return;
 
@@ -439,7 +415,7 @@ export function CinematicTerminal() {
     return () => clearTimeout(timer);
   }, [appState, selectedAppId]);
 
-  // Cinematic Virtual Buttons cycle: popup -> simulated inputs -> retract -> repeat
+  // Virtual Buttons demonstration cycle during gameplay
   useEffect(() => {
     if (appState !== "gameplay" || !autoKeypadEnabled) return;
 
@@ -450,20 +426,18 @@ export function CinematicTerminal() {
     };
 
     const runCycle = () => {
-      // 1. Open Virtual Buttons via simulated Ctrl+B toggle
       schedule(() => {
         setShowVirtualKeypad(true);
         flashStatusNotice("Virtual Buttons: Enabled (Ctrl+B)", 2000);
         flashOsd("Virtual Buttons · Ctrl+B", 1800);
       }, 0);
 
-      // 2. Deliberate, one-at-a-time button presses after drawer opens
       const pressSequence: Array<{ offset: number; key: string; holdMs: number }> = [
-        { offset: 1100, key: "RIGHT", holdMs: 520 },
-        { offset: 2350, key: "UP", holdMs: 520 },
-        { offset: 3600, key: "OK", holdMs: 560 },
-        { offset: 4900, key: "KEY_5", holdMs: 520 },
-        { offset: 6150, key: "SOFT1", holdMs: 520 },
+        { offset: 1100, key: "RIGHT", holdMs: 480 },
+        { offset: 2250, key: "UP", holdMs: 480 },
+        { offset: 3400, key: "OK", holdMs: 520 },
+        { offset: 4600, key: "KEY_5", holdMs: 480 },
+        { offset: 5800, key: "SOFT1", holdMs: 480 },
       ];
 
       pressSequence.forEach(({ offset, key, holdMs }) => {
@@ -475,25 +449,23 @@ export function CinematicTerminal() {
         }, offset + holdMs);
       });
 
-      // 3. Press Close button clearly, release, and smoothly retract
       schedule(() => {
         setActiveVirtualKey("CLOSE");
-      }, 7500);
+      }, 7000);
 
       schedule(() => {
         setActiveVirtualKey(null);
-      }, 7980);
+      }, 7450);
 
       schedule(() => {
         setShowVirtualKeypad(false);
         flashStatusNotice("Virtual Buttons: Disabled", 1600);
-      }, 8200);
+      }, 7650);
 
-      // 4. Pause before repeating the showcase cycle
-      schedule(runCycle, 26000);
+      schedule(runCycle, 24000);
     };
 
-    schedule(runCycle, 1600);
+    schedule(runCycle, 1800);
 
     return () => {
       timers.forEach(clearTimeout);
@@ -504,162 +476,131 @@ export function CinematicTerminal() {
 
   return (
     <div className="w-full flex flex-col items-center">
-      {/* Interactive Controls Header */}
-      <div className="flex items-center justify-between gap-2 w-full max-w-[322px] mb-4 px-3 py-1.5 border border-border bg-card/90 rounded-xl">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-          <span className="text-[10px] font-mono text-muted-foreground truncate">
-            Status: <span className="text-foreground font-semibold uppercase">{appState}</span>
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          {isBooted && (
-            <button
-              type="button"
-              onClick={() => toggleVirtualKeypad(!showVirtualKeypad, true)}
-              className={`flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9px] font-mono transition-all ${
-                showVirtualKeypad
-                  ? "border-cyan-accent/50 bg-cyan-accent/15 text-cyan-700 dark:text-cyan-400"
-                  : "border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/60"
-              }`}
-              title="Toggle Virtual Buttons (Ctrl+B)"
-            >
-              <Gamepad2 className="h-2.5 w-2.5" />
-              <span>Keypad</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={resetWorkstation}
-            className="flex items-center p-1 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-            title="Replay Boot Sequence"
-            aria-label="Replay Boot Sequence"
-          >
-            <RefreshCw className="h-2.5 w-2.5" />
-          </button>
-        </div>
-      </div>
-
-      {/* Responsive Frame Container (grid stack prevents side-by-side overlap during transition) */}
-      <div className="relative w-full max-w-[322px] grid grid-cols-1 items-start">
+      {/* Unified Showcase Stage: Terminal and Emulator share identical grid cell & base geometry */}
+      <div className="relative w-full grid grid-cols-1 items-start">
         <AnimatePresence initial={false}>
           {/* 1. Terminal Window (Typing / Booting Phase) */}
           {!isBooted ? (
             <motion.div
               key="terminal-window"
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.985 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className={`col-start-1 row-start-1 w-full h-[320px] rounded-xl border overflow-hidden font-mono flex flex-col justify-between transition-colors duration-300 origin-center ${
+              exit={{ opacity: 0, scale: 0.985 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className={`col-start-1 row-start-1 w-full rounded-xl border overflow-hidden font-mono flex flex-col shadow-2xl transition-colors duration-300 ${
                 isLight
-                  ? "border-slate-300 bg-slate-50 text-slate-800 shadow-md"
-                  : "border-neutral-900 bg-black/95 text-neutral-300 shadow-xl"
+                  ? "border-slate-300 bg-slate-50 text-slate-800"
+                  : "border-neutral-800 bg-[#0c0d10] text-neutral-200"
               }`}
             >
-              {/* Terminal Header */}
+              {/* Terminal Header (30px, matches JFrame titlebar) */}
               <div
-                className={`flex items-center justify-between border-b px-3 h-[30px] shrink-0 transition-all duration-300 ${
-                  isLight ? "border-slate-300 bg-slate-200/80" : "border-neutral-900 bg-neutral-950"
+                className={`flex items-center justify-between border-b px-3 h-[30px] shrink-0 transition-colors duration-300 ${
+                  isLight ? "border-slate-200 bg-slate-100" : "border-neutral-800/80 bg-[#14161b]"
                 }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-500/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-500/85" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/85" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/85" />
                   <span
-                    className={`ml-1 text-[10px] transition-colors duration-300 ${
+                    className={`ml-1.5 text-[11px] font-medium ${
                       isLight ? "text-slate-600" : "text-neutral-400"
                     }`}
                   >
-                    bash - neutron@host
+                    neutron — bash
                   </span>
                 </div>
                 <TerminalIcon
-                  className={`h-3 w-3 transition-colors duration-300 ${
-                    isLight ? "text-slate-500" : "text-neutral-500"
-                  }`}
+                  className={`h-3.5 w-3.5 ${isLight ? "text-slate-400" : "text-neutral-500"}`}
                 />
               </div>
 
-              {/* Terminal Body */}
-              <div
-                className={`p-3 flex-1 overflow-y-auto text-[10px] leading-relaxed select-none flex flex-col justify-start transition-colors duration-300 ${
-                  isLight ? "text-slate-700" : "text-neutral-300"
-                }`}
-              >
-                <div className="flex items-center gap-1 mb-1.5">
-                  <span
-                    className={`font-bold transition-colors duration-300 ${
-                      isLight ? "text-emerald-600" : "text-emerald-400"
-                    }`}
-                  >
-                    nsomatrix@neutron:~$
-                  </span>
-                  <span
-                    className={`font-medium transition-colors duration-300 ${
-                      isLight ? "text-slate-900" : "text-white"
-                    }`}
-                  >
-                    {terminalText}
-                  </span>
-                  {appState === "typing" && (
-                    <motion.span
-                      animate={{ opacity: [1, 0] }}
-                      transition={{ repeat: Infinity, duration: 0.8 }}
-                      className={`inline-block w-1 h-3 transition-colors duration-300 ${
-                        isLight ? "bg-slate-800" : "bg-white"
+              {/* Terminal Body: matches Emulator 4:3 canvas + menubar + statusbar height */}
+              <div className="w-full flex flex-col">
+                <div className="w-full aspect-[4/3] p-4 sm:p-5 text-[11.5px] sm:text-xs leading-relaxed select-none flex flex-col justify-start">
+                  <div className="flex items-center gap-1.5 mb-3">
+                    <span
+                      className={`font-semibold ${
+                        isLight ? "text-emerald-600" : "text-emerald-400"
                       }`}
-                    />
-                  )}
-                </div>
+                    >
+                      ~/neutron $
+                    </span>
+                    <span
+                      className={`font-medium ${isLight ? "text-slate-900" : "text-white"}`}
+                    >
+                      {terminalText}
+                    </span>
+                    {appState === "typing" && (
+                      <motion.span
+                        animate={{ opacity: [1, 0] }}
+                        transition={{ repeat: Infinity, duration: 0.7 }}
+                        className={`inline-block w-1.5 h-3.5 ${
+                          isLight ? "bg-slate-800" : "bg-cyan-400"
+                        }`}
+                      />
+                    )}
+                  </div>
 
+                  <div
+                    className={`space-y-1.5 font-normal ${
+                      isLight ? "text-slate-600" : "text-neutral-400"
+                    }`}
+                  >
+                    {bootLogs.map((log, idx) => {
+                      const isDone = log.startsWith("Launching");
+                      return (
+                        <motion.div
+                          initial={{ opacity: 0, y: 3 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.16, ease: "easeOut" }}
+                          key={idx}
+                          className="flex items-center gap-2"
+                        >
+                          <span
+                            className={`shrink-0 font-bold ${
+                              isDone
+                                ? isLight
+                                  ? "text-emerald-600"
+                                  : "text-emerald-400"
+                                : isLight
+                                  ? "text-cyan-600"
+                                  : "text-cyan-400"
+                            }`}
+                          >
+                            {isDone ? "✓" : "▸"}
+                          </span>
+                          <span className={isDone ? (isLight ? "text-slate-900 font-medium" : "text-neutral-200 font-medium") : ""}>
+                            {log}
+                          </span>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+                {/* Spacer matching Emulator MenuBar (24px) + StatusBar (26px) so frame height stays 1:1 */}
                 <div
-                  className={`space-y-0.5 mt-1 font-medium transition-colors duration-300 ${
-                    isLight ? "text-slate-600" : "text-neutral-400"
+                  className={`h-[50px] px-3 border-t flex items-center justify-between text-[10px] ${
+                    isLight
+                      ? "border-slate-200 bg-slate-100/70 text-slate-500"
+                      : "border-neutral-800/80 bg-[#111318] text-neutral-500"
                   }`}
                 >
-                  {bootLogs.map((log, idx) => {
-                    if (!log) return null;
-                    const isCyanBullet = log.trim().startsWith("-");
-                    const isGreenBullet = log.startsWith("Found") || log.startsWith("VM booted");
-                    return (
-                      <motion.div
-                        initial={{ opacity: 0, x: -4 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.12 }}
-                        key={idx}
-                        className="flex items-start gap-1"
-                      >
-                        {isCyanBullet ? (
-                          <span className={`shrink-0 font-bold ${isLight ? "text-cyan-600" : "text-cyan-500"}`}>
-                            ▸
-                          </span>
-                        ) : isGreenBullet ? (
-                          <span className={`shrink-0 font-bold ${isLight ? "text-emerald-600" : "text-emerald-500"}`}>
-                            ✓
-                          </span>
-                        ) : (
-                          <span className={`shrink-0 font-bold ${isLight ? "text-slate-400" : "text-neutral-600"}`}>
-                            ::
-                          </span>
-                        )}
-                        <span>{log}</span>
-                      </motion.div>
-                    );
-                  })}
+                  <span>{appState === "typing" ? "Waiting for command..." : "Booting runtime..."}</span>
+                  <span>JDK 17 · MIDP 2.0</span>
                 </div>
               </div>
             </motion.div>
           ) : (
-            /* 2. Swing Emulator JFrame Window (Launcher / Gameplay + Retractable Virtual Keypad) */
+            /* 2. Swing Emulator JFrame Window */
             <motion.div
               key="emulator-window"
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.985 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className={`col-start-1 row-start-1 w-full rounded-xl border ${activeTheme.borderColor} ${activeTheme.windowBg} ${activeTheme.textColor} shadow-2xl flex flex-col relative select-none overflow-hidden origin-center`}
+              exit={{ opacity: 0, scale: 0.985 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className={`col-start-1 row-start-1 w-full rounded-xl border ${activeTheme.borderColor} ${activeTheme.windowBg} ${activeTheme.textColor} shadow-2xl flex flex-col relative select-none overflow-hidden`}
             >
               {/* A. JFrame Window Title Bar (30px) */}
               <div
@@ -687,10 +628,10 @@ export function CinematicTerminal() {
                   </span>
                   <button
                     type="button"
-                    onClick={resetWorkstation}
+                    onClick={replayIntro}
                     className="p-0.5 hover:bg-red-500/80 hover:text-white rounded text-neutral-400 transition-colors"
-                    title="Close Emulator"
-                    aria-label="Close Emulator"
+                    title="Replay Intro"
+                    aria-label="Replay Intro"
                   >
                     <X className="h-2.5 w-2.5" />
                   </button>
@@ -707,7 +648,7 @@ export function CinematicTerminal() {
                   <button
                     type="button"
                     onClick={() => setActiveMenu(activeMenu === "run" ? null : "run")}
-                    className={`px-2 py-0.5 rounded hover:bg-neutral-500/20 transition-all ${
+                    className={`px-2 py-0.5 rounded hover:bg-neutral-500/20 transition-colors ${
                       activeMenu === "run" ? "bg-neutral-500/20" : ""
                     }`}
                   >
@@ -736,7 +677,7 @@ export function CinematicTerminal() {
                   <button
                     type="button"
                     onClick={() => setActiveMenu(activeMenu === "config" ? null : "config")}
-                    className={`px-2 py-0.5 rounded hover:bg-neutral-500/20 transition-all ${
+                    className={`px-2 py-0.5 rounded hover:bg-neutral-500/20 transition-colors ${
                       activeMenu === "config" ? "bg-neutral-500/20" : ""
                     }`}
                   >
@@ -804,7 +745,7 @@ export function CinematicTerminal() {
                   <button
                     type="button"
                     onClick={() => setActiveMenu(activeMenu === "misc" ? null : "misc")}
-                    className={`px-2 py-0.5 rounded hover:bg-neutral-500/20 transition-all ${
+                    className={`px-2 py-0.5 rounded hover:bg-neutral-500/20 transition-colors ${
                       activeMenu === "misc" ? "bg-neutral-500/20" : ""
                     }`}
                   >
@@ -848,17 +789,16 @@ export function CinematicTerminal() {
                 </div>
               </div>
 
-              {/* C. JFrame Canvas Content Area (4:3, 320x240 at standard width) */}
+              {/* C. JFrame Canvas Content Area (4:3) */}
               <div className="w-full aspect-[4/3] bg-neutral-950 relative overflow-hidden shrink-0">
                 <AnimatePresence initial={false}>
-                  {/* Launcher State */}
                   {appState === "launcher" && (
                     <motion.div
                       key="launcher"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
                       className={`absolute inset-0 w-full h-full flex flex-col justify-between font-sans text-xs transition-colors duration-300 ${
                         uiTheme === "light"
                           ? "bg-slate-50 text-slate-800"
@@ -868,7 +808,7 @@ export function CinematicTerminal() {
                       }`}
                     >
                       <div
-                        className={`px-2 py-0.5 border-b flex justify-between items-center text-[9px] font-mono transition-colors duration-300 ${
+                        className={`px-2 py-0.5 border-b flex justify-between items-center text-[9px] font-mono ${
                           uiTheme === "light"
                             ? "bg-slate-100 border-slate-200 text-slate-500"
                             : uiTheme === "dark"
@@ -881,88 +821,31 @@ export function CinematicTerminal() {
                       </div>
 
                       <div className="flex flex-col items-center justify-center p-4 text-center gap-1.5 flex-1">
-                        <div
-                          className={`h-10 w-10 rounded-full flex items-center justify-center border animate-pulse transition-all duration-300 ${
-                            uiTheme === "light"
-                              ? "bg-slate-200/50 border-slate-300"
-                              : uiTheme === "dark"
-                                ? "bg-neutral-800/40 border-neutral-700/60"
-                                : "bg-[#282a36]/50 border-[#44475a]/60"
-                          }`}
-                        >
-                          <svg
-                            className={`h-5 w-5 transition-colors duration-300 ${
-                              uiTheme === "light" ? "text-slate-600" : "text-neutral-400"
-                            }`}
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                          >
-                            <rect x="5" y="2" width="14" height="20" rx="3" fill="currentColor" fillOpacity="0.1" />
-                            <rect x="7" y="4" width="10" height="8" rx="1" fill="currentColor" fillOpacity="0.15" />
-                            <circle cx="10" cy="16" r="1.5" />
-                            <circle cx="14.5" cy="15.5" r="1" />
-                            <circle cx="15.5" cy="17" r="1" />
-                          </svg>
-                        </div>
-                        <p
-                          className={`text-[10px] font-bold transition-colors duration-300 ${
-                            uiTheme === "light" ? "text-slate-800" : "text-neutral-200"
-                          }`}
-                        >
-                          No MIDlet Loaded
+                        <p className="text-[11px] font-bold">No MIDlet Loaded</p>
+                        <p className="text-[9px] max-w-[220px] opacity-75">
+                          Use Run &gt; Run JAR File or pick a game below.
                         </p>
-                        <p
-                          className={`text-[8.5px] max-w-[200px] leading-normal transition-colors duration-300 ${
-                            uiTheme === "light" ? "text-slate-500" : "text-neutral-400"
-                          }`}
-                        >
-                          Go to{" "}
-                          <span
-                            className={`font-semibold font-mono ${
-                              uiTheme === "light" ? "text-cyan-600" : "text-cyan-400"
-                            }`}
-                          >
-                            Run &gt; Run JAR File
-                          </span>{" "}
-                          to load and execute a J2ME midlet archive.
-                        </p>
-                      </div>
-
-                      <div
-                        className={`px-2 py-0.5 border-t flex justify-between text-[8px] font-bold font-mono transition-colors duration-300 ${
-                          uiTheme === "light"
-                            ? "bg-slate-100 border-slate-200 text-slate-500"
-                            : uiTheme === "dark"
-                              ? "bg-neutral-900 border-neutral-800 text-neutral-400"
-                              : "bg-[#1a1b23] border-[#2a2c3a] text-neutral-400"
-                        }`}
-                      >
-                        <span>MENU</span>
-                        <span>HELP</span>
                       </div>
                     </motion.div>
                   )}
 
-                  {/* Gameplay State */}
                   {appState === "gameplay" && (
                     <motion.div
                       key="gameplay"
-                      initial={{ opacity: 0, scale: 0.97 }}
-                      animate={{ opacity: 1, scale: 1 }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.22, ease: "easeOut" }}
                       className="absolute inset-0 w-full h-full flex flex-col justify-between"
                     >
                       <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
-                        <AnimatePresence>
+                        <AnimatePresence initial={false}>
                           <motion.div
                             key={selectedAppId}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            transition={{ duration: 0.3, ease: "easeOut" }}
+                            transition={{ duration: 0.25, ease: "easeOut" }}
                             className="w-full h-full absolute inset-0 select-none pointer-events-none"
                             onContextMenu={(e) => e.preventDefault()}
                           >
@@ -1006,7 +889,7 @@ export function CinematicTerminal() {
                         {/* Subtle screen reflection */}
                         <div className="absolute inset-0 pointer-events-none bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.05] z-15" />
 
-                        {/* Cinematic OSD toast when Virtual Buttons popup/retract */}
+                        {/* OSD toast */}
                         <AnimatePresence>
                           {keypadOsdLabel && (
                             <motion.div
@@ -1015,7 +898,7 @@ export function CinematicTerminal() {
                               animate={{ opacity: 1, y: 0, scale: 1 }}
                               exit={{ opacity: 0, y: 4, scale: 0.96 }}
                               transition={{ duration: 0.18 }}
-                              className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-1.5 rounded-full border border-white/15 bg-black/85 px-2.5 py-0.5 text-[9px] font-mono text-white shadow-lg whitespace-nowrap"
+                              className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-1.5 rounded-full border border-white/15 bg-black/85 px-2.5 py-0.5 text-[9.5px] font-mono text-white shadow-lg whitespace-nowrap"
                             >
                               <Gamepad2 className="h-2.5 w-2.5 text-cyan-400 shrink-0" />
                               <span>{keypadOsdLabel}</span>
@@ -1034,6 +917,7 @@ export function CinematicTerminal() {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.16 }}
                       className="absolute inset-0 bg-black/75 flex items-center justify-center z-45 p-4"
                     >
                       <div
@@ -1065,7 +949,7 @@ export function CinematicTerminal() {
                         <button
                           type="button"
                           onClick={() => setIsAboutOpen(false)}
-                          className="mt-1 w-full py-1 rounded bg-primary text-white text-[11px] font-semibold hover:bg-primary/90 active:scale-95 transition-all"
+                          className="mt-1 w-full py-1 rounded bg-primary text-white text-[11px] font-semibold hover:bg-primary/90 active:scale-95 transition-transform"
                         >
                           OK
                         </button>
@@ -1081,6 +965,7 @@ export function CinematicTerminal() {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.16 }}
                       className="absolute inset-0 bg-black/75 flex items-center justify-center z-45 p-4"
                     >
                       <div
@@ -1123,7 +1008,7 @@ export function CinematicTerminal() {
                         <button
                           type="button"
                           onClick={() => setIsSystemInfoOpen(false)}
-                          className="mt-1.5 w-full py-1 rounded bg-primary text-white text-[11px] font-semibold hover:bg-primary/90 active:scale-95 transition-all"
+                          className="mt-1.5 w-full py-1 rounded bg-primary text-white text-[11px] font-semibold hover:bg-primary/90 active:scale-95 transition-transform"
                         >
                           Close
                         </button>
@@ -1139,6 +1024,7 @@ export function CinematicTerminal() {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.16 }}
                       className="absolute inset-0 bg-black/75 flex items-center justify-center z-45 p-4"
                     >
                       <div
@@ -1171,7 +1057,7 @@ export function CinematicTerminal() {
                               <div
                                 key={file.id}
                                 onClick={() => setSelectedAppId(file.id)}
-                                className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-[10px] font-mono transition-all border ${
+                                className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-[10px] font-mono transition-colors border ${
                                   isSelected
                                     ? uiTheme === "light"
                                       ? "bg-blue-600/10 text-blue-600 border-blue-600/30 font-semibold"
@@ -1225,7 +1111,7 @@ export function CinematicTerminal() {
                               setIsFileChooserOpen(false);
                               setAppState("gameplay");
                             }}
-                            className={`px-4 py-1 rounded text-white text-[10px] font-semibold hover:opacity-90 active:scale-95 transition-all ${
+                            className={`px-4 py-1 rounded text-white text-[10px] font-semibold hover:opacity-90 active:scale-95 transition-transform ${
                               uiTheme === "light"
                                 ? "bg-blue-600"
                                 : uiTheme === "dracula"
@@ -1242,7 +1128,7 @@ export function CinematicTerminal() {
                 </AnimatePresence>
               </div>
 
-              {/* D. Retractable On-Screen Virtual Buttons Drawer (BorderLayout.SOUTH) */}
+              {/* D. Retractable On-Screen Virtual Buttons Drawer */}
               <div
                 className={`grid shrink-0 transition-[grid-template-rows,opacity] duration-200 ease-out ${
                   showVirtualKeypad
@@ -1263,9 +1149,9 @@ export function CinematicTerminal() {
 
               {/* E. SwingStatusBar (26px) */}
               <div
-                className={`px-3 h-[26px] ${activeTheme.titleBarBg} border-t ${activeTheme.borderColor} text-[9px] flex items-center justify-between text-neutral-400 font-mono shrink-0`}
+                className={`px-3 h-[26px] ${activeTheme.titleBarBg} border-t ${activeTheme.borderColor} text-[9.5px] flex items-center justify-between text-neutral-400 font-mono shrink-0`}
               >
-                <div className="flex items-center gap-1.5 truncate max-w-[210px]">
+                <div className="flex items-center gap-1.5 truncate max-w-[260px]">
                   <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                   <span className="truncate">
                     {statusNotice
@@ -1276,12 +1162,66 @@ export function CinematicTerminal() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span>320x240</span>
+                  <span>320×240</span>
                 </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+      </div>
+
+      {/* Studio Showcase Dock: instant game switching, keypad toggle & replay */}
+      <div className="mt-3.5 w-full flex flex-wrap items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl border border-border bg-card/85 shadow-sm">
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          {gameTabs.map((tab) => {
+            const isActive = appState === "gameplay" && selectedAppId === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => selectGame(tab.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="h-4 w-px bg-border mx-0.5 hidden sm:block" />
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              if (!isBooted) setAppState("gameplay");
+              toggleVirtualKeypad(!showVirtualKeypad, true);
+            }}
+            className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+              showVirtualKeypad
+                ? "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-transparent"
+            }`}
+            title="Toggle Virtual Buttons (Ctrl+B)"
+          >
+            <Gamepad2 className="h-3 w-3" />
+            <span>Keypad</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={replayIntro}
+            className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+            title="Replay Terminal Boot"
+            aria-label="Replay Terminal Boot"
+          >
+            <RotateCcw className="h-3 w-3" />
+          </button>
+        </div>
       </div>
     </div>
   );

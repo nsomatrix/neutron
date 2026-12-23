@@ -186,7 +186,7 @@ export default function HomePage() {
           </motion.div>
 
           {/* Cinematic Terminal Experience (fixed min-height prevents page reflow when keypad opens) */}
-          <div className="mt-16 mx-auto w-full max-w-[322px] min-h-[496px] flex items-start justify-center">
+          <div className="mt-14 mx-auto w-full max-w-[360px] sm:max-w-[440px] min-h-[600px] flex items-start justify-center">
             <motion.div
               className="w-full relative"
               initial="initial"
@@ -194,10 +194,9 @@ export default function HomePage() {
               variants={fadeUp}
               transition={{ duration: 0.35 }}
             >
-              {/* Workstation Frame Border Glow */}
-              <div className="absolute -inset-1.5 rounded-2xl bg-gradient-to-r from-blue-accent/30 via-cyan-accent/25 to-purple-accent/30 opacity-75 blur-md" />
-              <div className="absolute -inset-px rounded-xl bg-gradient-to-r from-blue-accent/20 to-purple-accent/20" />
-              
+              {/* Subtle Ambient Frame Glow */}
+              <div className="absolute -inset-2 rounded-2xl bg-gradient-to-r from-blue-accent/25 via-cyan-accent/20 to-purple-accent/25 opacity-70 blur-lg pointer-events-none" />
+
               <div className="relative">
                 <CinematicTerminal />
               </div>
