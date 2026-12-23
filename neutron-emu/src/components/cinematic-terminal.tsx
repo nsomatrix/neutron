@@ -382,8 +382,11 @@ export function CinematicTerminal() {
 
     const addLog = () => {
       if (logIndex < logs.length) {
-        setBootLogs((prev) => [...prev, logs[logIndex]]);
+        const line = logs[logIndex];
         logIndex++;
+        if (line) {
+          setBootLogs((prev) => [...prev, line]);
+        }
         logTimerRef.current = setTimeout(addLog, 190);
       } else {
         logTimerRef.current = setTimeout(() => {
@@ -549,6 +552,7 @@ export function CinematicTerminal() {
                     }`}
                   >
                     {bootLogs.map((log, idx) => {
+                      if (!log) return null;
                       const isDone = log.startsWith("Launching");
                       return (
                         <motion.div
