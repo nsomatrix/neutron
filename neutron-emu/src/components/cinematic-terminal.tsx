@@ -359,7 +359,7 @@ export function CinematicTerminal() {
       "Neutron Core v1.5.0 · Java 17 LTS",
       "Display: 320×240 @ 60 FPS · JSR-135 Audio",
       "Mounted 4 verified MIDlet suites",
-      "Launching Neutron Emulator...",
+      "Launching Neutron Emulator",
     ];
 
     let logIndex = 0;
@@ -575,7 +575,7 @@ export function CinematicTerminal() {
                       : "border-neutral-800/80 bg-[#111318] text-neutral-500"
                   }`}
                 >
-                  <span>{appState === "typing" ? "Waiting for command..." : "Booting runtime..."}</span>
+                  <span>{appState === "typing" ? "Waiting for command" : "Booting runtime"}</span>
                   <span>JDK 17 · MIDP 2.0</span>
                 </div>
               </div>
