@@ -540,18 +540,27 @@ export function CinematicTerminal() {
         </div>
       </div>
 
-      {/* Responsive Frame Container */}
-      <div className="relative w-full max-w-[322px] flex items-start justify-center">
-        <AnimatePresence>
+      {/* Responsive Frame Container (grid stack prevents side-by-side overlap during transition) */}
+      <div className="relative w-full max-w-[322px] grid grid-cols-1 items-start">
+        <AnimatePresence initial={false}>
           {/* 1. Terminal Window (Typing / Booting Phase) */}
           {!isBooted ? (
             <motion.div
               key="terminal-window"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.25 }}
-              className={`w-full h-[320px] rounded-xl border overflow-hidden font-mono flex flex-col justify-between transition-all duration-300 ${
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{
+                opacity: 1,
+                scale: appState === "typing" ? 1.035 : 1,
+              }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{
+                opacity: { duration: 0.25, ease: [0.22, 1, 0.36, 1] },
+                scale: {
+                  duration: appState === "typing" ? 1.8 : 0.45,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+              }}
+              className={`col-start-1 row-start-1 w-full h-[320px] rounded-xl border overflow-hidden font-mono flex flex-col justify-between transition-colors duration-300 origin-center ${
                 isLight
                   ? "border-slate-300 bg-slate-50 text-slate-800 shadow-md"
                   : "border-neutral-900 bg-black/95 text-neutral-300 shadow-xl"
@@ -658,8 +667,8 @@ export function CinematicTerminal() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.25 }}
-              className={`w-full rounded-xl border ${activeTheme.borderColor} ${activeTheme.windowBg} ${activeTheme.textColor} shadow-2xl flex flex-col relative select-none overflow-hidden`}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className={`col-start-1 row-start-1 w-full rounded-xl border ${activeTheme.borderColor} ${activeTheme.windowBg} ${activeTheme.textColor} shadow-2xl flex flex-col relative select-none overflow-hidden origin-center`}
             >
               {/* A. JFrame Window Title Bar (30px) */}
               <div
@@ -850,7 +859,7 @@ export function CinematicTerminal() {
 
               {/* C. JFrame Canvas Content Area (4:3, 320x240 at standard width) */}
               <div className="w-full aspect-[4/3] bg-neutral-950 relative overflow-hidden shrink-0">
-                <AnimatePresence>
+                <AnimatePresence initial={false}>
                   {/* Launcher State */}
                   {appState === "launcher" && (
                     <motion.div
@@ -858,7 +867,8 @@ export function CinematicTerminal() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className={`w-full h-full flex flex-col justify-between font-sans text-xs relative transition-colors duration-300 ${
+                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      className={`absolute inset-0 w-full h-full flex flex-col justify-between font-sans text-xs transition-colors duration-300 ${
                         uiTheme === "light"
                           ? "bg-slate-50 text-slate-800"
                           : uiTheme === "dark"
@@ -948,10 +958,11 @@ export function CinematicTerminal() {
                   {appState === "gameplay" && (
                     <motion.div
                       key="gameplay"
-                      initial={{ opacity: 0, scale: 0.95 }}
+                      initial={{ opacity: 0, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0 }}
-                      className="w-full h-full flex flex-col justify-between relative"
+                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 w-full h-full flex flex-col justify-between"
                     >
                       <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
                         <AnimatePresence>
