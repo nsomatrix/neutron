@@ -248,12 +248,14 @@ export function CinematicTerminal() {
   const [showVirtualKeypad, setShowVirtualKeypad] = useState(false);
   const [activeVirtualKey, setActiveVirtualKey] = useState<string | null>(null);
   const [keypadOsdLabel, setKeypadOsdLabel] = useState<string | null>(null);
+  const [gameBanner, setGameBanner] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [autoKeypadEnabled, setAutoKeypadEnabled] = useState(true);
 
   const logTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const osdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -270,6 +272,14 @@ export function CinematicTerminal() {
     setKeypadOsdLabel(label);
     osdTimerRef.current = setTimeout(() => {
       setKeypadOsdLabel(null);
+    }, duration);
+  }, []);
+
+  const flashGameBanner = useCallback((title: string, duration = 1800) => {
+    if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    setGameBanner(title);
+    bannerTimerRef.current = setTimeout(() => {
+      setGameBanner(null);
     }, duration);
   }, []);
 
@@ -305,6 +315,7 @@ export function CinematicTerminal() {
     if (logTimerRef.current) clearTimeout(logTimerRef.current);
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     if (osdTimerRef.current) clearTimeout(osdTimerRef.current);
+    if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
     if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
     setActiveMenu(null);
     setIsAboutOpen(false);
@@ -312,6 +323,7 @@ export function CinematicTerminal() {
     setIsFileChooserOpen(false);
     setActiveVirtualKey(null);
     setKeypadOsdLabel(null);
+    setGameBanner(null);
     setStatusNotice(null);
     setAutoKeypadEnabled(true);
 
@@ -415,11 +427,13 @@ export function CinematicTerminal() {
     const timer = setTimeout(() => {
       const currentIndex = gameSequence.indexOf(selectedAppId);
       const nextIndex = (currentIndex + 1) % gameSequence.length;
-      setSelectedAppId(gameSequence[nextIndex]);
+      const nextId = gameSequence[nextIndex];
+      setSelectedAppId(nextId);
+      flashGameBanner(gameNames[nextId] || "Neutron MIDlet");
     }, currentDuration);
 
     return () => clearTimeout(timer);
-  }, [appState, selectedAppId]);
+  }, [appState, selectedAppId, flashGameBanner]);
 
   // Virtual Buttons demonstration cycle during gameplay
   useEffect(() => {
@@ -477,6 +491,17 @@ export function CinematicTerminal() {
       timers.forEach(clearTimeout);
     };
   }, [appState, autoKeypadEnabled, flashOsd, flashStatusNotice]);
+
+  // Clear all transient timers on unmount
+  useEffect(() => {
+    return () => {
+      if (logTimerRef.current) clearTimeout(logTimerRef.current);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      if (osdTimerRef.current) clearTimeout(osdTimerRef.current);
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+      if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
+    };
+  }, []);
 
   const isBooted = appState === "launcher" || appState === "gameplay";
   const activeGlowKey = !isBooted ? "terminal" : selectedAppId;
@@ -860,10 +885,11 @@ export function CinematicTerminal() {
                         <AnimatePresence initial={false}>
                           <motion.div
                             key={selectedAppId}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.25, ease: "easeOut" }}
+                            initial={{ opacity: 0, scale: 1.05 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.96 }}
+                            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                            style={{ willChange: "transform, opacity" }}
                             className="w-full h-full absolute inset-0 select-none pointer-events-none"
                             onContextMenu={(e) => e.preventDefault()}
                           >
@@ -906,6 +932,23 @@ export function CinematicTerminal() {
 
                         {/* Subtle screen reflection */}
                         <div className="absolute inset-0 pointer-events-none bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.05] z-15" />
+
+                        {/* Top MIDlet switch pill */}
+                        <AnimatePresence>
+                          {gameBanner && (
+                            <motion.div
+                              key={gameBanner}
+                              initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                              className="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-1.5 rounded-full border border-white/15 bg-black/80 px-2.5 py-0.5 text-[9.5px] font-mono text-white shadow-lg whitespace-nowrap"
+                            >
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
+                              <span>{gameBanner}</span>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
 
                         {/* OSD toast */}
                         <AnimatePresence>
@@ -1128,6 +1171,7 @@ export function CinematicTerminal() {
                             onClick={() => {
                               setIsFileChooserOpen(false);
                               setAppState("gameplay");
+                              flashGameBanner(gameNames[selectedAppId] || "Neutron MIDlet");
                             }}
                             className={`px-4 py-1 rounded text-white text-[10px] font-semibold hover:opacity-90 active:scale-95 transition-transform ${
                               uiTheme === "light"

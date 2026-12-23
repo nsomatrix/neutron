@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { Logo } from "@/components/logo";
 import { GitHubIcon } from "@/components/icons";
 import matrixImg from "@/assets/matrix.png";
+import logoImg from "@/assets/ntn.png";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -101,27 +102,51 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-border pt-6 flex flex-col items-center justify-between gap-4 md:flex-row">
+        <div className="mt-12 border-t border-border pt-6 flex flex-col items-center justify-center gap-3 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <Link
+              href="/"
+              className="flex items-center gap-2 transition-opacity hover:opacity-90"
+            >
+              <Image
+                src={logoImg}
+                alt="Neutron Logo"
+                width={20}
+                height={20}
+                className="h-5 w-5 object-contain shrink-0"
+              />
+              <span className="text-xs font-semibold text-foreground">
+                {siteConfig.name}
+              </span>
+            </Link>
+
+            <span
+              aria-hidden="true"
+              className="h-4 w-px bg-border shrink-0"
+            />
+
+            <a
+              href="https://github.com/nsomatrix"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 transition-opacity hover:opacity-90"
+            >
+              <Image
+                src={matrixImg}
+                alt="NSOMatrix Logo"
+                width={24}
+                height={24}
+                className="h-5 w-auto object-contain shrink-0"
+              />
+              <span className="text-xs text-muted-foreground">
+                Powered by <span className="font-semibold text-foreground">NSOMatrix™</span>
+              </span>
+            </a>
+          </div>
+
           <p className="text-xs text-muted-foreground">
             © {currentYear} {siteConfig.name}.
           </p>
-          <a
-            href="https://github.com/nsomatrix"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 transition-opacity hover:opacity-90"
-          >
-            <Image
-              src={matrixImg}
-              alt="NSOMatrix Logo"
-              width={28}
-              height={28}
-              className="h-6 w-auto object-contain"
-            />
-            <span className="text-xs text-muted-foreground">
-              Powered by <span className="font-semibold text-foreground">NSOMatrix™</span>
-            </span>
-          </a>
         </div>
       </div>
     </footer>
