@@ -54,9 +54,15 @@ export default function HomePage() {
         {/* Pulsing glow overlay (animates opacity, cheap) */}
         <div className="absolute inset-0 ambient-glow-overlay animate-glow-pulse" />
 
-        {/* Floating subtle glowing orb layer (animates transform & opacity, cheap) */}
-        <div className="absolute left-[10%] top-[15%] w-72 h-72 rounded-full bg-blue-accent/15 blur-3xl animate-glow-pulse-alt" />
-        <div className="absolute right-[5%] top-[55%] w-80 h-80 rounded-full bg-purple-accent/12 blur-3xl animate-glow-pulse" />
+        {/* Floating subtle glowing orb layer (pre-softened radial gradient, zero runtime blur) */}
+        <div
+          className="absolute left-[10%] top-[15%] w-80 h-80 rounded-full animate-glow-pulse-alt"
+          style={{ background: "radial-gradient(circle, rgba(59,130,246,0.16) 0%, transparent 70%)" }}
+        />
+        <div
+          className="absolute right-[5%] top-[55%] w-96 h-96 rounded-full animate-glow-pulse"
+          style={{ background: "radial-gradient(circle, rgba(139,92,246,0.14) 0%, transparent 70%)" }}
+        />
 
         {/* Twinkling Star/Sparkle Particles (animates transform/scale/opacity, GPU accelerated) */}
         <div className="absolute inset-0 overflow-hidden">
@@ -179,22 +185,24 @@ export default function HomePage() {
             </motion.div>
           </motion.div>
 
-          {/* Cinematic Terminal Experience */}
-          <motion.div
-            className="mt-16 mx-auto w-full max-w-[322px] relative"
-            initial="initial"
-            animate="animate"
-            variants={fadeUp}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            {/* Workstation Frame Border Glow */}
-            <div className="absolute -inset-1.5 rounded-2xl bg-gradient-to-r from-blue-accent/30 via-cyan-accent/25 to-purple-accent/30 opacity-75 blur-md" />
-            <div className="absolute -inset-px rounded-xl bg-gradient-to-r from-blue-accent/20 to-purple-accent/20" />
-            
-            <div className="relative">
-              <CinematicTerminal />
-            </div>
-          </motion.div>
+          {/* Cinematic Terminal Experience (fixed min-height prevents page reflow when keypad opens) */}
+          <div className="mt-16 mx-auto w-full max-w-[322px] min-h-[496px] flex items-start justify-center">
+            <motion.div
+              className="w-full relative"
+              initial="initial"
+              animate="animate"
+              variants={fadeUp}
+              transition={{ duration: 0.35 }}
+            >
+              {/* Workstation Frame Border Glow */}
+              <div className="absolute -inset-1.5 rounded-2xl bg-gradient-to-r from-blue-accent/30 via-cyan-accent/25 to-purple-accent/30 opacity-75 blur-md" />
+              <div className="absolute -inset-px rounded-xl bg-gradient-to-r from-blue-accent/20 to-purple-accent/20" />
+              
+              <div className="relative">
+                <CinematicTerminal />
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 

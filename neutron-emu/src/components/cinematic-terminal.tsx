@@ -2,13 +2,9 @@
 
 import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import logoImg from "@/assets/ntn.png";
-import render1 from "@/assets/render1.gif";
-import bounceTales from "@/assets/bounce-tales.gif";
-import gokart from "@/assets/gokart.gif";
-import rollercoasterRush from "@/assets/rollercoaster-rush.gif";
 import { useTheme } from "next-themes";
 import {
   Terminal as TerminalIcon,
@@ -24,11 +20,11 @@ import {
   Check,
 } from "lucide-react";
 
-const gameGifs: Record<string, StaticImageData> = {
-  ninja_offline: render1,
-  bounce_tales: bounceTales,
-  gokart: gokart,
-  rollercoaster: rollercoasterRush,
+const gameVideos: Record<string, { mp4: string; webm: string }> = {
+  ninja_offline: { mp4: "/demos/ninja-offline.mp4", webm: "/demos/ninja-offline.webm" },
+  bounce_tales: { mp4: "/demos/bounce-tales.mp4", webm: "/demos/bounce-tales.webm" },
+  gokart: { mp4: "/demos/gokart.mp4", webm: "/demos/gokart.webm" },
+  rollercoaster: { mp4: "/demos/rollercoaster-rush.mp4", webm: "/demos/rollercoaster-rush.webm" },
 };
 
 const gameNames: Record<string, string> = {
@@ -144,7 +140,7 @@ function VirtualKeypadPanel({
   onClose,
 }: VirtualKeypadPanelProps) {
   const keyClass = (keyId: string) =>
-    `flex items-center justify-center rounded-[5px] border text-[9px] font-bold font-sans leading-none select-none cursor-pointer transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-out ${
+    `flex items-center justify-center rounded-[5px] border text-[9px] font-bold font-sans leading-none select-none cursor-pointer transition-[transform,background-color,border-color,color] duration-150 ease-out ${
       activeKey === keyId
         ? `${theme.keypadBtnPressed} translate-y-[1px] scale-[0.96] shadow-inner`
         : `${theme.keypadBtnBg} ${theme.keypadBorder} ${theme.keypadBtnHover} shadow-[0_1px_0_rgba(0,0,0,0.18)]`
@@ -226,7 +222,7 @@ export function CinematicTerminal() {
   );
 
   const isLight = mounted && resolvedTheme === "light";
-  const [appState, setAppState] = useState<AppState>("typing");
+  const [appState, setAppState] = useState<AppState>("gameplay");
   const [terminalText, setTerminalText] = useState("");
   const [bootLogs, setBootLogs] = useState<string[]>([]);
   const [selectedAppId, setSelectedAppId] = useState("ninja_offline");
@@ -318,8 +314,9 @@ export function CinematicTerminal() {
     setAutoKeypadEnabled(true);
   }, []);
 
-  // Close JMenuBar dropdowns when clicking outside
+  // Close JMenuBar dropdowns when clicking outside (only active while a menu is open)
   useEffect(() => {
+    if (!activeMenu) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setActiveMenu(null);
@@ -327,7 +324,7 @@ export function CinematicTerminal() {
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [activeMenu]);
 
   // Typing phase
   useEffect(() => {
@@ -508,7 +505,7 @@ export function CinematicTerminal() {
   return (
     <div className="w-full flex flex-col items-center">
       {/* Interactive Controls Header */}
-      <div className="flex items-center justify-between gap-2 w-full max-w-[322px] mb-4 px-3 py-1.5 border border-border bg-card/60 backdrop-blur-sm rounded-xl">
+      <div className="flex items-center justify-between gap-2 w-full max-w-[322px] mb-4 px-3 py-1.5 border border-border bg-card/90 rounded-xl">
         <div className="flex items-center gap-1.5 min-w-0">
           <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
           <span className="text-[10px] font-mono text-muted-foreground truncate">
@@ -534,9 +531,9 @@ export function CinematicTerminal() {
           <button
             type="button"
             onClick={resetWorkstation}
-            className="flex items-center p-1 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all"
-            title="Reset Workstation"
-            aria-label="Reset Workstation"
+            className="flex items-center p-1 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            title="Replay Boot Sequence"
+            aria-label="Replay Boot Sequence"
           >
             <RefreshCw className="h-2.5 w-2.5" />
           </button>
@@ -544,8 +541,8 @@ export function CinematicTerminal() {
       </div>
 
       {/* Responsive Frame Container */}
-      <div className="relative w-full max-w-[322px] flex items-center justify-center">
-        <AnimatePresence mode="wait">
+      <div className="relative w-full max-w-[322px] flex items-start justify-center">
+        <AnimatePresence>
           {/* 1. Terminal Window (Typing / Booting Phase) */}
           {!isBooted ? (
             <motion.div
@@ -853,7 +850,7 @@ export function CinematicTerminal() {
 
               {/* C. JFrame Canvas Content Area (4:3, 320x240 at standard width) */}
               <div className="w-full aspect-[4/3] bg-neutral-950 relative overflow-hidden shrink-0">
-                <AnimatePresence mode="wait">
+                <AnimatePresence>
                   {/* Launcher State */}
                   {appState === "launcher" && (
                     <motion.div
@@ -957,43 +954,55 @@ export function CinematicTerminal() {
                       className="w-full h-full flex flex-col justify-between relative"
                     >
                       <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
-                        <AnimatePresence mode="wait">
+                        <AnimatePresence>
                           <motion.div
                             key={selectedAppId}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            transition={{ duration: 0.6, ease: "easeInOut" }}
+                            transition={{ duration: 0.3, ease: "easeOut" }}
                             className="w-full h-full absolute inset-0 select-none pointer-events-none"
                             onContextMenu={(e) => e.preventDefault()}
                           >
-                            <Image
-                              src={gameGifs[selectedAppId] || render1}
-                              alt={gameNames[selectedAppId] || "Ninja School Offline"}
-                              unoptimized
-                              priority
+                            <video
+                              key={selectedAppId}
+                              autoPlay
+                              loop
+                              muted
+                              playsInline
+                              preload="auto"
                               draggable={false}
                               onContextMenu={(e) => e.preventDefault()}
+                              aria-label={gameNames[selectedAppId] || "Ninja School Offline"}
                               className="w-full h-full object-cover select-none pointer-events-none"
                               style={{
                                 imageRendering: "pixelated",
                                 WebkitTouchCallout: "none",
                                 WebkitUserSelect: "none",
                               }}
-                            />
+                            >
+                              <source
+                                src={(gameVideos[selectedAppId] || gameVideos.ninja_offline).webm}
+                                type="video/webm"
+                              />
+                              <source
+                                src={(gameVideos[selectedAppId] || gameVideos.ninja_offline).mp4}
+                                type="video/mp4"
+                              />
+                            </video>
                           </motion.div>
                         </AnimatePresence>
 
                         {graphicsFilter === "scanlines" && (
-                          <div className="absolute inset-0 pointer-events-none mix-blend-overlay opacity-60 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.35)_50%,transparent_50%)] bg-[length:100%_2px] z-10" />
+                          <div className="absolute inset-0 pointer-events-none opacity-45 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.4)_50%,transparent_50%)] bg-[length:100%_2px] z-10" />
                         )}
 
                         {graphicsFilter === "lcd" && (
-                          <div className="absolute inset-0 pointer-events-none mix-blend-overlay opacity-40 bg-[linear-gradient(to_right,rgba(0,0,0,0.25)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.25)_1px,transparent_1px)] bg-[length:3px_3px] z-10" />
+                          <div className="absolute inset-0 pointer-events-none opacity-35 bg-[linear-gradient(to_right,rgba(0,0,0,0.3)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.3)_1px,transparent_1px)] bg-[length:3px_3px] z-10" />
                         )}
 
                         {/* Subtle screen reflection */}
-                        <div className="absolute inset-0 pointer-events-none bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.06] mix-blend-screen z-15" />
+                        <div className="absolute inset-0 pointer-events-none bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.05] z-15" />
 
                         {/* Cinematic OSD toast when Virtual Buttons popup/retract */}
                         <AnimatePresence>
@@ -1003,8 +1012,8 @@ export function CinematicTerminal() {
                               initial={{ opacity: 0, y: 6, scale: 0.96 }}
                               animate={{ opacity: 1, y: 0, scale: 1 }}
                               exit={{ opacity: 0, y: 4, scale: 0.96 }}
-                              transition={{ duration: 0.2 }}
-                              className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 text-[9px] font-mono text-white backdrop-blur-md shadow-lg whitespace-nowrap"
+                              transition={{ duration: 0.18 }}
+                              className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-1.5 rounded-full border border-white/15 bg-black/85 px-2.5 py-0.5 text-[9px] font-mono text-white shadow-lg whitespace-nowrap"
                             >
                               <Gamepad2 className="h-2.5 w-2.5 text-cyan-400 shrink-0" />
                               <span>{keypadOsdLabel}</span>
@@ -1023,7 +1032,7 @@ export function CinematicTerminal() {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
-                      className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-45 p-4"
+                      className="absolute inset-0 bg-black/75 flex items-center justify-center z-45 p-4"
                     >
                       <div
                         className={`w-[260px] rounded-lg border ${activeTheme.borderColor} ${activeTheme.windowBg} p-3 flex flex-col gap-2.5 text-xs shadow-2xl`}
@@ -1070,7 +1079,7 @@ export function CinematicTerminal() {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
-                      className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-45 p-4"
+                      className="absolute inset-0 bg-black/75 flex items-center justify-center z-45 p-4"
                     >
                       <div
                         className={`w-[270px] rounded-lg border ${activeTheme.borderColor} ${activeTheme.windowBg} p-3 flex flex-col gap-2 text-xs shadow-2xl`}
@@ -1128,7 +1137,7 @@ export function CinematicTerminal() {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
-                      className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-45 p-4"
+                      className="absolute inset-0 bg-black/75 flex items-center justify-center z-45 p-4"
                     >
                       <div
                         className={`w-[280px] rounded-lg border ${activeTheme.borderColor} ${activeTheme.windowBg} p-3 flex flex-col gap-2 text-xs shadow-2xl`}
@@ -1232,25 +1241,23 @@ export function CinematicTerminal() {
               </div>
 
               {/* D. Retractable On-Screen Virtual Buttons Drawer (BorderLayout.SOUTH) */}
-              <AnimatePresence initial={false}>
-                {showVirtualKeypad && (
-                  <motion.div
-                    key="virtual-keypad-drawer"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 136, opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden shrink-0"
-                  >
-                    <VirtualKeypadPanel
-                      theme={activeTheme}
-                      activeKey={activeVirtualKey}
-                      onPressKey={handleManualVirtualKeyPress}
-                      onClose={() => toggleVirtualKeypad(false, true)}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div
+                className={`grid shrink-0 transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                  showVirtualKeypad
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                }`}
+                aria-hidden={!showVirtualKeypad}
+              >
+                <div className="overflow-hidden min-h-0">
+                  <VirtualKeypadPanel
+                    theme={activeTheme}
+                    activeKey={activeVirtualKey}
+                    onPressKey={handleManualVirtualKeyPress}
+                    onClose={() => toggleVirtualKeypad(false, true)}
+                  />
+                </div>
+              </div>
 
               {/* E. SwingStatusBar (26px) */}
               <div
