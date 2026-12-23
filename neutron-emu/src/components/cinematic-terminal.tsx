@@ -298,19 +298,30 @@ export function CinematicTerminal() {
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     if (osdTimerRef.current) clearTimeout(osdTimerRef.current);
     if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
-    setAppState("typing");
-    setTerminalText("");
-    setBootLogs([]);
     setActiveMenu(null);
     setIsAboutOpen(false);
     setIsSystemInfoOpen(false);
     setIsFileChooserOpen(false);
-    setShowVirtualKeypad(false);
     setActiveVirtualKey(null);
     setKeypadOsdLabel(null);
     setStatusNotice(null);
     setAutoKeypadEnabled(true);
-  }, []);
+
+    const startTerminal = () => {
+      setTerminalText("");
+      setBootLogs([]);
+      setAutoKeypadEnabled(true);
+      setAppState("typing");
+    };
+
+    if (showVirtualKeypad) {
+      setAutoKeypadEnabled(false);
+      setShowVirtualKeypad(false);
+      logTimerRef.current = setTimeout(startTerminal, 210);
+    } else {
+      startTerminal();
+    }
+  }, [showVirtualKeypad]);
 
   // Close JMenuBar dropdowns when clicking outside
   useEffect(() => {
