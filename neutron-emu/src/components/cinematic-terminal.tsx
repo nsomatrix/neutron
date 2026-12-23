@@ -582,29 +582,12 @@ export function CinematicTerminal() {
                 />
               </div>
 
-              {/* Terminal Body (Screen-Studio style camera magnify on prompt while typing) */}
+              {/* Terminal Body */}
               <div
-                className={`flex-1 overflow-hidden relative select-none transition-colors duration-300 ${
+                className={`p-3 flex-1 overflow-y-auto text-[10px] leading-relaxed select-none flex flex-col justify-start transition-colors duration-300 ${
                   isLight ? "text-slate-700" : "text-neutral-300"
                 }`}
               >
-                <motion.div
-                  animate={
-                    appState === "typing"
-                      ? { scale: 1.32, x: -6, y: -2 }
-                      : { scale: 1, x: 0, y: 0 }
-                  }
-                  transition={{
-                    duration: appState === "typing" ? 0.65 : 0.55,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  style={{
-                    transformOrigin: "8% 8%",
-                    willChange: "transform",
-                    backfaceVisibility: "hidden",
-                  }}
-                  className="p-3 h-full overflow-y-auto text-[10px] leading-relaxed flex flex-col justify-start"
-                >
                 <div className="flex items-center gap-1 mb-1.5">
                   <span
                     className={`font-bold transition-colors duration-300 ${
@@ -666,7 +649,6 @@ export function CinematicTerminal() {
                     );
                   })}
                 </div>
-                </motion.div>
               </div>
             </motion.div>
           ) : (
